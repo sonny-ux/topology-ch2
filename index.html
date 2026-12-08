@@ -4625,6 +4625,33 @@ var GLOSS = [
   [/\\sim/, '$x\\sim y$', '$x$ and $y$ are related: equivalent, or glued together.', 'relation-equivalence|relation'],
   [/\[x\]|\[y\]|\[0\.5\]|\[0\]/, '$[x]$', 'the equivalence class of $x$: everything related to $x$.', 'equivalence-class'],
   [/\\lvert|\\rvert/, '$\\lvert x\\rvert$', 'the absolute value: the distance from $x$ to 0.'],
+  [/T_1|T_\{1\}/, '$T_1$', 'a space in which every one-point set is closed. Equivalently, for any two different points, each has a neighbourhood that misses the other.', 't1', 'p'],
+  [/Hausdorff/, 'Hausdorff', 'a space in which any two different points have disjoint neighbourhoods: open sets around them that do not meet.', 'hausdorff', 'p'],
+  [/(^|[^n])discrete/i, 'Discrete', 'the topology in which every subset is open.', 'ex-discrete|standard-topologies|finer-coarser', 'p'],
+  [/indiscrete/i, 'Indiscrete', 'the topology in which only $\\varnothing$ and the whole space are open.', 'ex-indiscrete|standard-topologies|finer-coarser', 'p'],
+  [/totally disconnected/, 'Totally disconnected', 'the only connected subsets are single points.', '', 'p'],
+  [/(^|[^a-z])connected/i, 'Connected', 'the space cannot be split into two disjoint nonempty open sets.', 'connected|components|local-connectedness|ex-rationals', 'p'],
+  [/path connected|path-connected/i, 'Path connected', 'any two points can be joined by a path: a continuous map from $[0,1]$ into the space.', 'path-connected|path-components|local-path-connectedness|ex-comb', 'p'],
+  [/locally connected/i, 'Locally connected', 'every point has arbitrarily small connected neighbourhoods.', 'local-connectedness|ex-comb', 'p'],
+  [/locally path connected/i, 'Locally path connected', 'every point has arbitrarily small path connected neighbourhoods.', 'local-path-connectedness|path-components', 'p'],
+  [/(^|[^a-z])compact/i, 'Compact', 'every open cover (a collection of open sets whose union is the space) has a finite subcollection that still covers.', 'compact|limit-point-compact|ex-real-line|ex-discrete', 'p'],
+  [/locally compact/i, 'Locally compact', 'every point lies in a compact set that contains a neighbourhood of it.', 'locally-compact|local-compact', 'p'],
+  [/sequentially compact/i, 'Sequentially compact', 'every sequence has a subsequence that converges in the space.', 'limit-point-compact', 'p'],
+  [/metrizable/i, 'Metrizable', 'some metric (distance function) has exactly the given open sets as its open sets.', 'metrizable|ex-box-rw', 'p'],
+  [/homeomorphi/i, 'Homeomorphic', 'there is a homeomorphism between the spaces: a continuous bijection whose inverse is also continuous. Homeomorphic spaces are the same as far as topology can tell.', 'homeomorphism|ex-circle', 'p'],
+  [/embedding/i, 'Embedding', 'a map that is a homeomorphism onto its image (with the subspace topology).', 'embedding', 'p'],
+  [/open map|is open but/i, 'Open map', 'a map that sends open sets to open sets.', 'open-map|projections', 'p'],
+  [/closed map|closed surjection/i, 'Closed map', 'a map that sends closed sets to closed sets.', 'quotient-map', 'p'],
+  [/quotient map/i, 'Quotient map', 'an onto map $p:X\\to Y$ such that a set $U\\subseteq Y$ is open exactly when $p^{-1}(U)$ is open in $X$.', 'quotient-map|quotient-topology', 'p'],
+  [/(^|[^a-z])dense/i, 'Dense', 'a set whose closure is the whole space: it meets every nonempty open set.', 'dense', 'p'],
+  [/limit point/i, 'Limit point', 'a point $x$ of $A$\'s closure such that every neighbourhood of $x$ contains a point of $A$ other than $x$.', 'limit-point', 'p'],
+  [/saturated/i, 'Saturated', 'a set that contains every point mapping to the same place as one of its points.', 'saturated', 'p'],
+  [/\bproper\b/i, 'Proper map', 'a map where the preimage of every compact set is compact.', 'proper-map', 'p'],
+  [/injective|one-to-one/i, 'Injective', 'different inputs give different outputs.', 'functions|restriction', 'p'],
+  [/surjective|onto/i, 'Onto (surjective)', 'every point of the target is the image of some input.', 'functions', 'p'],
+  [/bijection/i, 'Bijection', 'a map that is both one-to-one and onto.', 'functions', 'p'],
+  [/neighbourhood basis/i, 'Countable neighbourhood basis', 'a list $U_1,U_2,\\dots$ of neighbourhoods of a point such that every neighbourhood of the point contains one of them.', 'first-countable', 'p'],
+  [/equivalence relation/i, 'Equivalence relation', 'a relation that is reflexive ($x\\sim x$), symmetric ($x\\sim y$ gives $y\\sim x$) and transitive ($x\\sim y$ and $y\\sim z$ give $x\\sim z$).', 'relation-equivalence|partition', 'p'],
   [/indicator/, 'Indicator of a set', 'the function that is 1 on the set and 0 off it.'],
   [/sine curve/, 'Topologist\'s sine curve', 'the graph of $\\sin(1/x)$ for $0<x\\le1$, together with the vertical segment $\\{0\\}\\times[-1,1]$ that it oscillates toward.', 'ex-sine-curve'],
   [/comb space/i, 'Comb space', 'the base $[0,1]\\times\\{0\\}$ with vertical teeth of height 1 at $x=0$ and at each $x=1/n$.', 'ex-comb'],
@@ -4645,14 +4672,14 @@ function glossStrs(o, qOnly){
     if (typeof x === 'string') out.push(x); else if (Array.isArray(x)) x.forEach(function(y){ walk(y); }); else if (x && typeof x === 'object' && k !== 'steps') Object.keys(x).forEach(function(kk){ walk(x[kk], kk); }); })(o);
   return out.join(' ');
 }
-function glossHTML(text, link, seen){
-  var items = GLOSS.filter(function(g){ if (g[3] && link && ('|' + g[3] + '|').indexOf('|' + link + '|') >= 0) return false; if (seen && seen[g[1]]) return false; return g[0].test(text); });
+function glossHTML(text, link, seen, isName){
+  var items = GLOSS.filter(function(g){ if (g[3] && link && (isName || (g[4] === 'p' && /defin|properties make|finest|coarsest|when is \$U|Which is true in/i.test(text))) && ('|' + g[3] + '|').indexOf('|' + link + '|') >= 0) return false; if (seen && seen[g[1]]) return false; return g[0].test(text); });
   if (!items.length) return '';
   items.forEach(function(g){ if (seen) seen[g[1]] = 1; });
   return '<div class="qgloss"><div class="qglh">Reminder: what these mean</div>' + items.map(function(g){ return '<div><b>' + g[1] + '</b> is ' + g[2] + '</div>'; }).join('') + '</div>';
 }
 function putGloss(c, body, seen){
-  var h = glossHTML(glossStrs(c, c.auto === 'name'), c.link || (CHAIN && CHAIN.wrap.link), seen); if (!h) return;
+  var h = glossHTML(glossStrs(c, c.auto === 'name'), c.link || (CHAIN && CHAIN.wrap.link), seen, c.auto === 'name'); if (!h) return;
   var d = document.createElement('div'); d.innerHTML = h; var g = d.firstChild, qq = body.querySelector('.qq');
   if (qq && /^(mc|pic|tf|wr)$/.test(c.t)) qq.insertAdjacentElement('afterend', g); else body.parentNode.insertBefore(g, body);
 }
@@ -4664,7 +4691,7 @@ function showChain(c, orig){
   h += '<div class="qbar" style="width:100%;margin:-4px 0 12px"><div style="width:' + Math.round(100 * SES.i / n) + '%"></div></div>';
   if (c.term) h += '<div class="qtype">' + c.steps.length + ' parts: the term, then what it means</div>';
   else if (c.two) h += '<div class="qtype">Two parts: the answer, then the reason</div>';
-  else h += '<div class="qtype">Multi-part problem · ' + esc(c.src || '') + '</div><div class="qpt">' + c.title + '</div><div class="qprob">' + wiki(c.q) + '</div>' + glossHTML(String(c.q || ''), c.link, (c._seen = {}));
+  else h += '<div class="qtype">Multi-part problem · ' + esc(c.src || '') + '</div><div class="qpt">' + c.title + '</div><div class="qprob">' + wiki(c.q) + '</div>' + glossHTML(String(c.q || ''), c.link, (c._seen = {}), false);
   h += '<div id="qsteps"></div><button class="qidk" id="qidk">I don\'t know this part: teach me</button><div id="qfb"></div><button class="qgo" id="qgo" style="display:none">Next</button></div>';
   v.innerHTML = h; math(v); window.scrollTo(0, 0);
   CHAIN = {card: orig || c, wrap: c, k: 0, miss: 0, seen: c._seen || {}}; c._seen = null;
