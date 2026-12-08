@@ -277,7 +277,7 @@ ol.sent li::before{content:counter(sn);position:absolute;left:0;top:7px;width:19
   <a class="logo" href="#" aria-label="Home">𝒯</a>
   <div class="search"><input id="q" type="search" placeholder="Search the guide" autocomplete="off" aria-label="Search"><div id="sugg"></div></div>
   <button class="tb" id="focusBtn" aria-label="Pages you are focusing on" title="Focus">★</button>
-  <button class="tb" id="findBtn" aria-label="Browse and symbols">Browse</button>
+  <a class="tb" id="quizBtn" href="#q" aria-label="Practice quiz" style="text-decoration:none;display:inline-flex;align-items:center">Quiz</a><button class="tb" id="findBtn" aria-label="Browse and symbols">Browse</button>
   <button class="tb" id="themeBtn" aria-label="Light or dark">Light</button>
 </div></div>
 <div class="wrap" id="view"></div>
@@ -2904,7 +2904,7 @@ var TRAIL = []; try { TRAIL = JSON.parse(sessionStorage.getItem('tg-trail') || '
 function home(){
   var recent = []; try { recent = JSON.parse(localStorage.getItem('tg-recent') || '[]'); } catch(e){}
   var h = '<h1>Topology Reference Guide</h1><p class="intro">An encyclopedia of the course in the order of Munkres. Each section holds its concepts, the methods its problems call for, and the assigned problems themselves, all linked to each other. Each article opens to a one-line summary and its definition; everything else unfolds when you want it. Underlined terms are links: tap one for a preview, then read on or stay where you are. At the end of each article you will find what it depends on and what builds on it, and the next article in the book.</p>';
-  h += '<div class="start"><a class="chip" href="#a/what-is-topology">Start here: what topology is</a><a class="chip" href="#a/approach">How to approach a problem</a><a class="chip" href="#a/whole-picture">The whole picture</a><a class="chip" href="#a/relations-map">Relations</a><a class="chip" href="#a/first-moves">Practice: first moves</a><a class="chip" href="#a/image-preimage">Chapter 1</a><a class="chip" href="#a/connected">Now: §23–24 connectedness</a><a class="chip" href="#a/mt2-q1">Midterm 2 practice</a><a class="chip" href="#a/hw11-q1">Homework 11</a><a class="chip" href="#a/hw10-q1">Homework 10</a><a class="chip" href="#a/hw8-q1">Homework 8</a><a class="chip" href="#a/hw7-q2">Homework 7</a><a class="chip" href="#a/ivt">Intermediate value theorem</a><a class="chip" href="#a/gallery">Gallery of spaces</a><a class="chip" href="#a/theorems">Theorems by number</a><a class="chip" href="tabs/">Quick-reference tabs</a></div>';
+  h += '<div class="start"><a class="chip" href="#q"><b>Practice quiz</b></a><a class="chip" href="#a/what-is-topology">Start here: what topology is</a><a class="chip" href="#a/approach">How to approach a problem</a><a class="chip" href="#a/whole-picture">The whole picture</a><a class="chip" href="#a/relations-map">Relations</a><a class="chip" href="#a/first-moves">Practice: first moves</a><a class="chip" href="#a/image-preimage">Chapter 1</a><a class="chip" href="#a/connected">Now: §23–24 connectedness</a><a class="chip" href="#a/mt2-q1">Midterm 2 practice</a><a class="chip" href="#a/hw11-q1">Homework 11</a><a class="chip" href="#a/hw10-q1">Homework 10</a><a class="chip" href="#a/hw8-q1">Homework 8</a><a class="chip" href="#a/hw7-q2">Homework 7</a><a class="chip" href="#a/ivt">Intermediate value theorem</a><a class="chip" href="#a/gallery">Gallery of spaces</a><a class="chip" href="#a/theorems">Theorems by number</a><a class="chip" href="tabs/">Quick-reference tabs</a></div>';
   if (focusGet().length) h += '<div class="focushome"><h2>Focusing on</h2>' + focusList() + '</div>';
   if (recent.length) h += '<div class="topic"><h2>Recently read</h2><div class="chips">' + recent.slice(0, 8).map(chip).join('') + '</div></div>';
   function row(id){ var a = A[id]; return '<a href="#a/' + id + '"><b>' + a.title + '</b><span class="kind">' + KIND[a.kind] + '</span><i>' + wiki(a.lede).replace(/<a [^>]*>|<\/a>/g, '') + '</i></a>'; }
@@ -2994,6 +2994,7 @@ function article(id){
 function route(){ document.body.classList.remove('padside', 'padbig');
   var hsh = location.hash.replace(/^#/, ''), v = document.getElementById('view');
   closePv();
+  if (hsh === 'q' || hsh.indexOf('q/') === 0){ quizRoute(hsh, v); return; }
   if (hsh.indexOf('a/') === 0){ var id = hsh.slice(2); v.innerHTML = article(id); document.title = (A[id] ? A[id].title + ' · ' : '') + 'Topology Reference Guide'; }
   else if (hsh.indexOf('doc/') === 0){ v.innerHTML = docPage(+hsh.slice(4)); document.title = 'Document · Topology Reference Guide'; }
   else { v.innerHTML = home(); document.title = 'Topology Reference Guide'; }
@@ -4083,6 +4084,399 @@ function docButtonInit(id){ var b = document.getElementById('padadd'), si = docS
   document.addEventListener('keydown', function(){ window._lastKey = Date.now(); }, true);
   check(); setInterval(function(){ if (!document.hidden) check(); }, 60000); document.addEventListener('visibilitychange', function(){ if (!document.hidden) check(); });
 })();
+// ===== QUIZ cards. In every mc/pic card the FIRST choice is the right one (choices are shuffled when shown).
+// Blanks in cz cards are written __ and filled in order by the answers list.
+var QS = [['sets', 'Sets, functions, relations', 'Ch. 1'], ['top', 'Topologies, bases, subbases', '§12–13'], ['ops', 'Order, product, subspace', '§14–16, §19'], ['closed', 'Closed sets, closure, Hausdorff', '§17'], ['cont', 'Continuity, homeomorphisms', '§18'], ['metric', 'Metric spaces', '§20–21'], ['quot', 'Quotients', '§22'], ['conn', 'Connectedness', '§23–25'], ['comp', 'Compactness', '§26–29'], ['co', 'Compact-open topology', '§46']];
+var QC = [];
+(function(){
+function add(o){ QC.push(o); }
+function mc(sec, q, ch, why, link){ add({t: 'mc', sec: sec, q: q, ch: ch, why: why, link: link}); }
+function tf(sec, q, ans, why, link){ add({t: 'tf', sec: sec, q: q, ans: ans, why: why, link: link}); }
+function cz(sec, q, ans, extra, why, link){ add({t: 'cz', sec: sec, q: q, ans: ans, extra: extra, why: why, link: link}); }
+function od(sec, q, steps, why, link){ add({t: 'od', sec: sec, q: q, steps: steps, why: why, link: link}); }
+function mt(sec, q, pairs, why, link){ add({t: 'mt', sec: sec, q: q, pairs: pairs, why: why, link: link}); }
+function wr(sec, q, ans, link){ add({t: 'wr', sec: sec, q: q, ans: ans, link: link}); }
+function pic(sec, art, q, ch, why){ add({t: 'pic', sec: sec, art: art, q: q, ch: ch, why: why, link: art}); }
+var L = 'Where does it live?';
+
+// ---------- Ch. 1: sets, functions, relations
+cz('sets', R`For $f:X\to Y$ and $V\subseteq Y$, $f^{-1}(V)$ is the set of points of __ that $f$ sends into $V$.`, [R`$X$`], [R`$Y$`, R`$V$`], R`The preimage is a set of points of the domain: those that $f$ sends into $V$.`, 'image-preimage');
+mc('sets', L + R` For $f:X\to Y$ and $A\subseteq X$, the image $f(A)$ is a subset of`, [R`$Y$`, R`$X$`, R`$A$`, R`$\mathcal P(X)$`], R`The image collects values $f(a)$, which are points of $Y$.`, 'image-preimage');
+tf('sets', R`$f(f^{-1}(V))=V$ for every $f:X\to Y$ and $V\subseteq Y$.`, false, R`Only $f(f^{-1}(V))\subseteq V$ holds; equality needs $V$ inside the image (e.g. when $f$ is onto). Take $f$ constant and $V=Y$ with two points.`, 'image-preimage');
+tf('sets', R`$A\subseteq f^{-1}(f(A))$ for every $f:X\to Y$ and $A\subseteq X$.`, true, R`Every $a\in A$ is sent into $f(A)$. Equality can fail when $f$ is not injective.`, 'image-preimage');
+mt('sets', 'Match each property to its meaning.', [['injective', R`$f(x)=f(x')\Rightarrow x=x'$`], ['surjective', R`every $y$ is some $f(x)$`], ['bijective', 'both: it has an inverse function']], R`Injective: no two points share a value. Surjective: nothing in $Y$ is missed.`, 'functions');
+mt('sets', 'Match each property of a relation $\\sim$ to its statement.', [['reflexive', R`$x\sim x$`], ['symmetric', R`$x\sim y\Rightarrow y\sim x$`], ['transitive', R`$x\sim y,\ y\sim z\Rightarrow x\sim z$`]], 'Together these three make an equivalence relation.', 'relation-equivalence');
+tf('sets', 'The equivalence classes of an equivalence relation on $X$ form a partition of $X$.', true, 'Classes are nonempty, cover $X$, and two classes are either equal or disjoint.', 'partition');
+mc('sets', R`Which preimage rule is FALSE in general?`, [R`$f^{-1}(V)$ equals $f(V)$`, R`$f^{-1}(V\cup W)=f^{-1}(V)\cup f^{-1}(W)$`, R`$f^{-1}(V\cap W)=f^{-1}(V)\cap f^{-1}(W)$`, R`$f^{-1}(Y\setminus V)=X\setminus f^{-1}(V)$`], 'Preimages respect unions, intersections and complements; that is why continuity is stated with preimages.', 'image-preimage');
+cz('sets', R`De Morgan: $X\setminus\bigcup_\alpha A_\alpha$ = __ and $X\setminus\bigcap_\alpha A_\alpha$ = __ .`, [R`$\bigcap_\alpha(X\setminus A_\alpha)$`, R`$\bigcup_\alpha(X\setminus A_\alpha)$`], [], 'The complement swaps union and intersection. This is how facts about open sets become facts about closed sets.', 'de-morgan');
+tf('sets', 'Every subset of a countable set is countable.', true, 'A subset of a countable set is finite or countably infinite.', 'countable');
+
+// ---------- §12–13: topologies, bases, subbases
+cz('top', R`A topology $\mathcal T$ on $X$ contains $\varnothing$ and $X$, and is closed under __ unions and __ intersections.`, ['arbitrary', 'finite'], ['countable', 'finite', 'arbitrary'], R`Unions of any size; intersections only finitely many. The intersection of $(-1/n,1/n)$ over all $n$ is $\{0\}$, not open.`, 'topology');
+mc('top', 'Which collection is a topology on $X=\\{a,b,c\\}$?', [R`$\{\varnothing,\{a\},\{a,b\},X\}$`, R`$\{\varnothing,\{a\},\{b\},X\}$`, R`$\{\{a\},\{a,b\},X\}$`, R`$\{\varnothing,\{a,b\},\{b,c\},X\}$`], R`The second misses $\{a\}\cup\{b\}$; the third misses $\varnothing$; the fourth misses $\{a,b\}\cap\{b,c\}=\{b\}$.`, 'm-topology');
+cz('top', R`A basis $\mathcal B$: (1) every $x$ lies in __ basis element; (2) if $x\in B_1\cap B_2$ there is $B_3$ with $x\in B_3$ and $B_3\subseteq$ __ .`, ['at least one', R`$B_1\cap B_2$`], ['exactly one', R`$B_1\cup B_2$`], 'The second condition makes intersections of basis elements unions of basis elements.', 'basis');
+cz('top', R`$U$ is open in the topology generated by $\mathcal B$ iff for every $x\in U$ there is $B\in\mathcal B$ with __ .`, [R`$x\in B\subseteq U$`], [R`$B\subseteq U$`, R`$x\in B$`, R`$U\subseteq B$`], R`Each point needs its own basis element, containing it and inside $U$.`, 'generated-topology');
+tf('top', 'The topology generated by a basis is the collection of all unions of basis elements.', true, 'Lemma 13.1.', 'generated-topology');
+cz('top', R`A subbasis $\mathcal S$ generates a topology: first take all __ of elements of $\mathcal S$ (a basis), then all __ of those.`, ['finite intersections', 'unions'], ['countable intersections', 'complements', 'finite unions'], 'One condition; finitely many conditions at once; any union.', 'subbasis');
+tf('top', 'A subbasis must satisfy the intersection condition of a basis.', false, 'A subbasis only has to cover $X$. Finite intersections are taken to make the basis.', 'subbasis');
+pic('top', 'subbasis', 'In this picture, what is the middle panel?', ['a basis element: a finite intersection of subbasis elements', 'a subbasis element', 'an arbitrary union of boxes', 'a closed set'], 'Strips are subbasis elements; their intersection, a box, is a basis element.');
+cz('top', R`Lemma 13.3: $\mathcal T'$ is finer than $\mathcal T$ iff for each $x$ and each $B\in\mathcal B$ with $x\in B$ there is $B'\in\mathcal B'$ with __ .`, [R`$x\in B'\subseteq B$`], [R`$B\subseteq B'$`, R`$B'=B$`], 'Finer means more open sets: inside every old basis element around $x$ there is a new one around $x$.', 'lemma-13-3');
+mc('top', 'Order these topologies on $\\mathbb R$ from coarsest to finest.', ['standard ⊊ lower limit ℝ_ℓ, and standard ⊊ ℝ_K (ℝ_ℓ and ℝ_K not comparable)', 'ℝ_ℓ ⊊ standard ⊊ ℝ_K', 'all three are equal', 'standard ⊊ ℝ_K ⊊ ℝ_ℓ'], 'Lemma 13.4.', 'lemma-13-4');
+mt('top', 'Match the topology to its open sets.', [['discrete', 'every subset'], ['indiscrete', R`only $\varnothing$ and $X$`], ['finite complement', R`$\varnothing$ and sets with finite complement`]], 'The two extremes, and the first interesting example on an infinite set.', 'standard-topologies');
+tf('top', 'In the finite complement topology on $\\mathbb R$, any two nonempty open sets intersect.', true, 'Two cofinite sets miss only finitely many points each, so they share infinitely many. This is why it is not Hausdorff.', 'ex-finite-complement');
+tf('top', 'Basis elements of $\\mathbb R_\\ell$ are the intervals $[a,b)$.', true, R`$[a,b)$ is open in $\mathbb R_\ell$ and also closed, since its complement $(-\infty,a)\cup[b,\infty)$ is open.`, 'ex-lower-limit');
+wr('top', 'Write the definition of a basis for a topology on $X$.', R`A collection $\mathcal B$ of subsets of $X$ such that (1) for each $x\in X$ there is at least one $B\in\mathcal B$ containing $x$; (2) if $x\in B_1\cap B_2$ then there is $B_3\in\mathcal B$ with $x\in B_3\subseteq B_1\cap B_2$.`, 'basis');
+
+// ---------- §14–16, §19: order, product, subspace
+cz('ops', R`The product topology on $X\times Y$ has basis all __ with $U$ open in $X$, $V$ open in $Y$.`, [R`$U\times V$`], [R`$U\cup V$`, R`$\pi_1^{-1}(U)$`], 'Theorem 15.1. A union of such boxes need not be a box.', 'product-topology');
+cz('ops', R`Subbasis for $X\times Y$: the sets __ and __ .`, [R`$\pi_1^{-1}(U)$`, R`$\pi_2^{-1}(V)$`], [R`$\pi_1(U)$`, R`$U\cap V$`], 'Theorem 15.2. The strips. Their finite intersections are the boxes.', 'product-topology');
+cz('ops', R`Subspace topology on $Y\subseteq X$: the open sets of $Y$ are the sets __ with $U$ open in $X$.`, [R`$Y\cap U$`], [R`$U$`, R`$Y\cup U$`, R`$U\setminus Y$`], 'Open sets of $Y$ are the traces of open sets of $X$.', 'subspace-topology');
+mc('ops', L + R` If $Y\subseteq X$ is a subspace and $U$ is open in $Y$, then`, [R`$U=Y\cap V$ for some $V$ open in $X$; $U$ need not be open in $X$`, R`$U$ is open in $X$`, R`$U$ is closed in $X$`, R`$U$ contains an open set of $X$`], R`$[0,1)$ is open in $Y=[0,2]$ but not in $\mathbb R$. If $Y$ itself is open in $X$, then yes (Lemma 16.2).`, 'subspace-topology');
+tf('ops', R`$[0,\tfrac12)$ is open as a subset of the subspace $[0,1]$ of $\mathbb R$.`, true, R`$[0,\tfrac12)=[0,1]\cap(-1,\tfrac12)$.`, 'subspace-topology');
+tf('ops', 'If $Y$ is open in $X$ and $U$ is open in $Y$, then $U$ is open in $X$.', true, 'Lemma 16.2: $U=Y\\cap V$ is an intersection of two open sets of $X$.', 'subspace-topology');
+mt('ops', 'Product versus box on $\\prod X_\\alpha$: basis elements.', [['product', R`$\prod U_\alpha$ with $U_\alpha=X_\alpha$ for all but finitely many $\alpha$`], ['box', R`$\prod U_\alpha$ with every $U_\alpha$ open`]], 'For finite products they agree.', 'product-vs-box');
+tf('ops', 'The diagonal map $f(t)=(t,t,t,\\dots)$ from $\\mathbb R$ to $\\mathbb R^\\omega$ is continuous for the box topology.', false, R`The preimage of $\prod(-1/n,1/n)$ is $\{0\}$, which is not open. It is continuous for the product topology.`, 'product-vs-box');
+cz('ops', R`Theorem 19.6: $f=(f_\alpha):A\to\prod X_\alpha$ (product topology) is continuous iff each __ is continuous.`, [R`$f_\alpha=\pi_\alpha\circ f$`], [R`$\pi_\alpha$`, R`$f^{-1}$`], 'The universal property of products. It fails for the box topology.', 'maps-into-products');
+tf('ops', 'A product of Hausdorff spaces is Hausdorff.', true, 'Theorem 19.4: separate in one coordinate where the points differ.', 'products-hausdorff-closure');
+cz('ops', R`Theorem 19.5: in a product, $\overline{\prod A_\alpha}$ = __ .`, [R`$\prod\overline{A_\alpha}$`], [R`$\bigcup\overline{A_\alpha}$`, R`$\prod A_\alpha$`], 'In both the product and the box topology.', 'products-hausdorff-closure');
+mc('ops', 'In the order topology on a set with no least or greatest element, the basis is', ['the open intervals $(a,b)$', 'the half-open intervals $[a,b)$', 'the closed intervals $[a,b]$', 'all rays'], 'With a least element $a_0$ one also uses $[a_0,b)$, and with a greatest $b_0$ the intervals $(a,b_0]$.', 'order-topology');
+tf('ops', R`The order topology on $[0,1)\cup\{2\}$ equals its subspace topology from $\mathbb R$.`, false, R`In the order topology, $2$ has neighbourhoods $(a,2]$ containing points of $[0,1)$. In the subspace topology $\{2\}$ is open. (This is Munkres's example in §16.)`, 'order-topology');
+
+// ---------- §17: closed sets, closure, limit points, Hausdorff
+cz('closed', R`$A$ is closed iff __ is open.`, [R`$X\setminus A$`], [R`$A$`, R`$\overline A$`, R`$\operatorname{Int}A$`], 'Closed is defined by complements, not as the opposite of open.', 'closed-set');
+tf('closed', 'A set cannot be both open and closed.', false, R`$\varnothing$ and $X$ always are; in $\mathbb R_\ell$, $[a,b)$ is; in a disconnected space the pieces of a separation are.`, 'closed-set');
+cz('closed', R`Closed sets: $\varnothing$, $X$; closed under __ intersections and __ unions.`, ['arbitrary', 'finite'], ['countable', 'finite', 'arbitrary'], 'De Morgan applied to the open-set axioms (Theorem 17.1).', 'closed-set');
+cz('closed', R`The closure test (17.5): $x\in\overline A$ iff every open set containing $x$ __ .`, [R`meets $A$`], [R`is contained in $A$`, R`contains $A$`], 'This is the working definition of closure.', 'closure-test');
+cz('closed', R`$x$ is a limit point of $A$ iff every neighbourhood of $x$ meets $A$ in a point __ .`, [R`other than $x$`], [R`equal to $x$`, R`of the boundary`], 'Theorem 17.6: $\\overline A=A\\cup A\'$.', 'limit-point');
+mc('closed', R`In $\mathbb R$, the limit points of $A=\{1/n: n\in\mathbb Z_+\}$ are`, [R`$\{0\}$`, R`$A\cup\{0\}$`, R`$A$`, R`none`], 'Each $1/n$ is isolated; every interval around 0 meets $A$ in other points.', 'limit-point');
+mc('closed', R`$\overline{\mathbb Q}$ in $\mathbb R$ is`, [R`$\mathbb R$`, R`$\mathbb Q$`, R`$\varnothing$`, R`$\mathbb R\setminus\mathbb Q$`], 'Every interval contains a rational: $\\mathbb Q$ is dense.', 'dense');
+mc('closed', R`$\operatorname{Int}\mathbb Q$ in $\mathbb R$ is`, [R`$\varnothing$`, R`$\mathbb Q$`, R`$\mathbb R$`, R`$\{0\}$`], 'Every interval contains an irrational, so no interval sits inside $\\mathbb Q$.', 'interior');
+cz('closed', R`Hausdorff: for $x\neq y$ there are open $U\ni x$, $V\ni y$ with __ .`, [R`$U\cap V=\varnothing$`], [R`$U=V$`, R`$U\cup V=X$`, R`$y\notin U$`], 'The points are "housed off". The last choice is the weaker $T_1$ condition.', 'hausdorff');
+pic('closed', 'hausdorff', 'Why does the right-hand space fail to be Hausdorff?', ['every neighbourhood of 0 and every neighbourhood of 0′ overlap', 'it is not connected', 'its points are not closed', 'it is not compact'], 'The line with two origins: points are closed (it is T₁), but the two origins cannot be housed off.');
+mt('closed', 'Match the space to its separation property.', [['ℝ, any metric space', 'Hausdorff'], ['finite complement topology on ℝ', 'T₁ but not Hausdorff'], ['Sierpiński space', 'not even T₁'], ['line with two origins', 'T₁ but not Hausdorff (locally like ℝ)']], 'Hausdorff ⇒ T₁; the converse fails.', 'hausdorff');
+tf('closed', 'In a Hausdorff space a sequence converges to at most one point.', true, 'Theorem 17.10. In the indiscrete topology every sequence converges to every point.', 'hausdorff');
+tf('closed', 'In a Hausdorff space every finite set is closed.', true, 'Theorem 17.8: one-point sets are closed, and finite unions of closed sets are closed.', 'hausdorff');
+cz('closed', R`Closed in a subspace (17.2): $A$ is closed in $Y$ iff $A$ = __ for some $C$ closed in $X$.`, [R`$Y\cap C$`], [R`$C$`, R`$Y\setminus C$`], 'The same pattern as open sets of a subspace.', 'subspace-topology');
+cz('closed', R`Closure in a subspace (17.4): the closure of $A$ in $Y$ equals __ .`, [R`$\overline A\cap Y$`], [R`$\overline A$`, R`$\overline Y$`], 'Take the closure in $X$, then trace it on $Y$.', 'closure');
+mc('closed', 'Which statement about closure is FALSE in general?', [R`$\overline{A\cap B}=\overline A\cap\overline B$`, R`$\overline{A\cup B}=\overline A\cup\overline B$`, R`$A\subseteq\overline A$`, R`$\overline{\overline A}=\overline A$`], R`Only $\subseteq$ holds: $A=\mathbb Q$, $B=\mathbb R\setminus\mathbb Q$ give $\varnothing$ against $\mathbb R$.`, 'closure');
+wr('closed', 'State the closure test and the characterisation of $\\overline A$ by limit points.', R`$x\in\overline A$ iff every open set (or basis element) containing $x$ meets $A$ (17.5). $\overline A=A\cup A'$, where $A'$ is the set of limit points (17.6); so $A$ is closed iff it contains all its limit points (17.7).`, 'closure');
+
+// ---------- §18: continuity
+cz('cont', R`$f:X\to Y$ is continuous iff for every open $V\subseteq Y$, __ is open in __ .`, [R`$f^{-1}(V)$`, R`$X$`], [R`$f(V)$`, R`$Y$`], 'Preimages of open sets are open. Images of open sets need not be (that would be an open map).', 'continuous');
+mc('cont', 'Which is NOT equivalent to continuity of $f:X\\to Y$ (Theorem 18.1)?', [R`$f(U)$ is open for every open $U\subseteq X$`, R`$f(\overline A)\subseteq\overline{f(A)}$ for all $A$`, R`$f^{-1}(B)$ closed for every closed $B$`, R`each $x$ has: for every open $V\ni f(x)$ an open $U\ni x$ with $f(U)\subseteq V$`], 'The first is "open map", a different property. A constant map is continuous but not open.', 'continuity-equivalents');
+pic('cont', 'continuous', 'What does the picture show?', ['the preimage of an open set is open (possibly in pieces)', 'the image of an open set is open', 'a homeomorphism', 'a quotient map'], 'The open-set form of continuity.');
+mt('cont', 'Match the rule (Theorem 18.2) to the construction.', [['composite', R`$g\circ f$ continuous if $f,g$ are`], ['restriction', R`$f|_A$ continuous if $f$ is`], ['range', R`a continuous $f$ stays continuous into any subspace containing $f(X)$`], ['local', R`continuous if continuous on each open set of a cover`]], 'These are the rules used silently in almost every proof.', 'continuous');
+cz('cont', R`Pasting lemma (18.3): if $X=A\cup B$ with $A,B$ __ , $f$ continuous on $A$ and on $B$, and the two __ on $A\cap B$, then $f$ is continuous.`, ['both closed', 'agree'], ['both open or both closed', 'differ', 'both compact'], R`Used in HW12 Q2 for $\max(x,2x-M)$. It also works with both open.`, 'pasting-lemma');
+cz('cont', R`A homeomorphism is a __ $f$ such that both $f$ and __ are continuous.`, ['bijection', R`$f^{-1}$`], ['surjection', R`$f(X)$`], R`A continuous bijection need not be one: $[0,1)\to S^1$, $t\mapsto e^{2\pi it}$.`, 'homeomorphism');
+tf('cont', 'A continuous bijection is a homeomorphism.', false, R`$[0,1)\to S^1$ is a continuous bijection with discontinuous inverse. It does hold from compact to Hausdorff (26.6).`, 'homeomorphism');
+cz('cont', R`An embedding is a continuous injective $f:X\to Y$ such that $f$, as a map from $X$ onto __ , is a homeomorphism.`, [R`$f(X)$`], [R`$Y$`, R`$X$`], R`HW12 Q4: $R$ is an embedding of $\mathcal C(X,Y)$ into the product of the $\mathcal C(A,Y)$.`, 'embedding');
+tf('cont', R`A function $f:X\to\mathbb R$ is continuous if $f^{-1}((a,b))$ is open for every interval $(a,b)$.`, true, 'It is enough to check a basis (or subbasis) of the target.', 'm-subbasis');
+mc('cont', 'To prove $f:Z\\to\\mathcal C(X,Y)$ is continuous, the standard first move is', [R`show $f^{-1}(S(C,U))$ is open for every subbasis element`, R`show $f$ is injective`, R`show $f$ maps open sets to open sets`, 'use the pasting lemma'], 'Check continuity on a subbasis.', 'm-subbasis');
+
+// ---------- §20–21: metric spaces
+cz('metric', R`Metric axioms: $d(x,y)\ge 0$ with equality iff __ ; $d(x,y)=d(y,x)$; and __ .`, [R`$x=y$`, R`$d(x,z)\le d(x,y)+d(y,z)$`], [R`$d(x,z)\ge d(x,y)$`, R`$x\ne y$`], 'The triangle inequality is what makes balls form a basis.', 'metric');
+tf('metric', 'Every metric space is Hausdorff.', true, R`Balls of radius $d(x,y)/2$ around $x$ and $y$ are disjoint.`, 'metric-hausdorff');
+cz('metric', R`ε–δ (21.1): $f$ is continuous iff for every $x$ and $\varepsilon>0$ there is $\delta>0$ with $d_X(x,y)<\delta$ implies __ .`, [R`$d_Y(f(x),f(y))<\varepsilon$`], [R`$d_X(f(x),f(y))<\varepsilon$`, R`$d_Y(x,y)<\varepsilon$`], 'The order matters: $\\varepsilon$ is given first, $\\delta$ is chosen after.', 'epsilon-delta');
+mc('metric', 'The uniform limit theorem (21.6) says', ['a uniform limit of continuous functions into a metric space is continuous', 'a pointwise limit of continuous functions is continuous', 'every continuous function is a uniform limit of polynomials', 'uniform limits are differentiable'], R`$x^n$ on $[0,1]$ converges pointwise to a discontinuous function, so pointwise is not enough.`, 'uniform-limit');
+pic('metric', 'uniform-limit', 'What does the shaded band represent?', ['the ε-tube: within ε of f at every point at once', 'a window over a compact set', 'a neighbourhood of a single point', 'the closure of the graph'], 'Uniform convergence: eventually the whole graph is inside the tube.');
+tf('metric', 'In a metric space, $x\\in\\overline A$ iff some sequence in $A$ converges to $x$.', true, 'The sequence lemma (21.2) needs only first countability, which metric spaces have.', 'sequence-lemma');
+tf('metric', '$\\mathbb R^\\omega$ with the box topology is metrizable.', false, 'The sequence lemma fails there.', 'ex-box-rw');
+mc('metric', 'Which topologies on $\\mathbb R^\\omega$ are metrizable?', ['product: yes; box: no', 'both', 'neither', 'product: no; box: yes'], R`Theorem 20.5 gives a metric for the product topology; the box topology fails the sequence lemma.`, 'metrizable');
+
+// ---------- §22: quotients
+cz('quot', R`For a surjection $p:X\to Y$, the quotient topology: $U\subseteq Y$ is open iff __ is open in $X$.`, [R`$p^{-1}(U)$`], [R`$p(U)$`, R`$U$`], 'The finest topology on $Y$ making $p$ continuous.', 'quotient-topology');
+cz('quot', R`A set $C\subseteq X$ is saturated (for $p$) if $C$ = __ .`, [R`$p^{-1}(p(C))$`], [R`$p(p^{-1}(C))$`, R`$p(C)$`], 'It is a union of whole fibres. A quotient map is a continuous surjection taking saturated open sets to open sets.', 'saturated');
+cz('quot', R`Maps out of a quotient (22.2): $g:X\to Z$ constant on each fibre induces $f:Y\to Z$ with $f\circ p=g$; $f$ is continuous iff __ is.`, [R`$g$`], [R`$p$`, R`$f^{-1}$`], 'To define a continuous map on a quotient, define it upstairs and check it respects the identification.', 'maps-out-of-quotients');
+tf('quot', 'Every continuous surjective open map is a quotient map.', true, 'Open (or closed) continuous surjections are quotient maps.', 'quotient-map');
+tf('quot', 'A quotient of a Hausdorff space is Hausdorff.', false, R`$\mathbb R$ with $(0,1)$ crushed, or the line with two origins as a quotient of two lines.`, 'ex-crush-open');
+pic('quot', 'gluing-examples', 'Which square glues to a torus?', ['both pairs of edges glued with arrows the same way', 'one pair glued with arrows opposite', 'one pair glued the same way, the other not glued', 'no edges glued'], 'One pair same way: cylinder; reversed: Möbius band; both same: torus; one reversed: Klein bottle.');
+mt('quot', 'Match the gluing of $[0,1]$ or the square to the space.', [[R`$[0,1]$ with $0\sim1$`, R`circle $S^1$`], ['square, one pair of edges, same direction', 'cylinder'], ['square, one pair, opposite direction', 'Möbius band'], ['square, both pairs, same direction', 'torus']], 'The standard gluing diagrams.', 'gluing-examples');
+tf('quot', 'Crushing a closed set $A\\subseteq\\mathbb R$ to a point gives a Hausdorff space (HW7 Q1 setting, e.g. $A=[0,1]$).', true, 'For $A=[0,1]$ the quotient is homeomorphic to $\\mathbb R$. Crushing the open set $(0,1)$ fails to be Hausdorff.', 'crushing-a-set');
+
+// ---------- §23–25: connectedness
+cz('conn', R`A separation of $X$ is a pair of __ , __ , disjoint open sets whose union is $X$.`, ['nonempty', 'nonempty'], ['closed', 'compact'], 'Connected means no separation exists. Equivalently, the only clopen sets are ∅ and X.', 'connected');
+pic('conn', 'connected', 'Why is the cut of ℝ at a not a separation?', ['the piece containing a is not open', 'the pieces are not disjoint', 'one piece is empty', 'ℝ is not Hausdorff'], 'A separation needs both pieces open.');
+mt('conn', 'Match the theorem to its content.', [['23.3', 'union of connected sets with a common point is connected'], ['23.4', R`$A\subseteq B\subseteq\overline A$, $A$ connected $\Rightarrow$ $B$ connected`], ['23.5', 'continuous image of connected is connected'], ['23.6', 'finite product of connected is connected']], 'The four ways to build connected spaces.', 'connected');
+tf('conn', 'Path connected implies connected.', true, 'Each path image is connected and they all pass through a base point (23.3, 23.5).', 'path-connected');
+tf('conn', 'Connected implies path connected.', false, "The topologist's sine curve.", 'ex-sine-curve');
+mc('conn', 'Which space is connected but not path connected?', ["the topologist's sine curve", R`$\mathbb Q$`, R`$\mathbb R_\ell$`, R`$[0,1]$`], 'Its closure adds a segment that no path reaches.', 'ex-sine-curve');
+mc('conn', 'Which space is connected and path connected but not locally connected?', ['the comb space', R`$\mathbb R$`, R`$\mathbb Q$`, R`the circle`], 'Near a point of the limiting tooth, small neighbourhoods fall into many pieces.', 'ex-comb');
+mc('conn', 'The components of $\\mathbb Q$ are', ['single points', R`all of $\mathbb Q$`, 'intervals', 'there are none'], 'Totally disconnected; yet no single point is open.', 'ex-rationals');
+tf('conn', '$\\mathbb R_\\ell$ is connected.', false, R`$(-\infty,a)\cup[a,\infty)$ is a separation, since $[a,\infty)$ is open in $\mathbb R_\ell$.`, 'ex-lower-limit');
+cz('conn', R`IVT (24.3): $f:X\to Y$ continuous, $X$ connected, $Y$ __ ; if $r$ lies between $f(a)$ and $f(b)$ then $r=f(c)$ for some $c$.`, ['an ordered set with the order topology'], ['compact', 'Hausdorff'], 'The proof separates $X$ by $f^{-1}((-\\infty,r))$ and $f^{-1}((r,\\infty))$.', 'ivt');
+tf('conn', 'Components are always closed.', true, 'The closure of a connected set is connected, so a component equals its closure.', 'components');
+tf('conn', 'Components are always open.', false, R`In $\mathbb Q$ components are points, which are not open. In a locally connected space they are open.`, 'components');
+tf('conn', 'In a locally path connected space, components equal path components.', true, 'Theorem 25.5.', 'local-path-connectedness');
+od('conn', 'Put the proof that a continuous image of a connected space is connected (23.5) in order.', [R`Let $f:X\to Y$ be continuous and onto $Z=f(X)$; suppose $Z=A\cup B$ is a separation.`, R`Then $f^{-1}(A)$ and $f^{-1}(B)$ are open in $X$, since $f:X\to Z$ is continuous.`, R`They are disjoint, nonempty (as $f$ is onto $Z$), and their union is $X$.`, R`So they separate $X$, contradicting connectedness. Hence $Z$ is connected.`], 'Pull the separation back.', 'connected');
+wr('conn', 'Define connected, and give the clopen reformulation.', R`$X$ is connected if there is no separation: no pair of disjoint nonempty open sets $U,V$ with $U\cup V=X$. Equivalently, the only subsets that are both open and closed are $\varnothing$ and $X$.`, 'connected');
+
+// ---------- §26–29: compactness
+cz('comp', R`$X$ is compact if every __ of $X$ has a __ .`, ['open cover', 'finite subcover'], ['closed cover', 'countable subcover', 'sequence', 'convergent subsequence'], 'Every open cover, not some open cover.', 'compact');
+pic('comp', 'compact', 'Why is $(0,1]$ not compact, in the picture?', [R`the cover by $(1/n,2)$ crowds toward 0 and no finitely many cover`, 'it is not closed in itself', 'it is not connected', 'it is unbounded'], 'Compactness: the next best thing to being finite.');
+tf('comp', 'A closed subspace of a compact space is compact.', true, 'Theorem 26.2: add the complement to the cover.', 'compact');
+tf('comp', 'A compact subspace of a Hausdorff space is closed.', true, 'Theorem 26.3: separate a point outside from the compact set (26.4).', 'compact');
+tf('comp', 'A compact subspace of any space is closed.', false, R`In the indiscrete space on two points, $\{a\}$ is compact but not closed. Hausdorff is needed.`, 'compact');
+tf('comp', 'The continuous image of a compact space is compact.', true, 'Theorem 26.5: pull the cover back, take a finite subcover, push forward.', 'compact');
+cz('comp', R`Theorem 26.6: a continuous bijection from a __ space to a __ space is a homeomorphism.`, ['compact', 'Hausdorff'], ['connected', 'metric'], 'Closed sets go to compact sets, which are closed in a Hausdorff space; so $f$ is a closed map.', 'closed-map-lemma');
+cz('comp', R`Tube lemma (26.8): if $Y$ is __ and $N\supseteq\{x_0\}\times Y$ is open in $X\times Y$, then $N$ contains a tube __ with $W$ a neighbourhood of $x_0$.`, ['compact', R`$W\times Y$`], ['Hausdorff', R`$W\times W$`, R`$\{x_0\}\times W$`], 'Used for products of compact spaces and in HW12 Q5(b).', 'tube-lemma');
+pic('comp', 'tube-lemma', 'Why does no tube fit on the right?', [R`$Y=\mathbb R$ is not compact, and $N$ narrows as $|y|$ grows`, 'N is not open', 'the slice is not closed', 'X is not Hausdorff'], 'Munkres Figure 26.3.');
+cz('comp', R`Heine–Borel (27.3): $A\subseteq\mathbb R^n$ is compact iff it is __ and __ in the euclidean metric.`, ['closed', 'bounded'], ['open', 'connected', 'countable'], 'Only in ℝⁿ. In a general metric space closed and bounded is not enough.', 'compact-reals');
+mc('comp', 'Which subset of $\\mathbb R$ is compact?', [R`$\{0\}\cup\{1/n\}$`, R`$\{1/n\}$`, R`$[0,\infty)$`, R`$\mathbb Q\cap[0,1]$`], 'Closed and bounded. The others miss a limit point or are unbounded.', 'compact-reals');
+cz('comp', R`Extreme value theorem (27.4): $f:X\to Y$ continuous, $X$ __ , $Y$ ordered: then $f$ attains a __ and a minimum.`, ['compact', 'maximum'], ['connected', 'limit'], R`$f(X)$ is compact in an ordered set, so it has a largest and smallest element.`, 'compact-reals');
+mt('comp', 'Match the notion to its statement.', [['compact', 'every open cover has a finite subcover'], ['limit point compact', 'every infinite subset has a limit point'], ['sequentially compact', 'every sequence has a convergent subsequence']], 'Compact ⇒ limit point compact always (28.1); in metric spaces all three agree (28.2).', 'limit-point-compact');
+cz('comp', R`Locally compact at $x$: there is a __ subspace $C$ containing a __ of $x$.`, ['compact', 'neighbourhood'], ['connected', 'closed set'], R`$\mathbb R$ is locally compact; $\mathbb Q$ is not.`, 'locally-compact');
+tf('comp', '$\\mathbb Q$ is locally compact.', false, 'No neighbourhood of a rational has compact closure in ℚ (HW11).', 'locally-compact');
+tf('comp', 'A finite product of compact spaces is compact.', true, 'Theorem 26.7, via the tube lemma.', 'compact');
+cz('comp', R`One-point compactification (29.1): $X$ locally compact __ , not compact; $Y=X\cup\{\infty\}$ is compact Hausdorff, with neighbourhoods of $\infty$ the sets $Y\setminus C$ for $C\subseteq X$ __ .`, ['Hausdorff', 'compact'], ['connected', 'closed'], R`$\mathbb R\cup\{\infty\}\cong S^1$.`, 'local-compact');
+od('comp', 'Order the proof that a closed subspace $Y$ of a compact $X$ is compact (26.2).', [R`Take a cover $\mathcal A$ of $Y$ by sets open in $X$.`, R`Add the open set $X\setminus Y$ to get a cover of $X$.`, R`By compactness of $X$ some finite subcollection covers $X$.`, R`Drop $X\setminus Y$ if it occurs; the rest is a finite subcollection of $\mathcal A$ covering $Y$.`], 'The complement fills in everything outside $Y$.', 'compact');
+od('comp', 'Order the proof of the tube lemma.', [R`Cover $\{x_0\}\times Y$ by basis elements $U\times V$ lying in $N$.`, R`$\{x_0\}\times Y\cong Y$ is compact, so finitely many $U_1\times V_1,\dots,U_n\times V_n$ cover it.`, R`Let $W=U_1\cap\cdots\cap U_n$, an open set containing $x_0$.`, R`The boxes $U_i\times V_i$ cover $W\times Y$, so $W\times Y\subseteq N$.`], 'Finitely many means the intersection of the $U_i$ is still open.', 'tube-lemma');
+wr('comp', 'State the tube lemma, and say where compactness is used.', R`If $Y$ is compact and $N$ is an open set of $X\times Y$ containing the slice $x_0\times Y$, then $N$ contains a tube $W\times Y$ with $W$ a neighbourhood of $x_0$. Compactness gives finitely many boxes, so $W=\bigcap U_i$ is a finite intersection, hence open.`, 'tube-lemma');
+
+// ---------- §46: compact-open
+cz('co', R`$S(C,U)$ is the set of $f\in\mathcal C(X,Y)$ with __ , where $C\subseteq X$ is __ and $U\subseteq Y$ is open.`, [R`$f(C)\subseteq U$`, 'compact'], [R`$f(U)\subseteq C$`, 'closed', R`$f^{-1}(U)=C$`], 'The sets $S(C,U)$ form a subbasis for the compact-open topology.', 'compact-open');
+mc('co', L + R` In $S_A(C,U)\subseteq\mathcal C(A,Y)$, the set $C$ is a compact subset of`, [R`$A$`, R`$X$ but not necessarily of $A$`, R`$Y$`, R`$U$`], R`The subscript names the domain. $S_A(C,U)$ constrains functions defined on $A$, so $C$ must lie in $A$.`, 'compact-open');
+mc('co', L + R` The restriction map $r(f)=f|_A$ goes`, [R`$\mathcal C(X,Y)\to\mathcal C(A,Y)$`, R`$\mathcal C(A,Y)\to\mathcal C(X,Y)$`, R`$X\to A$`, R`$\mathcal C(X,Y)\to Y$`], 'It takes a whole function on $X$ and keeps its values on $A$.', 'hw12-q3');
+mc('co', L + R` $r^{-1}(S_A(C,U))$ is a subset of`, [R`$\mathcal C(X,Y)$, and equals $S_X(C,U)$`, R`$\mathcal C(A,Y)$`, R`$A$`, R`$Y$`], 'A preimage under $r$ lives in the domain of $r$.', 'hw12-q3');
+mc('co', L + R` The evaluation map is`, [R`$e:X\times\mathcal C(X,Y)\to Y$, $e(x,f)=f(x)$`, R`$e:\mathcal C(X,Y)\to X$`, R`$e:Y\to\mathcal C(X,Y)$`, R`$e:X\to X\times Y$`], 'It takes a point and a function and returns a value.', 'evaluation-map');
+cz('co', R`46.10: if $X$ is __ Hausdorff, the evaluation map $e:X\times\mathcal C(X,Y)\to Y$ is continuous.`, ['locally compact'], ['connected', 'metrizable', 'second countable'], 'Local compactness supplies the compact neighbourhood $W$ for the window $S(W,U)$.', 'evaluation-map');
+pic('co', 'compact-open', 'In the picture, $g$ is in the same basic neighbourhood as $f$ because', ['its graph passes through every window', 'it is close to f everywhere', 'it agrees with f at finitely many points', 'it is bounded'], 'Outside the windows $g$ may do anything.');
+mc('co', 'Coarsest to finest topologies on $\\mathcal C(X,Y)$ (Y metric):', ['pointwise ⊆ compact-open ⊆ uniform', 'uniform ⊆ compact-open ⊆ pointwise', 'compact-open ⊆ pointwise ⊆ uniform', 'all equal'], 'Gates at points, windows over compact sets, one tube. On compact $X$ the last two agree (46.8).', 'compact-open');
+tf('co', R`$A=\{f: f(x)<x+1\ \forall x\}$ is open in $\mathcal C(\mathbb R,\mathbb R)$ (compact-open).`, false, R`Every neighbourhood of id contains $\max(x,2x-M)$, which reaches $x+2$ (HW12 Q2). It is open in the uniform topology.`, 'hw12-q2');
+tf('co', R`$\mathcal C(X,Y)$ is Hausdorff when $Y$ is.`, true, R`If $f(x)\ne g(x)$, separate them by $U,V$; then $S(\{x\},U)$, $S(\{x\},V)$ separate $f,g$ (HW12 Q1).`, 'hw12-q1');
+od('co', 'Order the proof that restriction $r:\\mathcal C(X,Y)\\to\\mathcal C(A,Y)$ is continuous (HW12 Q3).', [R`It suffices to check subbasis elements $S_A(C,U)$, $C\subseteq A$ compact.`, R`$r^{-1}(S_A(C,U))=\{f: f|_A(C)\subseteq U\}$.`, R`Since $C\subseteq A$, $f|_A(C)=f(C)$, so this is $\{f: f(C)\subseteq U\}$.`, R`$C$ is compact in $X$ too, so the set is $S_X(C,U)$, which is open.`], 'Compactness is intrinsic: compact in $A$ means compact in $X$.', 'hw12-q3');
+od('co', 'Order HW12 Q2(b): every neighbourhood $W$ of id contains $f$ with $f(x)=x+2$ somewhere.', [R`Find a basic set $B=S(C_1,U_1)\cap\cdots\cap S(C_n,U_n)$ with $\mathrm{id}\in B\subseteq W$.`, R`By (a), $C_j\subseteq U_j$; each $C_j$ is compact, so all lie in some $[-M,M]$.`, R`Let $f(x)=\max(x,2x-M)$: continuous, and $f=\mathrm{id}$ on $[-M,M]$.`, R`So $f(C_j)=C_j\subseteq U_j$ for all $j$, hence $f\in B\subseteq W$.`, R`And $f(M+2)=2(M+2)-M=(M+2)+2$.`], 'Windows only see a bounded region; beyond it the function is free.', 'hw12-q2');
+cz('co', R`HW12 Q5: a path $\gamma$ in $\Omega_yY$ from $f$ to $f'$ gives the homotopy $F(s,t)$ = __ .`, [R`$\gamma(t)(s)$`], [R`$\gamma(s)(t)$`, R`$f(s)+f'(t)$`], R`Row $t$ of the square is the loop $\gamma(t)$. Continuity: $F=e\circ(\mathrm{id}\times\gamma)$ and 46.10.`, 'loop-space');
+pic('co', 'loop-space', 'Each horizontal row of the square is', [R`a loop $F(\cdot,t)$ based at $y$`, 'a path from f to f′', 'the constant loop', 'a point of Y'], 'A homotopy is a film of loops.');
+cz('co', R`HW12 Q4: $R(f)=(f|_A)_{A\in\mathcal J}$ is injective because each singleton $\{x\}$ is __ , so $R(f)=R(g)$ gives $f(x)=g(x)$.`, ['compact'], ['open', 'closed', 'connected'], 'Singletons are always compact.', 'hw12-q4');
+wr('co', 'Define the compact-open topology.', R`On $\mathcal C(X,Y)$, the topology with subbasis all sets $S(C,U)=\{f: f(C)\subseteq U\}$, $C\subseteq X$ compact, $U\subseteq Y$ open. A basic open set is a finite intersection $S(C_1,U_1)\cap\cdots\cap S(C_n,U_n)$.`, 'compact-open');
+})();
+
+// ===== QUIZ engine: Practice section (#q). Spaced repetition per browser (localStorage 'tg-quiz').
+(function(){
+var css = document.createElement('style');
+css.textContent = [
+'.qz{max-width:640px;margin:0 auto;}',
+'.qz h1{margin:.2em 0 .1em;} .qz .qsub{color:var(--text2);margin:0 0 14px;}',
+'.qz .qmodes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 22px;}',
+'.qz .qmode{display:block;padding:14px 14px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--text);text-decoration:none;}',
+'.qz .qmode b{display:block;font-size:16px;} .qz .qmode span{display:block;font-size:13px;color:var(--text2);margin-top:3px;}',
+'.qz .qsec{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none;}',
+'.qz .qsec .qn{flex:1;} .qz .qsec .qn b{display:block;font-weight:600;} .qz .qsec .qn i{font-style:normal;font-size:12.5px;color:var(--muted);}',
+'.qz .qbar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;width:90px;flex:none;} .qz .qbar>div{height:100%;background:#5fae7a;}',
+'.qz .qtop{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:14px;color:var(--text2);} .qz .qtop a{color:var(--text2);text-decoration:none;} .qz .qtop .qprog{flex:1;}',
+'.qz .qtype{font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 6px;}',
+'.qz .qq{font-size:17px;line-height:1.5;margin:0 0 14px;}',
+'.qz button.qb{display:block;width:100%;text-align:left;min-height:48px;padding:11px 14px;margin:0 0 9px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--text);font:16px/1.4 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+'.qz button.qb:disabled{cursor:default;} .qz .qb.ok{border-color:#5fae7a;background:rgba(95,174,122,.16);} .qz .qb.no{border-color:#e06a6a;background:rgba(224,106,106,.14);} .qz .qb.sel{border-color:#7aa8e0;background:rgba(122,168,224,.16);}',
+'.qz .qtf{display:grid;grid-template-columns:1fr 1fr;gap:10px;} .qz .qtf .qb{text-align:center;font-weight:600;}',
+'.qz .qslot{display:inline-block;min-width:3.2em;padding:1px 8px;margin:0 2px;border-bottom:2px solid #7aa8e0;border-radius:4px;background:rgba(122,168,224,.10);cursor:pointer;color:var(--text);}',
+'.qz .qslot.cur{background:rgba(122,168,224,.28);} .qz .qslot.ok{border-color:#5fae7a;background:rgba(95,174,122,.18);} .qz .qslot.no{border-color:#e06a6a;background:rgba(224,106,106,.16);}',
+'.qz .qbank{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px;} .qz .qbank .qb{width:auto;display:inline-block;margin:0;min-height:44px;}',
+'.qz .qbank .qb.used{opacity:.3;}',
+'.qz .qord .qb .qnum{display:inline-block;min-width:1.6em;font-weight:700;color:#7aa8e0;}',
+'.qz .qlab{font-size:13px;color:var(--muted);margin:10px 0 6px;}',
+'.qz .qmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .qz .qmt .qb{margin:0;font-size:15px;}',
+'.qz .qmt .qb .qtag{display:inline-block;min-width:1.4em;font-weight:700;margin-right:4px;}',
+'.qz .qfb{margin:14px 0 8px;padding:12px 14px;border-radius:12px;border:1px solid var(--border2);background:var(--card);}',
+'.qz .qfb.ok{border-color:#5fae7a;} .qz .qfb.no{border-color:#e06a6a;} .qz .qfb b.r{display:block;margin-bottom:4px;}',
+'.qz .qgo{display:block;width:100%;min-height:50px;margin:10px 0 30px;border:none;border-radius:12px;background:var(--text);color:var(--bg);font:600 16px -apple-system,system-ui,sans-serif;cursor:pointer;}',
+'.qz .qgo:disabled{opacity:.35;}',
+'.qz .qans{padding:12px 14px;border-left:3px solid #7aa8e0;background:var(--card);margin:10px 0;}',
+'.qz .qrate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;} .qz .qrate .qb{text-align:center;}',
+'.qz .qfig svg{max-width:100%;}',
+'.qz .qword{padding:10px 2px;border-bottom:1px solid var(--border);} .qz .qword b{display:block;} .qz .qword span{font-size:14px;color:var(--text2);}',
+'.qz .qdone{font-size:40px;font-weight:700;margin:20px 0 4px;}'
+].join('\n');
+document.head.appendChild(css);
+
+var KEY = 'tg-quiz', INT = [0, 1, 3, 7, 14, 30];
+function today(){ return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); }
+function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ return {}; } }
+function save(st){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+function hash(s){ var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function secOfNum(n){ if (n <= 11) return 'sets'; if (n <= 13) return 'top'; if (n === 17) return 'closed'; if (n === 18) return 'cont'; if (n <= 16 || n === 19) return 'ops'; if (n <= 21) return 'metric'; if (n === 22) return 'quot'; if (n <= 25) return 'conn'; if (n <= 29) return 'comp'; if (n === 46) return 'co'; return null; }
+function secOfArt(id){ var a = A[id]; if (!a) return null; var w = String(a.where || ''); var m = w.match(/§\s*(\d+)/); if (m) return secOfNum(+m[1]); if (/Ch(apter|\.)\s*1\b/.test(w)) return 'sets'; return null; }
+function linkTo(id){ return A[id] ? wiki('[[' + id + '|' + A[id].title.replace(/\|/g, '/') + ']]') : ''; }
+
+// ---- auto-built cards: theorems by number, and "name it" from article summaries
+var AUTO = false;
+function buildAuto(){
+  if (AUTO) return; AUTO = true;
+  QC.forEach(function(c){ c.id = c.id || hash(c.t + '|' + c.q); });
+  var bySec = {};
+  if (typeof THM === 'object') Object.keys(THM).forEach(function(n){ var e = THM[n], s = secOfNum(parseInt(n, 10)); if (!s || !e || !e[2]) return; (bySec[s] = bySec[s] || []).push(n); });
+  Object.keys(bySec).forEach(function(s){ var ns = bySec[s]; if (ns.length < 3) return;
+    ns.forEach(function(n){ var e = THM[n], others = shuffle(ns.filter(function(m){ return m !== n && THM[m][1] !== e[1]; })).slice(0, 3);
+      QC.push({t: 'mc', sec: s, auto: 'thm', q: 'Which result says this?<br>' + e[2], ch: [n + ' ' + e[1]].concat(others.map(function(m){ return m + ' ' + THM[m][1]; })), why: e[0] + ' ' + n + ': ' + e[1] + '.', link: e[3] || 'theorems', id: hash('thm|' + n)}); }); });
+  var arts = {};
+  Object.keys(A).forEach(function(id){ var a = A[id]; if (!a || !/^(definition|example)$/.test(a.kind) || !a.lede) return; var s = secOfArt(id); if (!s) return; (arts[s] = arts[s] || []).push(id); });
+  Object.keys(arts).forEach(function(s){ var ids = arts[s]; if (ids.length < 3) return;
+    ids.forEach(function(id){ var a = A[id], t = a.title.replace(/\s*\(.*\)\s*$/, ''), lede = String(a.lede);
+      var words = t.split(/[ ,]+/).filter(function(w){ return w.length > 3; }), masked = lede;
+      words.forEach(function(w){ masked = masked.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '▢'); });
+      var others = shuffle(ids.filter(function(j){ return j !== id; })).slice(0, 3);
+      QC.push({t: 'mc', sec: s, auto: 'name', q: 'Name it:<br>' + masked, ch: [a.title].concat(others.map(function(j){ return A[j].title; })), why: a.title + ': ' + lede, link: id, id: hash('name|' + id)}); }); });
+}
+function cardsOf(sec){ buildAuto(); return QC.filter(function(c){ return !sec || c.sec === sec; }); }
+
+// ---- sessions
+var SES = null;
+function start(kind, sec){
+  buildAuto(); var st = load(), d = today(), all = cardsOf(null), list = [];
+  function rec(c){ return st[c.id] || null; }
+  if (kind === 'sec'){ var cs = cardsOf(sec), due = cs.filter(function(c){ var r = rec(c); return !r || r.due <= d; }); list = shuffle(due.length >= 8 ? due : cs).slice(0, 15); }
+  else if (kind === 'daily'){
+    var dueC = all.filter(function(c){ var r = rec(c); return r && r.due <= d; }).sort(function(a, b){ return rec(a).b - rec(b).b; });
+    var fresh = shuffle(all.filter(function(c){ return !rec(c) && c.t !== 'wr'; })).slice(0, Math.max(0, 15 - dueC.length));
+    list = shuffle(dueC.slice(0, 15).concat(fresh)).slice(0, 15); }
+  else if (kind === 'weak'){ list = shuffle(all.filter(function(c){ var r = rec(c); return r && (r.w > 0 && r.b <= 2); })).slice(0, 15); }
+  else if (kind === 'mixed'){ var by = {}; all.forEach(function(c){ (by[c.sec] = by[c.sec] || []).push(c); });
+    Object.keys(by).forEach(function(s){ list = list.concat(shuffle(by[s]).slice(0, 3)); }); list = shuffle(list).slice(0, 25); }
+  else if (kind === 'words'){ list = shuffle(all.filter(function(c){ return c.auto === 'name' && (!sec || c.sec === sec); })).slice(0, 15); }
+  SES = {kind: kind, sec: sec, list: list, i: 0, right: 0, wrongIds: [], requeued: {}};
+}
+function grade(c, q){ // q: 2 right, 1 partly, 0 wrong
+  var st = load(), r = st[c.id] || {b: 0, due: 0, r: 0, w: 0}, d = today();
+  if (q === 2){ r.b = Math.min(r.b + 1, 5); r.r++; } else if (q === 1){ r.b = Math.max(r.b, 1); } else { r.b = 0; r.w++; }
+  r.due = d + (q === 2 ? INT[r.b] : q === 1 ? 1 : 0); st[c.id] = r; save(st);
+  if (SES){ if (q === 2) SES.right++; else if (!SES.requeued[c.id]){ SES.requeued[c.id] = 1; SES.list.push(c); SES.wrongIds.push(c.id); } }
+}
+
+// ---- rendering
+var TYPE = {mc: 'Which is right?', tf: 'True or false', cz: 'Fill the blanks', od: 'Put the proof in order', mt: 'Match', wr: 'Write it, then check', pic: 'Read the picture'};
+function view(){ return document.getElementById('view'); }
+function sectionName(s){ var e = QS.filter(function(x){ return x[0] === s; })[0]; return e ? e[1] : ''; }
+function homeHTML(){
+  buildAuto(); var st = load(), d = today(), all = cardsOf(null);
+  var due = all.filter(function(c){ var r = st[c.id]; return r && r.due <= d; }).length, seen = all.filter(function(c){ return st[c.id]; }).length;
+  var weak = all.filter(function(c){ var r = st[c.id]; return r && r.w > 0 && r.b <= 2; }).length;
+  var h = '<div class="qz"><h1>Practice</h1><p class="qsub">' + all.length + ' cards for the final. Do the daily review often: cards you know come back less often, cards you miss come back soon. Seen so far: ' + seen + '.</p>';
+  h += '<div class="qmodes"><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a></div>';
+  h += '<h2>By section</h2>';
+  QS.forEach(function(s){ var cs = cardsOf(s[0]), known = cs.filter(function(c){ var r = st[c.id]; return r && r.b >= 3; }).length;
+    h += '<a class="qsec" href="#q/s/' + s[0] + '"><span class="qn"><b>' + s[1] + '</b><i>' + s[2] + ' · ' + cs.length + ' cards · ' + known + ' known</i></span><span class="qbar"><div style="width:' + Math.round(100 * known / Math.max(1, cs.length)) + '%"></div></span></a>'; });
+  h += '<p class="foot" style="margin-top:18px">Progress is kept in this browser, so the iPad and the Mac each keep their own. "Known" means answered right three times in a row with growing gaps. <a href="#" id="qreset">Reset progress</a></p></div>';
+  return h;
+}
+function wordsHTML(sec){
+  var h = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><h1>Words</h1><p class="qsub">Every defined term, by section, with its one-line meaning. Tap a term for its page. Quiz yourself on a section with the button under it.</p>';
+  QS.forEach(function(s){ if (sec && s[0] !== sec) return; var ids = Object.keys(A).filter(function(id){ var a = A[id]; return a && /^(definition|example|theorem)$/.test(a.kind) && secOfArt(id) === s[0]; });
+    if (!ids.length) return; h += '<h2>' + s[1] + ' <span style="font-size:13px;color:var(--muted)">' + s[2] + '</span></h2>';
+    ids.forEach(function(id){ h += '<div class="qword"><b>' + linkTo(id) + '</b><span>' + wiki(A[id].lede || '') + '</span></div>'; });
+    h += '<a class="qmode" style="margin:12px 0 8px" href="#q/w/' + s[0] + '"><b>Quiz me on these words</b><span>name each from its meaning</span></a>'; });
+  return h + '</div>';
+}
+function figFor(art){ var a = A[art]; if (!a) return ''; for (var i = 0; i < a.sections.length; i++){ var m = String(a.sections[i][1]).match(/<svg[^>]*class="vfig"[\s\S]*?<\/svg>/); if (m) return m[0]; } return ''; }
+
+function showCard(){
+  var v = view(); if (!SES) return;
+  if (SES.i >= SES.list.length) return showDone();
+  var c = SES.list[SES.i], n = SES.list.length;
+  var h = '<div class="qz"><div class="qtop"><a href="#q">✕</a><span class="qprog">' + (SES.i + 1) + ' / ' + n + (SES.sec ? ' · ' + sectionName(SES.sec) : '') + '</span></div>';
+  h += '<div class="qbar" style="width:100%;margin:-4px 0 12px"><div style="width:' + Math.round(100 * SES.i / n) + '%"></div></div>';
+  h += '<div class="qtype">' + TYPE[c.t] + '</div>';
+  if (c.t === 'pic') h += '<div class="qfig">' + figFor(c.art) + '</div>';
+  h += '<div id="qbody"></div><div id="qfb"></div><button class="qgo" id="qgo" style="display:none">Next</button></div>';
+  v.innerHTML = h; var body = document.getElementById('qbody');
+  ({mc: renderMC, pic: renderMC, tf: renderTF, cz: renderCZ, od: renderOD, mt: renderMT, wr: renderWR})[c.t](c, body);
+  math(v); window.scrollTo(0, 0);
+  document.getElementById('qgo').onclick = function(){ SES.i++; showCard(); };
+}
+function feedback(c, ok, extra){
+  var fb = document.getElementById('qfb');
+  fb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : '✗ Not quite') + '</b>' + (extra || '') + (c.why ? '<div>' + wiki(c.why) + '</div>' : '') + (c.link && A[c.link] ? '<div style="margin-top:6px;font-size:14px">Read: ' + linkTo(c.link) + '</div>' : '') + '</div>';
+  math(fb); var g = document.getElementById('qgo'); g.style.display = 'block'; g.focus({preventScroll: true});
+}
+function renderMC(c, body){
+  var order = shuffle(c.ch.map(function(x, i){ return i; }));
+  body.innerHTML = '<div class="qq">' + wiki(c.q) + '</div>' + order.map(function(i){ return '<button class="qb" data-i="' + i + '">' + c.ch[i] + '</button>'; }).join('');
+  body.querySelectorAll('.qb').forEach(function(b){ b.onclick = function(){ var i = +b.dataset.i, ok = i === 0;
+    body.querySelectorAll('.qb').forEach(function(x){ x.disabled = true; if (+x.dataset.i === 0) x.classList.add('ok'); }); if (!ok) b.classList.add('no');
+    grade(c, ok ? 2 : 0); feedback(c, ok); }; });
+}
+function renderTF(c, body){
+  body.innerHTML = '<div class="qq">' + wiki(c.q) + '</div><div class="qtf"><button class="qb" data-v="1">True</button><button class="qb" data-v="0">False</button></div>';
+  body.querySelectorAll('.qb').forEach(function(b){ b.onclick = function(){ var val = b.dataset.v === '1', ok = val === c.ans;
+    body.querySelectorAll('.qb').forEach(function(x){ x.disabled = true; if ((x.dataset.v === '1') === c.ans) x.classList.add('ok'); }); if (!ok) b.classList.add('no');
+    grade(c, ok ? 2 : 0); feedback(c, ok, '<div>It is <b>' + (c.ans ? 'true' : 'false') + '</b>.</div>'); }; });
+}
+function renderCZ(c, body){
+  var parts = c.q.split('__'), fill = c.ans.map(function(){ return null; });
+  var bank = c.ans.slice(); (c.extra || []).forEach(function(x){ if (bank.indexOf(x) < 0) bank.push(x); }); bank = shuffle(bank.map(function(x, i){ return {x: x, i: i}; }));
+  var q = parts.map(function(p, i){ return p + (i < c.ans.length ? '<span class="qslot" data-s="' + i + '">&nbsp;' + (i + 1) + '&nbsp;</span>' : ''); }).join('');
+  body.innerHTML = '<div class="qq">' + wiki(q) + '</div><div class="qlab">Tap a choice to fill the next blank; tap a blank to clear it.</div><div class="qbank">' + bank.map(function(o){ return '<button class="qb" data-k="' + o.i + '">' + o.x + '</button>'; }).join('') + '</div><button class="qgo" id="qchk" disabled>Check</button>';
+  var used = {};
+  function paint(){ body.querySelectorAll('.qslot').forEach(function(s){ var i = +s.dataset.s; s.innerHTML = fill[i] === null ? '&nbsp;' + (i + 1) + '&nbsp;' : bank.filter(function(o){ return o.i === fill[i]; })[0].x; s.classList.toggle('cur', fill[i] === null && fill.indexOf(null) === i); });
+    body.querySelectorAll('.qbank .qb').forEach(function(b){ b.classList.toggle('used', !!used[b.dataset.k]); }); document.getElementById('qchk').disabled = fill.indexOf(null) >= 0; math(body); }
+  body.querySelectorAll('.qbank .qb').forEach(function(b){ b.onclick = function(){ var k = +b.dataset.k, j = fill.indexOf(null); if (used[k] || j < 0) return; fill[j] = k; used[k] = 1; paint(); }; });
+  body.addEventListener('click', function(e){ var s = e.target.closest && e.target.closest('.qslot'); if (!s || body.dataset.done) return; var i = +s.dataset.s; if (fill[i] !== null){ delete used[fill[i]]; fill[i] = null; paint(); } });
+  paint();
+  document.getElementById('qchk').onclick = function(){ body.dataset.done = 1; var ok = true;
+    body.querySelectorAll('.qslot').forEach(function(s){ var i = +s.dataset.s, got = bank.filter(function(o){ return o.i === fill[i]; })[0].x, good = got === c.ans[i]; if (!good) ok = false; s.classList.add(good ? 'ok' : 'no'); });
+    body.querySelectorAll('.qb').forEach(function(x){ x.disabled = true; }); this.style.display = 'none';
+    grade(c, ok ? 2 : 0); feedback(c, ok, ok ? '' : '<div>Answer: ' + c.ans.map(function(a, i){ return (i + 1) + '. ' + a; }).join(' &nbsp; ') + '</div>'); };
+}
+function renderOD(c, body){
+  var order = shuffle(c.steps.map(function(x, i){ return i; })), picked = [];
+  function paint(){
+    var h = '<div class="qq">' + wiki(c.q) + '</div><div class="qlab">Tap the steps in order. Tap a placed step to take it back.</div><div class="qord" id="qplaced">' + picked.map(function(i, k){ return '<button class="qb sel" data-p="' + k + '"><span class="qnum">' + (k + 1) + '.</span> ' + c.steps[i] + '</button>'; }).join('') + '</div>';
+    var left = order.filter(function(i){ return picked.indexOf(i) < 0; });
+    if (left.length) h += '<div class="qlab">' + (picked.length ? 'Next step:' : 'First step:') + '</div>' + left.map(function(i){ return '<button class="qb" data-i="' + i + '">' + c.steps[i] + '</button>'; }).join('');
+    h += '<button class="qgo" id="qchk"' + (left.length ? ' disabled' : '') + '>Check</button>';
+    body.innerHTML = h; math(body);
+    body.querySelectorAll('[data-i]').forEach(function(b){ b.onclick = function(){ picked.push(+b.dataset.i); paint(); }; });
+    body.querySelectorAll('[data-p]').forEach(function(b){ b.onclick = function(){ picked.splice(+b.dataset.p, 1); paint(); }; });
+    document.getElementById('qchk').onclick = function(){ var ok = picked.every(function(i, k){ return i === k; });
+      body.querySelectorAll('#qplaced .qb').forEach(function(b, k){ b.disabled = true; b.classList.remove('sel'); b.classList.add(picked[k] === k ? 'ok' : 'no'); }); this.style.display = 'none';
+      grade(c, ok ? 2 : 0); feedback(c, ok, ok ? '' : '<div>Correct order:<ol style="margin:.4em 0 .4em 1.2em;padding:0">' + c.steps.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol></div>'); };
+  }
+  paint();
+}
+function renderMT(c, body){
+  var L = c.pairs.map(function(p, i){ return i; }), Rr = shuffle(L), pair = {}, cur = null, tags = 'ABCDEFGH';
+  function paint(){
+    var h = '<div class="qq">' + wiki(c.q) + '</div><div class="qlab">Tap an item on the left, then its match on the right.</div><div class="qmt"><div>' + L.map(function(i){ return '<button class="qb' + (cur === i ? ' sel' : '') + '" data-l="' + i + '"><span class="qtag">' + tags[i] + '</span>' + c.pairs[i][0] + '</button>'; }).join('') + '</div><div>' +
+      Rr.map(function(j){ var who = Object.keys(pair).filter(function(k){ return pair[k] === j; })[0]; return '<button class="qb" data-r="' + j + '"><span class="qtag">' + (who !== undefined ? tags[who] : '·') + '</span>' + c.pairs[j][1] + '</button>'; }).join('') + '</div></div>';
+    h += '<button class="qgo" id="qchk"' + (Object.keys(pair).length < L.length ? ' disabled' : '') + '>Check</button>';
+    body.innerHTML = h; math(body);
+    body.querySelectorAll('[data-l]').forEach(function(b){ b.onclick = function(){ cur = +b.dataset.l; paint(); }; });
+    body.querySelectorAll('[data-r]').forEach(function(b){ b.onclick = function(){ if (cur === null) return; var j = +b.dataset.r; Object.keys(pair).forEach(function(k){ if (pair[k] === j) delete pair[k]; }); pair[cur] = j; cur = null; paint(); }; });
+    document.getElementById('qchk').onclick = function(){ var ok = L.every(function(i){ return pair[i] === i; });
+      body.querySelectorAll('[data-r]').forEach(function(b){ var j = +b.dataset.r, who = +Object.keys(pair).filter(function(k){ return pair[k] === j; })[0]; b.classList.add(who === j ? 'ok' : 'no'); });
+      body.querySelectorAll('.qb').forEach(function(x){ x.disabled = true; }); this.style.display = 'none';
+      grade(c, ok ? 2 : 0); feedback(c, ok, ok ? '' : '<div>Pairs: ' + c.pairs.map(function(p, i){ return '<b>' + tags[i] + '</b> ' + p[0] + ' → ' + p[1]; }).join('<br>') + '</div>'); };
+  }
+  paint();
+}
+function renderWR(c, body){
+  body.innerHTML = '<div class="qq">' + wiki(c.q) + '</div><div class="qlab">Write it on paper or in your head, then reveal.</div><button class="qgo" id="qshow">Show the answer</button><div id="qa"></div>';
+  document.getElementById('qshow').onclick = function(){ this.style.display = 'none'; var a = document.getElementById('qa');
+    a.innerHTML = '<div class="qans">' + wiki(c.ans) + '</div><div class="qlab">How did you do?</div><div class="qrate"><button class="qb" data-q="0">Missed</button><button class="qb" data-q="1">Partly</button><button class="qb" data-q="2">Got it</button></div>'; math(a);
+    a.querySelectorAll('[data-q]').forEach(function(b){ b.onclick = function(){ var q = +b.dataset.q; a.querySelectorAll('.qb').forEach(function(x){ x.disabled = true; }); b.classList.add(q === 2 ? 'ok' : q === 1 ? 'sel' : 'no'); grade(c, q);
+      var fb = document.getElementById('qfb'); fb.innerHTML = c.link && A[c.link] ? '<div class="qfb"><div style="font-size:14px">Read: ' + linkTo(c.link) + '</div></div>' : ''; var g = document.getElementById('qgo'); g.style.display = 'block'; }; }); };
+}
+function showDone(){
+  var n = SES.list.length, uniq = n - SES.wrongIds.length;
+  var h = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><div class="qdone">' + SES.right + ' / ' + n + '</div><p class="qsub">answered right' + (SES.wrongIds.length ? '; the ' + SES.wrongIds.length + ' you missed came back once and will return tomorrow' : '') + '.</p>';
+  var again = SES.kind === 'sec' ? '#q/s/' + SES.sec : SES.kind === 'words' ? '#q/w/' + (SES.sec || '') : '#q/' + SES.kind;
+  h += '<a class="qmode" href="' + again + '" id="qagain"><b>Another round</b><span>' + (SES.sec ? sectionName(SES.sec) : 'same mode') + '</span></a><a class="qmode" style="margin-top:10px" href="#q"><b>Back to Practice</b></a></div>';
+  view().innerHTML = h;
+  document.getElementById('qagain').onclick = function(e){ e.preventDefault(); start(SES.kind, SES.sec); showCard(); };
+}
+window.quizRoute = function(hsh, v){
+  document.title = 'Practice · Topology Reference Guide';
+  var p = hsh.split('/');
+  if (p[1] === 's' && p[2]){ start('sec', p[2]); return showCard(); }
+  if (p[1] === 'w'){ start('words', p[2] || null); return showCard(); }
+  if (p[1] === 'words'){ v.innerHTML = wordsHTML(p[2] || null); math(v); window.scrollTo(0, 0); return; }
+  if (p[1] === 'daily' || p[1] === 'mixed' || p[1] === 'weak'){ start(p[1], null); if (!SES.list.length){ v.innerHTML = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><p class="qsub">Nothing here yet. Try a section or the daily review.</p></div>'; return; } return showCard(); }
+  v.innerHTML = homeHTML(); math(v); window.scrollTo(0, 0);
+  var r = document.getElementById('qreset'); if (r) r.onclick = function(e){ e.preventDefault(); if (confirm('Reset all practice progress in this browser?')){ save({}); v.innerHTML = homeHTML(); math(v); } };
+};
+})();
+
 // VFIG placement runs after every article is final
 (function(){ var P = [["open-set","Definition","Picture: room to wiggle",String.raw`<svg viewBox="0 0 500 250" class="vfig" role="img" aria-label="An open set U drawn with a dashed edge. A point x inside has a small ball around it lying inside U. A point b on the edge has every ball leaking out of U."><path class="vopen" d="M60,150 C40,80 120,30 210,45 C300,58 340,110 310,170 C285,225 160,235 100,205 C75,192 66,172 60,150 Z"/><text x="120" y="80" class="vbig" text-anchor="middle">U</text><circle class="vball" cx="190" cy="135" r="30"/><circle class="vpt" cx="190" cy="135" r="3.5"/><text x="190" y="152" class="vl" text-anchor="middle">x</text><text x="190" y="188" class="vs" text-anchor="middle">a ball around x</text><text x="190" y="202" class="vs" text-anchor="middle">stays inside U</text><circle class="vballbad" cx="310" cy="170" r="26"/><circle class="vptbad" cx="310" cy="170" r="3.5"/><text x="326" y="166" class="vl" text-anchor="start">b</text><text x="410" y="120" class="vs" text-anchor="middle">a boundary point:</text><text x="410" y="134" class="vs" text-anchor="middle">every ball leaks out,</text><text x="410" y="148" class="vs" text-anchor="middle">so b is not in U</text></svg><p class="vcap"><i>Intuition (a picture, not part of Munkres):</i> every point of an open set has some room around it inside the set; a boundary point has none. In a metric space the room is a ball (§20); in a general space it is some open set containing the point. The dashed edge is a convention used throughout this guide: <b>dashed = the edge is not included</b>. The "room to wiggle" phrasing is a common teaching picture.</p>`],
 ["subbasis","Definition","Picture: strips, boxes, unions",String.raw`<svg viewBox="0 0 690 230" class="vfig" role="img" aria-label="Three panels for the plane. A vertical strip and a horizontal strip are subbasis elements; their intersection is a box, a basis element; unions of boxes are the open sets."><rect class="vframe" x="10" y="30" width="170" height="170"/><text x="95" y="20" class="vt" text-anchor="middle">subbasis: strips</text><rect class="vopen" x="60" y="30" width="45" height="170"/><text x="82" y="215" class="vs" text-anchor="middle">π₁⁻¹(U)</text><rect class="vopen2" x="10" y="95" width="170" height="40"/><text x="176" y="129" class="vs" text-anchor="end">π₂⁻¹(V)</text><rect class="vframe" x="260" y="30" width="170" height="170"/><text x="345" y="20" class="vt" text-anchor="middle">basis: finite intersections</text><rect class="vopen" x="310" y="95" width="45" height="40"/><text x="332" y="160" class="vs" text-anchor="middle">U × V</text><line class="vguide" x1="310" y1="30" x2="310" y2="200"/><line class="vguide" x1="355" y1="30" x2="355" y2="200"/><line class="vguide" x1="260" y1="95" x2="430" y2="95"/><line class="vguide" x1="260" y1="135" x2="430" y2="135"/><rect class="vframe" x="510" y="30" width="170" height="170"/><text x="595" y="20" class="vt" text-anchor="middle">open sets: unions</text><rect class="vopen" x="540" y="60" width="50" height="40"/><rect class="vopen" x="570" y="85" width="60" height="45"/><rect class="vopen" x="600" y="120" width="45" height="50"/><rect class="vopen" x="550" y="125" width="40" height="35"/><rect class="vopen" x="625" y="70" width="30" height="30"/><text x="595" y="215" class="vs" text-anchor="middle">any union of boxes</text><path class="varrow" d="M190,160 L250,160" marker-end="url(#va)"/><path class="varrow" d="M440,160 L500,160" marker-end="url(#va)"/><text x="220" y="152" class="vs" text-anchor="middle">∩ finitely</text><text x="470" y="152" class="vs" text-anchor="middle">∪</text></svg><p class="vcap">The product topology on $\mathbb R^2$ is the clearest case (§15). The subbasis elements are the strips $\pi_1^{-1}(U)=U\times\mathbb R$ and $\pi_2^{-1}(V)=\mathbb R\times V$. A finite intersection of strips is a box $U\times V$: a basis element. Unions of boxes are the open sets. <i>Intuition (a picture, not part of Munkres):</i> a subbasis element is <b>one condition</b> ("the first coordinate is in $U$"); a basis element is <b>finitely many conditions at once</b>; an open set is <b>any union</b> of such.</p>`],
