@@ -4566,6 +4566,16 @@ function grade(c, q){ // q: 2 right, 1 partly, 0 wrong
 
 // ---- rendering
 var TYPE = {mc: 'Which is right?', tf: 'True or false', cz: 'Fill the blanks', od: 'Put the proof in order', mt: 'Match', wr: 'Write it, then check', pic: 'Read the picture', chain: 'Multi-part problem'};
+
+// Turn references in answer text into links: "Lemma 26.4", "(23.5)", "HW11 Q2", "MT Q1". Skips math, tags and existing links.
+function refs(t){ if (!t) return t;
+  return String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|\[\[[^\]]*\]\]|<[^>]+>)/).map(function(seg, i){
+    if (i % 2) return seg;
+    seg = seg.replace(/\b(HW\d+|MT2?)\s?Q(\d+)\b/g, function(m, a, q){ var id = a.toLowerCase() + '-q' + q; return A[id] ? '[[' + id + '|' + m + ']]' : m; });
+    return seg.replace(/\b(?:(Theorem|Lemma|Corollary|Figure|Exercise)\s+)?(\d{1,2}\.\d{1,2})\b/g, function(m, w, num){ if (w === 'Figure' || w === 'Exercise' || typeof THM !== 'object' || !THM[num] || !THM[num][3] || !A[THM[num][3]]) return m; return '[[' + THM[num][3] + '|' + m + ']]'; });
+  }).join('');
+}
+window.quizRefs = refs;
 // ---- multi-part problems: steps shown one at a time inside one card
 var CHAIN = null;
 function showChain(c){
@@ -4593,7 +4603,7 @@ function runStep(){
 function stepFeedback(s, ok, extra, taught){
   var sfb = document.getElementById('qsfb'), ik = document.getElementById('qidk'); if (ik) ik.style.display = 'none';
   var more = CHAIN.k + 1 < CHAIN.card.steps.length;
-  sfb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : taught ? '' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : taught ? 'Quick lesson' : '✗ Not quite') + '</b>' + (extra || '') + (s.why ? '<div' + (taught ? ' style="margin-top:6px"' : '') + '>' + wiki(s.why) + '</div>' : '') + '</div>' + (more ? '<button class="qgo" id="qnext" style="margin:6px 0 4px">Next part</button>' : '');
+  sfb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : taught ? '' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : taught ? 'Quick lesson' : '✗ Not quite') + '</b>' + (extra || '') + (s.why ? '<div' + (taught ? ' style="margin-top:6px"' : '') + '>' + wiki(refs(s.why)) + '</div>' : '') + '</div>' + (more ? '<button class="qgo" id="qnext" style="margin:6px 0 4px">Next part</button>' : '');
   math(sfb);
   if (more) document.getElementById('qnext').onclick = function(){ this.remove(); CHAIN.k++; runStep(); };
   else finishChain();
@@ -4672,12 +4682,12 @@ function teach(c){ var body = document.getElementById('qbody');
   document.getElementById('qidk').style.display = 'none';
   grade(c, 0);
   var fb = document.getElementById('qfb');
-  fb.innerHTML = '<div class="qlesson"><h3>Quick lesson</h3><div class="qlab" style="margin-top:0">The answer</div><div>' + answerHTML(c) + '</div>' + (c.why && c.auto !== 'name' ? '<div class="qlab">Why</div><div>' + wiki(c.why) + '</div>' : '') + (c.link ? lessonOf(c.link, c.t === 'pic') : '') + '<p class="foot" style="margin:10px 0 0">This card comes back later in the round and again tomorrow.</p></div>';
+  fb.innerHTML = '<div class="qlesson"><h3>Quick lesson</h3><div class="qlab" style="margin-top:0">The answer</div><div>' + answerHTML(c) + '</div>' + (c.why && c.auto !== 'name' ? '<div class="qlab">Why</div><div>' + wiki(refs(c.why)) + '</div>' : '') + (c.link ? lessonOf(c.link, c.t === 'pic') : '') + '<p class="foot" style="margin:10px 0 0">This card comes back later in the round and again tomorrow.</p></div>';
   math(fb); var g = document.getElementById('qgo'); g.style.display = 'block'; }
 function feedback(c, ok, extra){
   if (CHAIN && c !== CHAIN.card) return stepFeedback(c, ok, extra);
   var fb = document.getElementById('qfb'), ik = document.getElementById('qidk'); if (ik) ik.style.display = 'none';
-  fb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : '✗ Not quite') + '</b>' + (extra || '') + (c.why ? '<div>' + wiki(c.why) + '</div>' : '') + (c.link && A[c.link] ? '<div style="margin-top:6px;font-size:14px">Read: ' + linkTo(c.link) + '</div>' : '') + '</div>';
+  fb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : '✗ Not quite') + '</b>' + (extra || '') + (c.why ? '<div>' + wiki(refs(c.why)) + '</div>' : '') + (c.link && A[c.link] ? '<div style="margin-top:6px;font-size:14px">Read: ' + linkTo(c.link) + '</div>' : '') + '</div>';
   math(fb); var g = document.getElementById('qgo'); g.style.display = 'block'; g.focus({preventScroll: true});
 }
 function renderMC(c, body){
