@@ -4285,7 +4285,9 @@ css.textContent = [
 '.qz .qrate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;} .qz .qrate .qb{text-align:center;}',
 '.qz .qfig svg{max-width:100%;}',
 '.qz .qword{padding:10px 2px;border-bottom:1px solid var(--border);} .qz .qword b{display:block;} .qz .qword span{font-size:14px;color:var(--text2);}',
-'.qz .qdone{font-size:40px;font-weight:700;margin:20px 0 4px;}'
+'.qz .qdone{font-size:40px;font-weight:700;margin:20px 0 4px;}',
+'.qz .qidk{display:block;width:100%;min-height:46px;margin:6px 0 4px;border:1px dashed var(--border2);border-radius:12px;background:transparent;color:var(--text2);font:15px -apple-system,system-ui,sans-serif;cursor:pointer;}',
+'.qz .qlesson{margin:14px 0 8px;padding:12px 14px;border-radius:12px;border:1px solid #7aa8e0;background:var(--card);} .qz .qlesson h3{margin:.2em 0 .5em;font:600 15px -apple-system,system-ui,sans-serif;} .qz .qlesson .qlede{color:var(--text2);margin:.4em 0;} .qz .qlesson .qart{border-top:1px solid var(--border);margin-top:10px;padding-top:8px;font-size:15px;} .qz .qlesson .qart .vfig{margin:6px 0;}'
 ].join('\n');
 document.head.appendChild(css);
 
@@ -4378,14 +4380,36 @@ function showCard(){
   h += '<div class="qbar" style="width:100%;margin:-4px 0 12px"><div style="width:' + Math.round(100 * SES.i / n) + '%"></div></div>';
   h += '<div class="qtype">' + TYPE[c.t] + '</div>';
   if (c.t === 'pic') h += '<div class="qfig">' + figFor(c.art) + '</div>';
-  h += '<div id="qbody"></div><div id="qfb"></div><button class="qgo" id="qgo" style="display:none">Next</button></div>';
+  h += '<div id="qbody"></div><button class="qidk" id="qidk">I don\'t know: teach me</button><div id="qfb"></div><button class="qgo" id="qgo" style="display:none">Next</button></div>';
   v.innerHTML = h; var body = document.getElementById('qbody');
   ({mc: renderMC, pic: renderMC, tf: renderTF, cz: renderCZ, od: renderOD, mt: renderMT, wr: renderWR})[c.t](c, body);
   math(v); window.scrollTo(0, 0);
   document.getElementById('qgo').onclick = function(){ SES.i++; showCard(); };
+  document.getElementById('qidk').onclick = function(){ teach(c); };
 }
-function feedback(c, ok, extra){
+function answerHTML(c){
+  if (c.t === 'mc' || c.t === 'pic') return c.ch[0];
+  if (c.t === 'tf') return '<b>' + (c.ans ? 'True' : 'False') + '</b>';
+  if (c.t === 'cz') return c.ans.map(function(a, i){ return (i + 1) + '. ' + a; }).join(' &nbsp; ');
+  if (c.t === 'od') return '<ol style="margin:.3em 0 .3em 1.2em;padding:0">' + c.steps.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>';
+  if (c.t === 'mt') return c.pairs.map(function(p){ return p[0] + ' → ' + p[1]; }).join('<br>');
+  return wiki(c.ans || '');
+}
+function lessonOf(id, skipFig){ var a = A[id]; if (!a) return '';
+  var sec = a.sections && a.sections[0] ? String(a.sections[0][1]) : '';
+  if (sec.length > 1400){ var ps = sec.match(/<p>[\s\S]*?<\/p>|\$\$[\s\S]*?\$\$|<ul[\s\S]*?<\/ul>/g) || []; var out = ''; for (var i = 0; i < ps.length && out.length < 1100; i++) out += ps[i]; sec = out || sec.slice(0, 1200); }
+  var fig = skipFig ? '' : figFor(id);
+  return '<div class="qart"><b>' + a.title + '</b>' + (a.lede ? '<div class="qlede">' + wiki(String(a.lede)) + '</div>' : '') + (a.sections && a.sections[0] ? '<div class="qlab" style="margin-top:8px">' + a.sections[0][0] + '</div>' + wiki(sec) : '') + (fig ? '<div class="qlab">Picture</div>' + fig : '') + '<div style="margin-top:8px;font-size:14px">Whole page: ' + linkTo(id) + '</div></div>'; }
+function teach(c){ var body = document.getElementById('qbody');
+  body.dataset.done = 1; body.querySelectorAll('button').forEach(function(x){ x.disabled = true; if ((c.t === 'mc' || c.t === 'pic') && +x.dataset.i === 0) x.classList.add('ok'); if (c.t === 'tf' && x.dataset.v !== undefined && (x.dataset.v === '1') === c.ans) x.classList.add('ok'); });
+  ['qchk', 'qshow'].forEach(function(k){ var e = document.getElementById(k); if (e) e.style.display = 'none'; });
+  document.getElementById('qidk').style.display = 'none';
+  grade(c, 0);
   var fb = document.getElementById('qfb');
+  fb.innerHTML = '<div class="qlesson"><h3>Quick lesson</h3><div class="qlab" style="margin-top:0">The answer</div><div>' + answerHTML(c) + '</div>' + (c.why && c.auto !== 'name' ? '<div class="qlab">Why</div><div>' + wiki(c.why) + '</div>' : '') + (c.link ? lessonOf(c.link, c.t === 'pic') : '') + '<p class="foot" style="margin:10px 0 0">This card comes back later in the round and again tomorrow.</p></div>';
+  math(fb); var g = document.getElementById('qgo'); g.style.display = 'block'; }
+function feedback(c, ok, extra){
+  var fb = document.getElementById('qfb'), ik = document.getElementById('qidk'); if (ik) ik.style.display = 'none';
   fb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : '✗ Not quite') + '</b>' + (extra || '') + (c.why ? '<div>' + wiki(c.why) + '</div>' : '') + (c.link && A[c.link] ? '<div style="margin-top:6px;font-size:14px">Read: ' + linkTo(c.link) + '</div>' : '') + '</div>';
   math(fb); var g = document.getElementById('qgo'); g.style.display = 'block'; g.focus({preventScroll: true});
 }
@@ -4454,7 +4478,7 @@ function renderWR(c, body){
   body.innerHTML = '<div class="qq">' + wiki(c.q) + '</div><div class="qlab">Write it on paper or in your head, then reveal.</div><button class="qgo" id="qshow">Show the answer</button><div id="qa"></div>';
   document.getElementById('qshow').onclick = function(){ this.style.display = 'none'; var a = document.getElementById('qa');
     a.innerHTML = '<div class="qans">' + wiki(c.ans) + '</div><div class="qlab">How did you do?</div><div class="qrate"><button class="qb" data-q="0">Missed</button><button class="qb" data-q="1">Partly</button><button class="qb" data-q="2">Got it</button></div>'; math(a);
-    a.querySelectorAll('[data-q]').forEach(function(b){ b.onclick = function(){ var q = +b.dataset.q; a.querySelectorAll('.qb').forEach(function(x){ x.disabled = true; }); b.classList.add(q === 2 ? 'ok' : q === 1 ? 'sel' : 'no'); grade(c, q);
+    a.querySelectorAll('[data-q]').forEach(function(b){ b.onclick = function(){ var q = +b.dataset.q; var ik = document.getElementById('qidk'); if (ik) ik.style.display = 'none'; a.querySelectorAll('.qb').forEach(function(x){ x.disabled = true; }); b.classList.add(q === 2 ? 'ok' : q === 1 ? 'sel' : 'no'); grade(c, q);
       var fb = document.getElementById('qfb'); fb.innerHTML = c.link && A[c.link] ? '<div class="qfb"><div style="font-size:14px">Read: ' + linkTo(c.link) + '</div></div>' : ''; var g = document.getElementById('qgo'); g.style.display = 'block'; }; }); };
 }
 function showDone(){
