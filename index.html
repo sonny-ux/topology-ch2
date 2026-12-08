@@ -4644,7 +4644,7 @@ var GLOSS = [
   [/closed map|closed surjection/i, 'Closed map', 'a map that sends closed sets to closed sets.', 'quotient-map', 'p'],
   [/quotient map/i, 'Quotient map', 'an onto map $p:X\\to Y$ such that a set $U\\subseteq Y$ is open exactly when $p^{-1}(U)$ is open in $X$.', 'quotient-map|quotient-topology', 'p'],
   [/(^|[^a-z])dense/i, 'Dense', 'a set whose closure is the whole space: it meets every nonempty open set.', 'dense', 'p'],
-  [/limit point/i, 'Limit point', 'a point $x$ of $A$\'s closure such that every neighbourhood of $x$ contains a point of $A$ other than $x$.', 'limit-point', 'p'],
+  [/limit point/i, 'Limit point of $A$', 'a point $x$ such that every neighbourhood of $x$ contains a point of $A$ other than $x$.', 'limit-point', 'p'],
   [/saturated/i, 'Saturated', 'a set that contains every point mapping to the same place as one of its points.', 'saturated', 'p'],
   [/\bproper\b/i, 'Proper map', 'a map where the preimage of every compact set is compact.', 'proper-map', 'p'],
   [/injective|one-to-one/i, 'Injective', 'different inputs give different outputs.', 'functions|restriction', 'p'],
@@ -4676,7 +4676,7 @@ function glossHTML(text, link, seen, isName){
   var items = GLOSS.filter(function(g){ if (g[3] && link && (isName || (g[4] === 'p' && /defin|properties make|finest|coarsest|when is \$U|Which is true in/i.test(text))) && ('|' + g[3] + '|').indexOf('|' + link + '|') >= 0) return false; if (seen && seen[g[1]]) return false; return g[0].test(text); });
   if (!items.length) return '';
   items.forEach(function(g){ if (seen) seen[g[1]] = 1; });
-  return '<div class="qgloss"><div class="qglh">Reminder: what these mean</div>' + items.map(function(g){ return '<div><b>' + g[1] + '</b> is ' + g[2] + '</div>'; }).join('') + '</div>';
+  return '<div class="qgloss"><div class="qglh">Reminder: what these mean</div>' + items.map(function(g){ return '<div><b>' + g[1] + ':</b> ' + g[2] + '</div>'; }).join('') + '</div>';
 }
 function putGloss(c, body, seen){
   var h = glossHTML(glossStrs(c, c.auto === 'name'), c.link || (CHAIN && CHAIN.wrap.link), seen, c.auto === 'name'); if (!h) return;
