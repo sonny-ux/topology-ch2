@@ -4492,7 +4492,7 @@ css.textContent = [
 '.qz .qbar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;width:90px;flex:none;} .qz .qbar>div{height:100%;background:#5fae7a;}',
 '.qz .qtop{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:14px;color:var(--text2);} .qz .qtop a{color:var(--text2);text-decoration:none;} .qz .qtop .qprog{flex:1;}',
 '.qz .qtype{font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 6px;}',
-'.qz .qq{font-size:17px;line-height:1.5;margin:0 0 14px;}',
+'.qz .qq{font-size:17px;line-height:1.5;margin:0 0 14px;} .qz .qgloss{margin:-4px 0 14px;padding:10px 12px;border-left:3px solid var(--muted);background:var(--card2);border-radius:8px;font-size:14.5px;line-height:1.5;} .qz .qgloss .qglh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;} .qz .qgloss div+div{margin-top:3px;}',
 '.qz button.qb{display:block;width:100%;text-align:left;min-height:48px;padding:11px 14px;margin:0 0 9px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--text);font:16px/1.4 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
 '.qz button.qb:disabled{cursor:default;} .qz .qb.ok{border-color:#5fae7a;background:rgba(95,174,122,.16);} .qz .qb.no{border-color:#e06a6a;background:rgba(224,106,106,.14);} .qz .qb.sel{border-color:#7aa8e0;background:rgba(122,168,224,.16);}',
 '.qz .qnote{margin:-3px 0 10px;padding:9px 12px;border-left:3px solid #7aa8e0;background:var(--card);border-radius:0 8px 8px 0;font-size:15px;line-height:1.5;} .qz .qnote b{display:block;margin-bottom:2px;} .qz .qtf .qnote{grid-column:1/-1;margin:0;} .qz button.qb.qinfo{cursor:pointer;}',
@@ -4592,6 +4592,70 @@ function refs(t){ if (!t) return t;
   }).join('');
 }
 window.quizRefs = refs;
+
+// ---- reminders: what the symbols and named objects in a card mean
+var GLOSS = [
+  [/S\^1|S\^\{1\}/, '$S^1$', 'the unit circle in the plane: the points $(x,y)$ with $x^2+y^2=1$.', 'ex-circle'],
+  [/S\^2/, '$S^2$', 'the unit sphere in $\\mathbb R^3$: the points at distance 1 from the origin.'],
+  [/e\^\{2\\pi i ?t\}/, '$e^{2\\pi it}$', 'the point $(\\cos2\\pi t,\\ \\sin2\\pi t)$ on the unit circle, at angle $2\\pi t$. As $t$ goes from 0 to 1 it goes once around.'],
+  [/\\mathbb R_\\ell|ℝ_ℓ|lower limit/, '$\\mathbb R_\\ell$', 'the real line with the lower limit topology: the basic open sets are the half-open intervals $[a,b)$.', 'ex-lower-limit'],
+  [/\\mathbb R_K|K-topology/, '$\\mathbb R_K$', 'the real line with the K-topology: the basic open sets are the open intervals $(a,b)$ and the sets $(a,b)\\setminus K$, where $K=\\{1,\\tfrac12,\\tfrac13,\\dots\\}$.', 'ex-k-topology'],
+  [/\\mathbb R\^\\omega|ℝ\^ω/, '$\\mathbb R^\\omega$', 'the set of all real sequences $(x_1,x_2,x_3,\\dots)$: a product of countably many copies of $\\mathbb R$.'],
+  [/\\mathbb R\^2/, '$\\mathbb R^2$', 'the plane: pairs $(x,y)$ of real numbers.'],
+  [/\\mathbb R\^n/, '$\\mathbb R^n$', 'lists $(x_1,\\dots,x_n)$ of $n$ real numbers.'],
+  [/\\mathbb Q|ℚ/, '$\\mathbb Q$', 'the rational numbers: fractions $p/q$ of integers with $q\\ne0$.'],
+  [/\\mathbb Z_\+|ℤ_\+/, '$\\mathbb Z_+$', 'the positive integers $1,2,3,\\dots$'],
+  [/\\mathbb Z(?!_)|ℤ(?!_)/, '$\\mathbb Z$', 'the integers $\\dots,-2,-1,0,1,2,\\dots$'],
+  [/\\mathbb N/, '$\\mathbb N$', 'the natural numbers $0,1,2,\\dots$ (some books start at 1).'],
+  [/\\varnothing/, '$\\varnothing$', 'the empty set.'],
+  [/\\setminus/, '$A\\setminus B$', '$A$ with the points of $B$ removed.'],
+  [/\\times/, '$X\\times Y$', 'the set of pairs $(x,y)$ with $x$ in $X$ and $y$ in $Y$.', 'product-topology|relation'],
+  [/\\prod/, '$\\prod X_\\alpha$', 'a product: a point picks one coordinate $x_\\alpha$ from each factor $X_\\alpha$.', 'indexed-products'],
+  [/\\mapsto/, '$x\\mapsto f(x)$', 'a rule for a map: it says where each input goes.'],
+  [/\^\{-1\}\(|\^\{-1\}\[/, '$f^{-1}(B)$', 'the preimage: every input $x$ with $f(x)$ in $B$. It makes sense even when $f$ has no inverse.', 'image-preimage'],
+  [/\\pi_1|\\pi_2|\\pi_i|projection/, '$\\pi_1,\\pi_2$', 'the projections: $\\pi_1(x,y)=x$ and $\\pi_2(x,y)=y$ keep one coordinate.', 'projections'],
+  [/\\overline/, '$\\overline A$', 'the closure of $A$: $A$ together with its limit points.', 'closure'],
+  [/\\operatorname\{Int\}|Int\(/, '$\\operatorname{Int}A$', 'the interior of $A$: the points with a neighbourhood inside $A$.', 'interior'],
+  [/B\(/, '$B(x,r)$', 'the open ball: the points at distance less than $r$ from $x$.', 'ball|metric-topology'],
+  [/\\bar d|\\bar\\rho/, '$\\bar d$', 'the standard bounded metric $\\bar d(x,y)=\\min(d(x,y),1)$.', 'bounded-metric'],
+  [/\\mathcal P/, '$\\mathcal P(X)$', 'the power set: the set of all subsets of $X$.', 'countable'],
+  [/\\mathcal T/, '$\\mathcal T$', 'a topology: the collection of open sets.', 'topology'],
+  [/\/\{\\sim\}|\/\(0\\sim1\)|\/\\sim/, '$X/{\\sim}$', 'the quotient: $X$ with related points glued into one point.', 'quotient-topology|quotient-map|relation-induced'],
+  [/\\mathbb R\/\(|X\/A/, '$X/A$', '$X$ with the whole set $A$ crushed to a single point.', 'ex-crush-open'],
+  [/\\sim/, '$x\\sim y$', '$x$ and $y$ are related: equivalent, or glued together.', 'relation-equivalence|relation'],
+  [/\[x\]|\[y\]|\[0\.5\]|\[0\]/, '$[x]$', 'the equivalence class of $x$: everything related to $x$.', 'equivalence-class'],
+  [/\\lvert|\\rvert/, '$\\lvert x\\rvert$', 'the absolute value: the distance from $x$ to 0.'],
+  [/indicator/, 'Indicator of a set', 'the function that is 1 on the set and 0 off it.'],
+  [/sine curve/, 'Topologist\'s sine curve', 'the graph of $\\sin(1/x)$ for $0<x\\le1$, together with the vertical segment $\\{0\\}\\times[-1,1]$ that it oscillates toward.', 'ex-sine-curve'],
+  [/comb space/i, 'Comb space', 'the base $[0,1]\\times\\{0\\}$ with vertical teeth of height 1 at $x=0$ and at each $x=1/n$.', 'ex-comb'],
+  [/two origins/i, 'Line with two origins', 'the real line with 0 replaced by two points $0$ and $0\'$. Each has neighbourhoods like those of 0 in $\\mathbb R$, without the other.', 'ex-two-origins'],
+  [/Sierpi/, 'Sierpiński space', 'the two-point set $\\{0,1\\}$ whose open sets are $\\varnothing$, $\\{1\\}$ and $\\{0,1\\}$.', 'ex-sierpinski'],
+  [/finite complement/, 'Finite complement topology', 'the open sets are $\\varnothing$ and the sets whose complement is finite.', 'ex-finite-complement'],
+  [/box topology/, 'Box topology', 'on a product, the basic open sets are all products $\\prod U_\\alpha$ of open sets.', 'product-vs-box|ex-box-rw'],
+  [/Cantor set/, 'Cantor set', 'what remains of $[0,1]$ after removing the open middle third, then the middle thirds of the two pieces left, and so on forever.'],
+  [/Möbius/, 'Möbius band', 'a strip with a half twist. It has only one side.', 'gluing-examples'],
+  [/torus|tori/, 'Torus', 'the surface of a doughnut.', 'gluing-examples'],
+  [/Klein bottle/, 'Klein bottle', 'a closed surface with only one side. It cannot sit in $\\mathbb R^3$ without passing through itself.', 'gluing-examples'],
+  [/cylinder/, 'Cylinder', 'a tube, open at both ends: the surface $S^1\\times[0,1]$.', 'gluing-examples']
+];
+function glossStrs(o, qOnly){
+  if (qOnly) return String(o.q || '');
+  var out = [];
+  (function walk(x, k){ if (k && /^(why|notes|fu|id|link|src|title|auto|chIds|terms|retry|two|term)$/.test(k)) return;
+    if (typeof x === 'string') out.push(x); else if (Array.isArray(x)) x.forEach(function(y){ walk(y); }); else if (x && typeof x === 'object' && k !== 'steps') Object.keys(x).forEach(function(kk){ walk(x[kk], kk); }); })(o);
+  return out.join(' ');
+}
+function glossHTML(text, link, seen){
+  var items = GLOSS.filter(function(g){ if (g[3] && link && ('|' + g[3] + '|').indexOf('|' + link + '|') >= 0) return false; if (seen && seen[g[1]]) return false; return g[0].test(text); });
+  if (!items.length) return '';
+  items.forEach(function(g){ if (seen) seen[g[1]] = 1; });
+  return '<div class="qgloss"><div class="qglh">Reminder: what these mean</div>' + items.map(function(g){ return '<div><b>' + g[1] + '</b> is ' + g[2] + '</div>'; }).join('') + '</div>';
+}
+function putGloss(c, body, seen){
+  var h = glossHTML(glossStrs(c, c.auto === 'name'), c.link || (CHAIN && CHAIN.wrap.link), seen); if (!h) return;
+  var d = document.createElement('div'); d.innerHTML = h; var g = d.firstChild, qq = body.querySelector('.qq');
+  if (qq && /^(mc|pic|tf|wr)$/.test(c.t)) qq.insertAdjacentElement('afterend', g); else body.parentNode.insertBefore(g, body);
+}
 // ---- multi-part problems: steps shown one at a time inside one card
 var CHAIN = null;
 function showChain(c, orig){
@@ -4600,10 +4664,10 @@ function showChain(c, orig){
   h += '<div class="qbar" style="width:100%;margin:-4px 0 12px"><div style="width:' + Math.round(100 * SES.i / n) + '%"></div></div>';
   if (c.term) h += '<div class="qtype">' + c.steps.length + ' parts: the term, then what it means</div>';
   else if (c.two) h += '<div class="qtype">Two parts: the answer, then the reason</div>';
-  else h += '<div class="qtype">Multi-part problem · ' + esc(c.src || '') + '</div><div class="qpt">' + c.title + '</div><div class="qprob">' + wiki(c.q) + '</div>';
+  else h += '<div class="qtype">Multi-part problem · ' + esc(c.src || '') + '</div><div class="qpt">' + c.title + '</div><div class="qprob">' + wiki(c.q) + '</div>' + glossHTML(String(c.q || ''), c.link, (c._seen = {}));
   h += '<div id="qsteps"></div><button class="qidk" id="qidk">I don\'t know this part: teach me</button><div id="qfb"></div><button class="qgo" id="qgo" style="display:none">Next</button></div>';
   v.innerHTML = h; math(v); window.scrollTo(0, 0);
-  CHAIN = {card: orig || c, wrap: c, k: 0, miss: 0};
+  CHAIN = {card: orig || c, wrap: c, k: 0, miss: 0, seen: c._seen || {}}; c._seen = null;
   document.getElementById('qgo').onclick = function(){ SES.i++; showCard(); };
   document.getElementById('qidk').onclick = stepTeach;
   runStep();
@@ -4616,6 +4680,7 @@ function runStep(){
   box.appendChild(d);
   if (s.t === 'mc') s.retry = true;
   ({mc: renderMC, tf: renderTF, cz: renderCZ, od: renderOD, mt: renderMT})[s.t](s, document.getElementById('qbody'));
+  putGloss(s, document.getElementById('qbody'), CHAIN.seen);
   math(d); document.getElementById('qidk').style.display = 'block';
   if (CHAIN.k) d.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
@@ -4689,6 +4754,7 @@ function showCard(){
   h += '<div id="qbody"></div><button class="qidk" id="qidk">I don\'t know: teach me</button><div id="qfb"></div><button class="qgo" id="qgo" style="display:none">Next</button></div>';
   v.innerHTML = h; var body = document.getElementById('qbody');
   ({mc: renderMC, pic: renderMC, tf: renderTF, cz: renderCZ, od: renderOD, mt: renderMT, wr: renderWR})[c.t](c, body);
+  putGloss(c, body, null);
   math(v); window.scrollTo(0, 0);
   document.getElementById('qgo').onclick = function(){ SES.i++; showCard(); };
   document.getElementById('qidk').onclick = function(){ teach(c); };
