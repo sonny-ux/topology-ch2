@@ -4251,6 +4251,124 @@ cz('co', R`HW12 Q4: $R(f)=(f|_A)_{A\in\mathcal J}$ is injective because each sin
 wr('co', 'Define the compact-open topology.', R`On $\mathcal C(X,Y)$, the topology with subbasis all sets $S(C,U)=\{f: f(C)\subseteq U\}$, $C\subseteq X$ compact, $U\subseteq Y$ open. A basic open set is a finite intersection $S(C_1,U_1)\cap\cdots\cap S(C_n,U_n)$.`, 'compact-open');
 })();
 
+// ===== QUIZ chains: multi-part problems, each step bite-size. First choice correct in mc steps.
+(function(){
+function M(q, ch, why){ return {t: 'mc', q: q, ch: ch, why: why}; }
+function T(q, ans, why){ return {t: 'tf', q: q, ans: ans, why: why}; }
+function Z(q, ans, extra, why){ return {t: 'cz', q: q, ans: ans, extra: extra, why: why}; }
+function O(q, steps, why){ return {t: 'od', q: q, steps: steps, why: why}; }
+function ch(sec, src, title, prompt, link, steps){ QC.push({t: 'chain', sec: sec, src: src, title: title, q: prompt, link: link, steps: steps}); }
+
+// ----- Homework
+ch('top', 'HW1 Q3', 'Rational intervals generate ℝ', R`Show that the intervals $(p,q)$ with $p<q$ rational are a basis for the standard topology on $\mathbb R$.`, 'hw1-q3', [
+ M('Which lemma compares a candidate basis with a known topology?', ['Lemma 13.2: open sets, and inside every open $U$ around $x$ one of them around $x$', 'Lemma 13.4', 'the pasting lemma', 'Theorem 15.1'], 'If each element is open and every open set around $x$ contains one around $x$, the collection is a basis for that topology.'),
+ T(R`Each $(p,q)$ with $p,q$ rational is open in the standard topology.`, true, 'It is an open interval.'),
+ Z(R`Given $x\in(a,b)$, choose rationals $p,q$ with __ .`, [R`$a<p<x<q<b$`], [R`$p<a<b<q$`, R`$p=x=q$`], 'Possible because ℚ is dense in ℝ: every interval contains a rational.'),
+ M(R`Then $(p,q)$ is`, [R`a rational interval with $x\in(p,q)\subseteq(a,b)$`, R`equal to $(a,b)$`, R`closed`, R`empty`], 'That is the condition of Lemma 13.2, using the open intervals as the known basis.')]);
+ch('closed', 'HW2 Q5 (two sets, then infinitely many)', 'Closure of a union', R`Show $\overline{A\cup B}=\overline A\cup\overline B$, and that it fails for infinite unions.`, 'hw2-q5', [
+ M(R`Why is $\overline A\cup\overline B\subseteq\overline{A\cup B}$?`, [R`$A\subseteq A\cup B$ gives $\overline A\subseteq\overline{A\cup B}$; same for $B$`, 'closures of open sets are open', 'by the pasting lemma', 'because closure is a union'], 'Closure is monotone: a bigger set has a bigger closure.'),
+ M(R`Why is $\overline{A\cup B}\subseteq\overline A\cup\overline B$?`, [R`$\overline A\cup\overline B$ is closed (finite union) and contains $A\cup B$`, R`$\overline A\cup\overline B$ is open`, 'by De Morgan alone', 'it is not; only the other inclusion holds'], 'The closure is the smallest closed set containing the set.'),
+ M('Where does the argument break for infinitely many sets?', ['an infinite union of closed sets need not be closed', 'closure is not monotone', 'infinite unions are empty', 'it does not break'], R`Example: $\bigcup_{q\in\mathbb Q}\overline{\{q\}}=\mathbb Q$, but $\overline{\mathbb Q}=\mathbb R$.`)]);
+ch('closed', 'HW2 Q6', 'Subspaces and products of Hausdorff spaces', R`Show that a subspace of a Hausdorff space and a product of two Hausdorff spaces are Hausdorff.`, 'hw2-q6', [
+ Z(R`Subspace: for $x\neq y$ in $Y\subseteq X$ take disjoint $U\ni x$, $V\ni y$ open in $X$; then use __ and __ .`, [R`$U\cap Y$`, R`$V\cap Y$`], [R`$U\cup Y$`, R`$\overline U$`], 'Open in $Y$, still disjoint.'),
+ M(R`Product: $(x_1,y_1)\ne(x_2,y_2)$. What do we know?`, ['they differ in at least one coordinate', 'they differ in both coordinates', R`$x_1\ne x_2$ always`, 'nothing'], 'Only one coordinate is guaranteed to differ.'),
+ Z(R`If $x_1\ne x_2$, separate them by disjoint $U_1,U_2$ in $X$ and take __ and __ in $X\times Y$.`, [R`$U_1\times Y$`, R`$U_2\times Y$`], [R`$U_1\times U_2$`, R`$Y\times U_1$`], R`These are $\pi_1^{-1}(U_1)$, $\pi_1^{-1}(U_2)$: open and disjoint.`)]);
+ch('cont', 'HW3 Q1', 'f × g is continuous', R`If $f:A\to X$ and $g:B\to Y$ are continuous, show $f\times g:A\times B\to X\times Y$, $(a,b)\mapsto(f(a),g(b))$, is continuous.`, 'hw3-q1', [
+ M('It is enough to check preimages of', [R`basis elements $U\times V$`, 'all subsets', 'points', 'closed boxes only'], 'Every open set is a union of basis elements, and preimages respect unions.'),
+ Z(R`$(f\times g)^{-1}(U\times V)$ = __ .`, [R`$f^{-1}(U)\times g^{-1}(V)$`], [R`$f(U)\times g(V)$`, R`$f^{-1}(U)\cup g^{-1}(V)$`], R`$(a,b)$ goes into $U\times V$ iff $f(a)\in U$ and $g(b)\in V$.`),
+ T('That set is open in $A\\times B$.', true, 'A product of open sets is a basis element of the product topology.')]);
+ch('cont', 'HW3 Q3', 'Maps agreeing on a dense set', R`$f,g:X\to Y$ continuous, $Y$ Hausdorff, $f=g$ on a dense $A\subseteq X$. Show $f=g$.`, 'hw3-q3', [
+ M('Start by assuming', [R`$f(x)\ne g(x)$ for some $x$, aiming for a contradiction`, R`$f$ is a homeomorphism`, R`$A$ is closed`, R`$X$ is Hausdorff`], 'A proof by contradiction at one point.'),
+ M('Hausdorff gives', [R`disjoint open $U\ni f(x)$, $V\ni g(x)$`, R`$f(x)=g(x)$`, R`a convergent sequence`, R`$U\cup V=Y$`], 'Separate the two values.'),
+ Z(R`$W$ = __ is open and contains $x$.`, [R`$f^{-1}(U)\cap g^{-1}(V)$`], [R`$f(U)\cap g(V)$`, R`$U\cap V$`], 'Preimages of open sets under continuous maps, intersected.'),
+ M(R`Since $A$ is dense, $W$ contains some $a\in A$. Then`, [R`$f(a)=g(a)$ lies in $U\cap V=\varnothing$: contradiction`, R`$a=x$`, R`$W$ is closed`, R`$f(a)\ne g(a)$`], 'Dense: every nonempty open set meets $A$.')]);
+ch('top', 'MT Q1', '{0} is not open in ℚ', R`Show that $\{0\}$ is not open in $\mathbb Q$ (subspace of $\mathbb R$).`, 'mt-q1', [
+ M(R`An open set of $\mathbb Q$ containing 0 has the form`, [R`$\mathbb Q\cap V$, $V$ open in $\mathbb R$ containing 0`, R`$\{0\}$`, R`$\mathbb Q\cap[0,1]$`, R`any subset of $\mathbb Q$`], 'Definition of the subspace topology.'),
+ M(R`$V$ contains some $(-\varepsilon,\varepsilon)$, so $\mathbb Q\cap V$ contains`, [R`a rational such as $\varepsilon/2\ne0$`, 'only 0', 'irrationals', 'nothing'], 'So no open set of ℚ is exactly {0}.')]);
+ch('ops', 'MT Q5', 'Products of closed sets are closed', R`Show $A\times B$ is closed in $X\times Y$ when $A$, $B$ are closed.`, 'mt-q5', [
+ Z(R`$(X\times Y)\setminus(A\times B)$ = __ $\cup$ __ .`, [R`$(X\setminus A)\times Y$`, R`$X\times(Y\setminus B)$`], [R`$(X\setminus A)\times(Y\setminus B)$`, R`$A\times(Y\setminus B)$`], 'A point is outside $A\\times B$ iff its first coordinate is outside $A$ or its second is outside $B$.'),
+ T('Both pieces are open, so the complement is open.', true, 'Each is a product of open sets; a union of open sets is open.')]);
+ch('metric', 'MT Q6 (any radius r)', 'A closed ball is closed', R`Show $\{y: d(x,y)\le r\}$ is closed in a metric space.`, 'mt-q6', [
+ M('Show that the complement is open: take $y$ with', [R`$d(x,y)>r$`, R`$d(x,y)<r$`, R`$d(x,y)=r$`, R`$y=x$`], 'Points of the complement.'),
+ Z(R`Let $\varepsilon$ = __ ; claim $B(y,\varepsilon)$ misses the closed ball.`, [R`$d(x,y)-r$`], [R`$r$`, R`$d(x,y)+r$`], 'The gap between $y$ and the ball.'),
+ M(R`If $d(y,z)<\varepsilon$, then`, [R`$d(x,z)\ge d(x,y)-d(y,z)>r$`, R`$d(x,z)<r$`, R`$d(x,z)=0$`, R`$z=y$`], 'Triangle inequality, rearranged.')]);
+ch('ops', 'HW7 Q3 (the case ℝ × ℝ)', 'Projections are open, not always closed', R`Show $\pi_1:\mathbb R^2\to\mathbb R$ is open but not closed.`, 'hw7-q3', [
+ M(R`$\pi_1(U\times V)$ for nonempty open $U,V$ is`, [R`$U$`, R`$V$`, R`$U\times V$`, R`$\mathbb R$`], 'Images commute with unions, so every open set maps to an open set.'),
+ M('A closed set whose projection is not closed:', [R`the hyperbola $\{xy=1\}$`, R`the closed unit disc`, R`the $x$-axis`, R`a point`], R`It is closed (preimage of $\{1\}$), and its projection is $\mathbb R\setminus\{0\}$.`)]);
+ch('conn', 'HW8 Q1', 'Connected means every map to {0,1} is constant', R`Show $X$ is connected iff every continuous $f:X\to\{0,1\}$ (discrete) is constant.`, 'hw8-q1', [
+ M(R`(⇒) Given continuous $f$, look at`, [R`$f^{-1}(0)$ and $f^{-1}(1)$`, R`$f(X)$`, R`$\overline{f(X)}$`, R`$f^{-1}(\{0,1\})$ only`], 'Both are open (preimages of open points), disjoint, and cover $X$.'),
+ M('Connectedness then says', ['one of them is empty, so f is constant', 'both are empty', 'they are equal', 'f is onto'], 'Otherwise they would be a separation.'),
+ Z(R`(⇐) If $U,V$ separate $X$, define $f$ = __ on $U$ and __ on $V$.`, ['0', '1'], ['1', '0', 'x'], 'Preimages are ∅, U, V, X: all open, so f is continuous and not constant.')]);
+ch('conn', 'HW8 Q3 (two factors)', 'Products of path connected spaces', R`Show $X\times Y$ is path connected if $X$ and $Y$ are.`, 'hw8-q3', [
+ Z(R`To join $(x_0,y_0)$ to $(x_1,y_1)$, take paths $\alpha$ in $X$, $\beta$ in $Y$ and set $\gamma(t)$ = __ .`, [R`$(\alpha(t),\beta(t))$`], [R`$\alpha(\beta(t))$`, R`$(\alpha(t),y_0)$`], 'Move both coordinates at once.'),
+ M(R`$\gamma$ is continuous because`, ['each coordinate is continuous (maps into products)', 'it is injective', 'paths are always continuous', 'X×Y is Hausdorff'], 'Theorem 18.4 / 19.6.')]);
+ch('conn', 'HW8 Q5', 'A product with a corner removed stays connected', R`$X,Y$ connected, $A\subsetneq X$, $B\subsetneq Y$. Show $Z=X\times Y\setminus A\times B$ is connected.`, 'hw8-q5', [
+ M('Pick a point to build around:', [R`$(a,b)$ with $a\notin A$, $b\notin B$`, R`$(a,b)$ with $a\in A$, $b\in B$`, 'any point of A×B', 'none is needed'], 'Possible since A and B are proper subsets.'),
+ M(R`The cross $\{a\}\times Y\cup X\times\{b\}$ lies in $Z$ and is`, ['connected: two connected sets sharing (a,b)', 'disconnected', 'compact', 'open'], 'Each line is homeomorphic to Y or X.'),
+ M(R`A point $(x,y)\in Z$ has $x\notin A$ or $y\notin B$. If $x\notin A$, use`, [R`the line $\{x\}\times Y$, which meets the cross at $(x,b)$`, R`$X\times\{y\}$`, R`the point alone`, R`$A\times B$`], 'If y ∉ B use X×{y}, meeting the cross at (a,y).'),
+ M('Conclude by', ['a union of connected sets each meeting a fixed connected set is connected', 'compactness', 'the pasting lemma', 'IVT'], 'Theorem 23.3 applied around the cross.')]);
+ch('quot', 'HW10 Q4', 'Compact-to-Hausdorff surjections are quotient maps', R`$p:X\to Y$ continuous and onto, $X$ compact, $Y$ Hausdorff. Show $p$ is a quotient map.`, 'hw10-q4', [
+ O('Show p is a closed map: order the steps.', [R`Let $C\subseteq X$ be closed.`, R`$C$ is compact (closed in compact).`, R`$p(C)$ is compact (continuous image).`, R`$p(C)$ is closed (compact in Hausdorff).`], 'Theorems 26.2, 26.5, 26.3.'),
+ T('A continuous closed surjection is a quotient map.', true, R`$p^{-1}(U)$ open ⇒ $p^{-1}(Y\setminus U)$ closed ⇒ $Y\setminus U=p(p^{-1}(Y\setminus U))$ closed.`)]);
+ch('comp', 'HW10 Q1(b), in short', 'A compact metric space is bounded', R`Show a compact metric space $X$ is bounded.`, 'hw10-q1', [
+ Z(R`Fix $x_0$ and cover $X$ by the balls __ , $n=1,2,\dots$`, [R`$B(x_0,n)$`], [R`$B(x_0,1/n)$`, R`$\{x_0\}$`], 'Every point is at some finite distance from x₀.'),
+ M('Compactness gives', ['finitely many; the balls are nested, so one B(x₀,N) is all of X', 'a convergent sequence', 'nothing', 'infinitely many'], 'Then any two points are within 2N.')]);
+ch('comp', 'HW11 Q1', 'ℚ ∩ [0,1] is not compact', R`Give an open cover of $\mathbb Q\cap[0,1]$ with no finite subcover.`, 'hw11-q1', [
+ M('Pick a point to avoid:', [R`an irrational $r\in(0,1)$`, R`$0$`, R`$1/2$`, 'a rational'], 'The space has a hole at r.'),
+ Z(R`Let $U_n$ = __ , open in the subspace.`, [R`$\{q: |q-r|>1/n\}$`], [R`$\{q: |q-r|<1/n\}$`, R`$\{r\}$`], 'They cover, since every rational q ≠ r.'),
+ M('Why no finite subcover?', [R`the $U_n$ increase, so a finite union is one $U_N$, which misses rationals within $1/N$ of $r$`, 'they are not open', 'ℚ is countable', 'r is rational'], 'Density of ℚ supplies those rationals.')]);
+ch('comp', 'HW11 Q2', 'Separating two disjoint compact sets', R`$X$ Hausdorff, $A,B$ disjoint compact. Find disjoint open $U\supseteq A$, $V\supseteq B$.`, 'hw11-q2', [
+ M(R`First fix $a\in A$. For each $b\in B$:`, [R`disjoint open $U_b\ni a$, $V_b\ni b$`, R`$a=b$`, R`a closed set`, R`a sequence`], 'Hausdorff.'),
+ M('Now use compactness of B:', [R`finitely many $V_{b_1},\dots,V_{b_n}$ cover $B$`, 'B is closed', 'B is finite', 'B is open'], ''),
+ Z(R`Set $U_a$ = __ and $V_a$ = __ .`, [R`$\bigcap_i U_{b_i}$`, R`$\bigcup_i V_{b_i}$`], [R`$\bigcup_i U_{b_i}$`, R`$\bigcap_i V_{b_i}$`], 'The intersection is finite, hence open; it misses each V_bi.'),
+ Z(R`Then vary $a$: finitely many $U_{a_j}$ cover $A$; take $U$ = __ and $V$ = __ .`, [R`$\bigcup_j U_{a_j}$`, R`$\bigcap_j V_{a_j}$`], [R`$\bigcap_j U_{a_j}$`, R`$\bigcup_j V_{a_j}$`], 'The roles of union and intersection swap.')]);
+ch('comp', 'HW11 Q3', 'Open subsets of compact Hausdorff spaces are locally compact', R`$X$ compact Hausdorff, $U\subseteq X$ open, $x\in U$. Find a compact set in $U$ containing a neighbourhood of $x$.`, 'hw11-q3', [
+ M(R`$X\setminus U$ is`, ['closed, hence compact', 'open', 'empty', 'dense'], 'Closed in a compact space.'),
+ M(R`Separate $x$ from the compact set $X\setminus U$:`, [R`disjoint open $V\ni x$, $W\supseteq X\setminus U$`, R`$V=W$`, 'impossible', R`$V\supseteq X$`], 'Lemma 26.4 (or HW11 Q2 with A = {x}).'),
+ M(R`Then $\overline V\subseteq X\setminus W\subseteq U$, and $\overline V$ is`, ['compact (closed in compact)', 'open', 'finite', 'not compact'], R`$X\setminus W$ is closed and contains $V$, so it contains $\overline V$.`)]);
+ch('comp', 'HW11 Q4', 'ℚ is not locally compact', R`Show no point of $\mathbb Q$ has a compact set containing a neighbourhood of it.`, 'hw11-q4', [
+ M(R`Suppose $C\subseteq\mathbb Q$ is compact and contains $\mathbb Q\cap(a,b)$. As a subset of $\mathbb R$, $C$ is`, ['compact, hence closed in ℝ', 'open in ℝ', 'dense', 'not compact'], 'Compactness does not depend on the ambient space; ℝ is Hausdorff.'),
+ M(R`So $C\supseteq\overline{\mathbb Q\cap(a,b)}$ =`, [R`$[a,b]$, which contains irrationals`, R`$\mathbb Q\cap[a,b]$`, R`$(a,b)$`, R`$\varnothing$`], 'Contradiction with C ⊆ ℚ.')]);
+ch('co', 'HW12 Q1', '𝒞(X,Y) is Hausdorff when Y is', R`Show $\mathcal C(X,Y)$ (compact-open) is Hausdorff if $Y$ is.`, 'hw12-q1', [
+ M(R`$f\ne g$ means`, [R`$f(x)\ne g(x)$ for some $x$`, R`$f(x)\ne g(x)$ for all $x$`, R`$f(X)\ne g(X)$`, R`$f$ is not continuous`], 'Functions differ if they differ somewhere.'),
+ Z(R`Separate $f(x),g(x)$ by disjoint $U,V$; then $f\in$ __ and $g\in$ __ .`, [R`$S(\{x\},U)$`, R`$S(\{x\},V)$`], [R`$S(X,U)$`, R`$S(U,\{x\})$`], 'Singletons are compact, so these are subbasis elements.'),
+ T(R`$S(\{x\},U)\cap S(\{x\},V)=\varnothing$.`, true, R`A function in both would have $h(x)\in U\cap V=\varnothing$.`)]);
+ch('co', 'HW12 Q4', 'R is injective and continuous', R`$R:\mathcal C(X,Y)\to\prod_{A\text{ compact}}\mathcal C(A,Y)$, $R(f)=(f|_A)_A$. Show it is continuous and injective.`, 'hw12-q4', [
+ M('Continuity: by the universal property of products, check', [R`each coordinate $f\mapsto f|_A$`, 'only finitely many coordinates', 'the inverse', 'images of open sets'], 'Each coordinate is the restriction map of Q3.'),
+ M(R`Injectivity: if $R(f)=R(g)$, use the compact sets`, [R`$\{x\}$, giving $f(x)=g(x)$`, R`$X$ itself`, 'the empty set', 'open sets'], 'Every singleton is compact.')]);
+ch('co', 'HW12 Q5', 'Paths in Ω_yY are homotopies', R`A path $\gamma$ in $\Omega_yY$ from $f$ to $f'$ gives a homotopy $F$; and conversely.`, 'hw12-q5', [
+ Z(R`(a) Define $F(s,t)$ = __ .`, [R`$\gamma(t)(s)$`], [R`$\gamma(s)(t)$`, R`$f(s)f'(t)$`], 'Row t is the loop γ(t).'),
+ Z(R`$F$ = __ $\circ(\mathrm{id}\times\gamma)$, continuous by 46.10.`, ['the evaluation map e'], ['the restriction r', 'the projection'], R`$[0,1]$ is locally compact Hausdorff.`),
+ M(R`(b) Given $F$, the path is $\gamma(t)=F(\cdot,t)$. Its continuity comes from`, ['the tube lemma applied to C × {t₀} ⊆ F⁻¹(U)', 'the pasting lemma', 'IVT', 'Heine–Borel only'], 'This gives an open V ∋ t₀ with C × V ⊆ F⁻¹(U).')]);
+
+// ----- Classic Munkres proofs (book theorems and a standard exercise)
+ch('closed', 'Munkres §17, Exercise 13', 'Hausdorff iff the diagonal is closed', R`Show $X$ is Hausdorff iff $\Delta=\{(x,x)\}$ is closed in $X\times X$.`, 'hausdorff', [
+ M(R`A point $(x,y)$ is outside $\Delta$ exactly when`, [R`$x\ne y$`, R`$x=y$`, 'x is open', 'never'], ''),
+ Z(R`Disjoint open $U\ni x$, $V\ni y$ is the same as: the box $U\times V$ __ .`, [R`misses $\Delta$`], [R`contains $\Delta$`, R`equals $\Delta$`], 'A point (z,z) in U×V would put z in U∩V.'),
+ T(R`So: every point off $\Delta$ has a box missing $\Delta$ ⇔ $X\times X\setminus\Delta$ is open ⇔ Hausdorff.`, true, 'Open = every point has a basis element inside.')]);
+ch('comp', 'Theorem 26.3', 'Compact subsets of Hausdorff spaces are closed', R`$Y\subseteq X$ compact, $X$ Hausdorff. Show $X\setminus Y$ is open.`, 'compact', [
+ M(R`Take $x_0\notin Y$. For each $y\in Y$:`, [R`disjoint open $U_y\ni x_0$, $V_y\ni y$`, R`$x_0=y$`, R`a sequence to $y$`, 'nothing'], 'Hausdorff.'),
+ M('The V_y cover Y; compactness gives', ['finitely many V_y1..V_yn covering Y', 'one V_y', 'a convergent subsequence', 'closedness directly'], ''),
+ Z(R`Then $U$ = __ is open, contains $x_0$, and misses $Y$.`, [R`$U_{y_1}\cap\cdots\cap U_{y_n}$`], [R`$\bigcup U_y$`, R`$\bigcap_{y\in Y}U_y$`], 'Finite intersection: open. It misses each V_yi, which cover Y.')]);
+ch('comp', 'Theorem 26.5', 'Continuous image of compact is compact', R`$f:X\to Y$ continuous, $X$ compact. Show $f(X)$ is compact.`, 'compact', [
+ O('Order the proof.', [R`Take a cover $\mathcal A$ of $f(X)$ by open sets of $Y$.`, R`The sets $f^{-1}(A)$, $A\in\mathcal A$, are open and cover $X$.`, R`Finitely many $f^{-1}(A_1),\dots,f^{-1}(A_n)$ cover $X$.`, R`Then $A_1,\dots,A_n$ cover $f(X)$.`], 'Pull back, take a finite subcover, push forward.')]);
+ch('conn', 'Theorem 24.3', 'The intermediate value theorem', R`$f:X\to Y$ continuous, $X$ connected, $Y$ ordered. If $f(a)<r<f(b)$, find $c$ with $f(c)=r$.`, 'ivt', [
+ Z(R`Suppose not, and set $A$ = __ , $B$ = __ .`, [R`$f(X)\cap(-\infty,r)$`, R`$f(X)\cap(r,\infty)$`], [R`$(-\infty,r]$`, R`$[r,\infty)$`], 'Open rays are open in the order topology.'),
+ M('These two sets', [R`separate $f(X)$: disjoint, nonempty (they contain $f(a)$, $f(b)$), open, union $f(X)$`, 'overlap at r', 'are closed only', 'are empty'], 'Their union is f(X) because r is not a value.'),
+ M('Contradiction with', [R`$f(X)$ connected (23.5)`, 'compactness', 'Hausdorff', 'the pasting lemma'], 'Continuous images of connected spaces are connected.')]);
+ch('comp', 'Munkres Exercise 26.9 (as used in HW12)', 'The generalized tube lemma', R`$A\subseteq X$, $B\subseteq Y$ compact, $A\times B\subseteq N$ open. Find open $U\supseteq A$, $V\supseteq B$ with $U\times V\subseteq N$.`, 'tube-lemma', [
+ M(R`First fix $a\in A$. The slice $\{a\}\times B$ is compact, so (as in the tube lemma) there are`, [R`open $U_a\ni a$, $V_a\supseteq B$ with $U_a\times V_a\subseteq N$`, R`$U_a=X$`, 'no such sets', R`$V_a=\{b\}$`], 'Finitely many boxes cover the slice; intersect their first factors, unite their second.'),
+ M('Then cover A:', [R`finitely many $U_{a_1},\dots,U_{a_m}$ cover $A$`, 'one U_a is enough', 'A is open', 'use IVT'], 'Compactness of A.'),
+ Z(R`Take $U$ = __ and $V$ = __ .`, [R`$\bigcup_j U_{a_j}$`, R`$\bigcap_j V_{a_j}$`], [R`$\bigcap_j U_{a_j}$`, R`$\bigcup_j V_{a_j}$`], 'V is a finite intersection, so open, and still contains B.')]);
+ch('ops', 'HW4 Q3 (two factors)', 'Subspace of a product is the product of subspaces', R`$A\subseteq X$, $B\subseteq Y$. Show the subspace topology on $A\times B$ equals the product of the subspace topologies.`, 'hw4-q3', [
+ Z(R`Compare bases: $(U\times V)\cap(A\times B)$ = __ .`, [R`$(U\cap A)\times(V\cap B)$`], [R`$(U\cup A)\times(V\cup B)$`, R`$U\times B$`], 'Membership in each coordinate separately.'),
+ T('The left side runs over a basis of the subspace topology and the right side over a basis of the product topology, so the topologies agree.', true, 'Same basis, same topology (Theorem 16.3).')]);
+ch('quot', 'Theorem 22.2', 'Maps out of a quotient', R`$p:X\to Y$ quotient, $g:X\to Z$ continuous and constant on each fibre $p^{-1}(y)$. Show the induced $f$ with $f\circ p=g$ is continuous.`, 'maps-out-of-quotients', [
+ M(R`$f$ is well defined because`, [R`$g$ is constant on each fibre`, R`$p$ is injective`, R`$Z$ is Hausdorff`, R`$g$ is open`], 'f(y) = g(x) for any x with p(x) = y.'),
+ Z(R`For $V$ open in $Z$: $p^{-1}(f^{-1}(V))$ = __ , which is open.`, [R`$g^{-1}(V)$`], [R`$f^{-1}(V)$`, R`$p(V)$`], R`Because $f\circ p=g$.`),
+ M(R`So $f^{-1}(V)$ is open in $Y$ because`, ['p is a quotient map: a set is open iff its preimage is', 'f is injective', 'Y is compact', 'V is closed'], 'Definition of the quotient topology.')]);
+})();
+
 // ===== QUIZ engine: Practice section (#q). Spaced repetition per browser (localStorage 'tg-quiz').
 (function(){
 var css = document.createElement('style');
@@ -4285,6 +4403,7 @@ css.textContent = [
 '.qz .qrate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;} .qz .qrate .qb{text-align:center;}',
 '.qz .qfig svg{max-width:100%;}',
 '.qz .qword{padding:10px 2px;border-bottom:1px solid var(--border);} .qz .qword b{display:block;} .qz .qword span{font-size:14px;color:var(--text2);}',
+'.qz .qpt{font-weight:700;font-size:18px;margin:2px 0 8px;} .qz .qprob{padding:12px 14px;border-radius:12px;background:var(--card2);margin:0 0 16px;font-size:16px;line-height:1.5;} .qz .qstep{border-top:1px solid var(--border);padding-top:10px;margin-top:6px;scroll-margin-top:70px;}',
 '.qz .qdone{font-size:40px;font-weight:700;margin:20px 0 4px;}',
 '.qz .qidk{display:block;width:100%;min-height:46px;margin:6px 0 4px;border:1px dashed var(--border2);border-radius:12px;background:transparent;color:var(--text2);font:15px -apple-system,system-ui,sans-serif;cursor:pointer;}',
 '.qz .qlesson{margin:14px 0 8px;padding:12px 14px;border-radius:12px;border:1px solid #7aa8e0;background:var(--card);} .qz .qlesson h3{margin:.2em 0 .5em;font:600 15px -apple-system,system-ui,sans-serif;} .qz .qlesson .qlede{color:var(--text2);margin:.4em 0;} .qz .qlesson .qart{border-top:1px solid var(--border);margin-top:10px;padding-top:8px;font-size:15px;} .qz .qlesson .qart .vfig{margin:6px 0;}'
@@ -4336,10 +4455,12 @@ function start(kind, sec){
   else if (kind === 'weak'){ list = shuffle(all.filter(function(c){ var r = rec(c); return r && (r.w > 0 && r.b <= 2); })).slice(0, 15); }
   else if (kind === 'mixed'){ var by = {}; all.forEach(function(c){ (by[c.sec] = by[c.sec] || []).push(c); });
     Object.keys(by).forEach(function(s){ list = list.concat(shuffle(by[s]).slice(0, 3)); }); list = shuffle(list).slice(0, 25); }
+  else if (kind === 'problems'){ var chs = all.filter(function(c){ return c.t === 'chain'; }); var dueP = shuffle(chs.filter(function(c){ var r = rec(c); return r && r.due <= d; })), newP = shuffle(chs.filter(function(c){ return !rec(c); })), restP = shuffle(chs.filter(function(c){ var r = rec(c); return r && r.due > d; })); list = dueP.concat(newP, restP).slice(0, 6); }
   else if (kind === 'words'){ list = shuffle(all.filter(function(c){ return c.auto === 'name' && (!sec || c.sec === sec); })).slice(0, 15); }
   SES = {kind: kind, sec: sec, list: list, i: 0, right: 0, wrongIds: [], requeued: {}};
 }
 function grade(c, q){ // q: 2 right, 1 partly, 0 wrong
+  if (CHAIN && c !== CHAIN.card){ if (q < 2) CHAIN.miss++; return; }
   var st = load(), r = st[c.id] || {b: 0, due: 0, r: 0, w: 0}, d = today();
   if (q === 2){ r.b = Math.min(r.b + 1, 5); r.r++; } else if (q === 1){ r.b = Math.max(r.b, 1); } else { r.b = 0; r.w++; }
   r.due = d + (q === 2 ? INT[r.b] : q === 1 ? 1 : 0); st[c.id] = r; save(st);
@@ -4347,7 +4468,54 @@ function grade(c, q){ // q: 2 right, 1 partly, 0 wrong
 }
 
 // ---- rendering
-var TYPE = {mc: 'Which is right?', tf: 'True or false', cz: 'Fill the blanks', od: 'Put the proof in order', mt: 'Match', wr: 'Write it, then check', pic: 'Read the picture'};
+var TYPE = {mc: 'Which is right?', tf: 'True or false', cz: 'Fill the blanks', od: 'Put the proof in order', mt: 'Match', wr: 'Write it, then check', pic: 'Read the picture', chain: 'Multi-part problem'};
+// ---- multi-part problems: steps shown one at a time inside one card
+var CHAIN = null;
+function showChain(c){
+  var v = view(), n = SES.list.length;
+  var h = '<div class="qz"><div class="qtop"><a href="#q">✕</a><span class="qprog">' + (SES.i + 1) + ' / ' + n + (SES.sec ? ' · ' + sectionName(SES.sec) : '') + '</span></div>';
+  h += '<div class="qbar" style="width:100%;margin:-4px 0 12px"><div style="width:' + Math.round(100 * SES.i / n) + '%"></div></div>';
+  h += '<div class="qtype">Multi-part problem · ' + esc(c.src || '') + '</div><div class="qpt">' + c.title + '</div><div class="qprob">' + wiki(c.q) + '</div>';
+  h += '<div id="qsteps"></div><button class="qidk" id="qidk">I don\'t know this part: teach me</button><div id="qfb"></div><button class="qgo" id="qgo" style="display:none">Next</button></div>';
+  v.innerHTML = h; math(v); window.scrollTo(0, 0);
+  CHAIN = {card: c, k: 0, miss: 0};
+  document.getElementById('qgo').onclick = function(){ SES.i++; showCard(); };
+  document.getElementById('qidk').onclick = stepTeach;
+  runStep();
+}
+function runStep(){
+  var box = document.getElementById('qsteps'), c = CHAIN.card, s = c.steps[CHAIN.k];
+  box.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+  var d = document.createElement('div'); d.className = 'qstep';
+  d.innerHTML = '<div class="qtype">Part ' + (CHAIN.k + 1) + ' of ' + c.steps.length + ' · ' + TYPE[s.t] + '</div><div id="qbody"></div><div id="qsfb"></div>';
+  box.appendChild(d);
+  ({mc: renderMC, tf: renderTF, cz: renderCZ, od: renderOD, mt: renderMT})[s.t](s, document.getElementById('qbody'));
+  math(d); document.getElementById('qidk').style.display = 'block';
+  if (CHAIN.k) d.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function stepFeedback(s, ok, extra, taught){
+  var sfb = document.getElementById('qsfb'), ik = document.getElementById('qidk'); if (ik) ik.style.display = 'none';
+  var more = CHAIN.k + 1 < CHAIN.card.steps.length;
+  sfb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : taught ? '' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : taught ? 'Quick lesson' : '✗ Not quite') + '</b>' + (extra || '') + (s.why ? '<div' + (taught ? ' style="margin-top:6px"' : '') + '>' + wiki(s.why) + '</div>' : '') + '</div>' + (more ? '<button class="qgo" id="qnext" style="margin:6px 0 4px">Next part</button>' : '');
+  math(sfb);
+  if (more) document.getElementById('qnext').onclick = function(){ this.remove(); CHAIN.k++; runStep(); };
+  else finishChain();
+}
+function stepTeach(){
+  var s = CHAIN.card.steps[CHAIN.k], body = document.getElementById('qbody');
+  body.dataset.done = 1; body.querySelectorAll('button').forEach(function(x){ x.disabled = true; if (s.t === 'mc' && +x.dataset.i === 0) x.classList.add('ok'); if (s.t === 'tf' && x.dataset.v !== undefined && (x.dataset.v === '1') === s.ans) x.classList.add('ok'); });
+  var e = document.getElementById('qchk'); if (e) e.style.display = 'none';
+  CHAIN.miss++;
+  stepFeedback(s, false, '<div class="qlab" style="margin-top:0">The answer</div><div>' + answerHTML(s) + '</div>', true);
+}
+function finishChain(){
+  var c = CHAIN.card, n = c.steps.length, m = Math.min(CHAIN.miss, n); CHAIN = null;
+  grade(c, m === 0 ? 2 : (m === 1 && n >= 3) ? 1 : 0);
+  var fb = document.getElementById('qfb');
+  fb.innerHTML = '<div class="qlesson"><h3>' + (m ? (n - m) + ' of ' + n + ' parts right' : 'All ' + n + ' parts right') + '</h3>' + (A[c.link] && A[c.link].lede ? '<div class="qlede">' + wiki(String(A[c.link].lede)) + '</div>' : '') + '<div style="margin-top:8px">' + (m ? 'Read the worked problem, then try this round again: ' : 'Now try the whole proof on paper. Worked version: ') + linkTo(c.link) + '</div>' + '</div>';
+  math(fb); var g = document.getElementById('qgo'); g.style.display = 'block';
+}
+
 function view(){ return document.getElementById('view'); }
 function sectionName(s){ var e = QS.filter(function(x){ return x[0] === s; })[0]; return e ? e[1] : ''; }
 function homeHTML(){
@@ -4355,7 +4523,7 @@ function homeHTML(){
   var due = all.filter(function(c){ var r = st[c.id]; return r && r.due <= d; }).length, seen = all.filter(function(c){ return st[c.id]; }).length;
   var weak = all.filter(function(c){ var r = st[c.id]; return r && r.w > 0 && r.b <= 2; }).length;
   var h = '<div class="qz"><h1>Practice</h1><p class="qsub">' + all.length + ' cards for the final. Do the daily review often: cards you know come back less often, cards you miss come back soon. Seen so far: ' + seen + '.</p>';
-  h += '<div class="qmodes"><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a></div>';
+  h += '<div class="qmodes"><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
   h += '<h2>By section</h2>';
   QS.forEach(function(s){ var cs = cardsOf(s[0]), known = cs.filter(function(c){ var r = st[c.id]; return r && r.b >= 3; }).length;
     h += '<a class="qsec" href="#q/s/' + s[0] + '"><span class="qn"><b>' + s[1] + '</b><i>' + s[2] + ' · ' + cs.length + ' cards · ' + known + ' known</i></span><span class="qbar"><div style="width:' + Math.round(100 * known / Math.max(1, cs.length)) + '%"></div></span></a>'; });
@@ -4375,7 +4543,8 @@ function figFor(art){ var a = A[art]; if (!a) return ''; for (var i = 0; i < a.s
 function showCard(){
   var v = view(); if (!SES) return;
   if (SES.i >= SES.list.length) return showDone();
-  var c = SES.list[SES.i], n = SES.list.length;
+  var c = SES.list[SES.i], n = SES.list.length; CHAIN = null;
+  if (c.t === 'chain') return showChain(c);
   var h = '<div class="qz"><div class="qtop"><a href="#q">✕</a><span class="qprog">' + (SES.i + 1) + ' / ' + n + (SES.sec ? ' · ' + sectionName(SES.sec) : '') + '</span></div>';
   h += '<div class="qbar" style="width:100%;margin:-4px 0 12px"><div style="width:' + Math.round(100 * SES.i / n) + '%"></div></div>';
   h += '<div class="qtype">' + TYPE[c.t] + '</div>';
@@ -4409,6 +4578,7 @@ function teach(c){ var body = document.getElementById('qbody');
   fb.innerHTML = '<div class="qlesson"><h3>Quick lesson</h3><div class="qlab" style="margin-top:0">The answer</div><div>' + answerHTML(c) + '</div>' + (c.why && c.auto !== 'name' ? '<div class="qlab">Why</div><div>' + wiki(c.why) + '</div>' : '') + (c.link ? lessonOf(c.link, c.t === 'pic') : '') + '<p class="foot" style="margin:10px 0 0">This card comes back later in the round and again tomorrow.</p></div>';
   math(fb); var g = document.getElementById('qgo'); g.style.display = 'block'; }
 function feedback(c, ok, extra){
+  if (CHAIN && c !== CHAIN.card) return stepFeedback(c, ok, extra);
   var fb = document.getElementById('qfb'), ik = document.getElementById('qidk'); if (ik) ik.style.display = 'none';
   fb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : '✗ Not quite') + '</b>' + (extra || '') + (c.why ? '<div>' + wiki(c.why) + '</div>' : '') + (c.link && A[c.link] ? '<div style="margin-top:6px;font-size:14px">Read: ' + linkTo(c.link) + '</div>' : '') + '</div>';
   math(fb); var g = document.getElementById('qgo'); g.style.display = 'block'; g.focus({preventScroll: true});
@@ -4495,7 +4665,7 @@ window.quizRoute = function(hsh, v){
   if (p[1] === 's' && p[2]){ start('sec', p[2]); return showCard(); }
   if (p[1] === 'w'){ start('words', p[2] || null); return showCard(); }
   if (p[1] === 'words'){ v.innerHTML = wordsHTML(p[2] || null); math(v); window.scrollTo(0, 0); return; }
-  if (p[1] === 'daily' || p[1] === 'mixed' || p[1] === 'weak'){ start(p[1], null); if (!SES.list.length){ v.innerHTML = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><p class="qsub">Nothing here yet. Try a section or the daily review.</p></div>'; return; } return showCard(); }
+  if (p[1] === 'daily' || p[1] === 'mixed' || p[1] === 'weak' || p[1] === 'problems'){ start(p[1], null); if (!SES.list.length){ v.innerHTML = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><p class="qsub">Nothing here yet. Try a section or the daily review.</p></div>'; return; } return showCard(); }
   v.innerHTML = homeHTML(); math(v); window.scrollTo(0, 0);
   var r = document.getElementById('qreset'); if (r) r.onclick = function(e){ e.preventDefault(); if (confirm('Reset all practice progress in this browser?')){ save({}); v.innerHTML = homeHTML(); math(v); } };
 };
