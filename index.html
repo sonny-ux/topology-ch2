@@ -4485,6 +4485,9 @@ css.textContent = [
 '.qz{max-width:640px;margin:0 auto;}',
 '.qz h1{margin:.2em 0 .1em;} .qz .qsub{color:var(--text2);margin:0 0 14px;}',
 '.qz .qmodes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 22px;}',
+'.qz .qfind{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:1px solid var(--border2);border-radius:12px;background:var(--card2);color:inherit;margin:4px 0 10px;}',
+'.qz .qfindgo{margin:6px 0 10px;}',
+'.qz .qfr{display:block;padding:10px 12px;border-bottom:1px solid var(--border2);text-decoration:none;color:inherit;} .qz .qfr i{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-bottom:2px;} .qz .qfr span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.45;}',
 '.qz .qmode{display:block;padding:14px 14px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--text);text-decoration:none;}',
 '.qz .qmode b{display:block;font-size:16px;} .qz .qmode span{display:block;font-size:13px;color:var(--text2);margin-top:3px;}',
 '.qz .qsec{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none;}',
@@ -4557,6 +4560,38 @@ function cardsOf(sec){ buildAuto(); return QC.filter(function(c){ return !sec ||
 
 // ---- sessions
 var SES = null;
+// ---- quiz search: find cards that use a concept
+function qText(c){
+  var parts = [];
+  (function walk(x, k){ if (k && /^(id|auto|retry|two|term|chIds|sec|t)$/.test(k)) return; if (k === 'ch' && c.auto === 'name') return;
+    if (typeof x === 'string') parts.push(x); else if (Array.isArray(x)) x.forEach(function(y){ walk(y); }); else if (x && typeof x === 'object') Object.keys(x).forEach(function(kk){ walk(x[kk], kk); }); })(c);
+  if (c.auto === 'name' && QTERM[c.link]) QTERM[c.link].forEach(function(f){ parts.push(f.q, f.why || ''); parts = parts.concat(f.ch, f.notes); });
+  var t = parts.join(' ');
+  var ids = [c.link]; (t.match(/\[\[([a-z0-9-]+)/g) || []).forEach(function(m){ ids.push(m.slice(2)); });
+  ids.forEach(function(id){ if (id && A[id]) t += ' ' + A[id].title; });
+  GLOSS.forEach(function(g){ if (g[0].test(t)) t += ' ' + g[1]; });
+  return t;
+}
+function qNorm(t){ return String(t).replace(/<[^>]+>/g, ' ').replace(/_\{?([0-9a-zA-Z])\}?/g, '$1').replace(/\\(mathbb|mathcal|operatorname|mathrm|tfrac|frac|lvert|rvert|left|right)\b/g, ' ').replace(/\\/g, ' ').replace(/[${}^_]/g, ' ').replace(/[-–]/g, ' ').toLowerCase().replace(/\s+/g, ' '); }
+var QIDX = null;
+function qFind(query){
+  buildAuto(); if (!QIDX) QIDX = cardsOf(null).map(function(c){ return {c: c, t: qNorm(qText(c)), h: qNorm((A[c.link] ? A[c.link].title : '') + ' ' + c.q)}; });
+  var words = qNorm(query).trim().split(' ').filter(function(w){ return w.length > 0; }).map(function(w){ return w.replace(/s$/, ''); });
+  if (!words.length) return [];
+  var hits = QIDX.filter(function(x){ return words.every(function(w){ return x.t.indexOf(w) >= 0; }); });
+  hits.sort(function(a, b){ var sa = words.filter(function(w){ return a.h.indexOf(w) >= 0; }).length, sb = words.filter(function(w){ return b.h.indexOf(w) >= 0; }).length; return sb - sa; });
+  return hits.map(function(x){ return x.c; });
+}
+function qFindHTML(query){
+  var r = qFind(query); if (!query.trim()) return '';
+  if (!r.length) return '<p class="qsub" style="margin:8px 0 0">No cards use that. Try a shorter word, such as "compact" or "quotient".</p>';
+  var h = '<a class="qmode qfindgo" href="#q/find/' + encodeURIComponent(query.trim()) + '"><b>Practice these ' + r.length + ' card' + (r.length > 1 ? 's' : '') + '</b><span>' + (r.length > 25 ? '25 at a time, shuffled' : 'shuffled') + '</span></a>';
+  h += r.slice(0, 40).map(function(c){ var kind = c.t === 'chain' ? 'Multi-part problem' : c.auto === 'name' ? 'Name the term' : TYPE[c.t];
+    var q = c.t === 'chain' ? (c.title || '') + ': ' + plain(String(c.q || '')) : plain(String(c.q || '')).replace(/^Which term is described here\?/, 'Which term is described here? ');
+    return '<a class="qfr" href="#q/one/' + c.id + '"><i>' + esc(sectionName(c.sec)) + ' · ' + esc(kind) + '</i><span>' + q + '</span></a>'; }).join('');
+  if (r.length > 40) h += '<p class="qsub" style="margin:8px 0 0">Showing 40 of ' + r.length + '. Practice them all with the button above.</p>';
+  return h;
+}
 function start(kind, sec){
   buildAuto(); var st = load(), d = today(), all = cardsOf(null), list = [];
   function rec(c){ return st[c.id] || null; }
@@ -4569,6 +4604,8 @@ function start(kind, sec){
   else if (kind === 'mixed'){ var by = {}; all.forEach(function(c){ (by[c.sec] = by[c.sec] || []).push(c); });
     Object.keys(by).forEach(function(s){ list = list.concat(shuffle(by[s]).slice(0, 3)); }); list = shuffle(list).slice(0, 25); }
   else if (kind === 'problems'){ var chs = all.filter(function(c){ return c.t === 'chain'; }); var dueP = shuffle(chs.filter(function(c){ var r = rec(c); return r && r.due <= d; })), newP = shuffle(chs.filter(function(c){ return !rec(c); })), restP = shuffle(chs.filter(function(c){ var r = rec(c); return r && r.due > d; })); list = dueP.concat(newP, restP).slice(0, 6); }
+  else if (kind === 'find'){ list = shuffle(qFind(sec || '')).slice(0, 25); }
+  else if (kind === 'one'){ list = cardsOf(null).filter(function(c){ return c.id === sec; }); }
   else if (kind === 'words'){ list = shuffle(all.filter(function(c){ return c.auto === 'name' && (!sec || c.sec === sec); })).slice(0, 15); }
   SES = {kind: kind, sec: sec, list: list, i: 0, right: 0, wrongIds: [], requeued: {}};
 }
@@ -4693,7 +4730,7 @@ function putGloss(c, body, seen){
 var CHAIN = null;
 function showChain(c, orig){
   var v = view(), n = SES.list.length;
-  var h = '<div class="qz"><div class="qtop"><a href="#q">✕</a><span class="qprog">' + (SES.i + 1) + ' / ' + n + (SES.sec ? ' · ' + sectionName(SES.sec) : '') + '</span></div>';
+  var h = '<div class="qz"><div class="qtop"><a href="#q">✕</a><span class="qprog">' + (SES.i + 1) + ' / ' + n + (SES.kind === 'find' ? ' · cards about "' + esc(SES.sec) + '"' : SES.sec && sectionName(SES.sec) ? ' · ' + sectionName(SES.sec) : '') + '</span></div>';
   h += '<div class="qbar" style="width:100%;margin:-4px 0 12px"><div style="width:' + Math.round(100 * SES.i / n) + '%"></div></div>';
   if (c.term) h += '<div class="qtype">' + c.steps.length + ' parts: the term, then what it means</div>';
   else if (c.two) h += '<div class="qtype">Two parts: the answer, then the reason</div>';
@@ -4749,6 +4786,8 @@ function homeHTML(){
   var weak = all.filter(function(c){ var r = st[c.id]; return r && r.w > 0 && r.b <= 2; }).length;
   var h = '<div class="qz"><h1>Practice</h1><p class="qsub">' + all.length + ' cards for the final. Do the daily review often: cards you know come back less often, cards you miss come back soon. Seen so far: ' + seen + '.</p>';
   h += '<div class="qmodes"><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
+  var lastQ = ''; try { lastQ = localStorage.getItem('tg-quiz-find') || ''; } catch(e){}
+  h += '<h2>Find cards by concept</h2><input id="qfind" class="qfind" type="search" placeholder="e.g. compact, quotient map, comb space" value="' + esc(lastQ).replace(/"/g, '&quot;') + '" autocomplete="off"><div id="qfindr">' + qFindHTML(lastQ) + '</div>';
   h += '<h2>By section</h2>';
   QS.forEach(function(s){ var cs = cardsOf(s[0]), known = cs.filter(function(c){ var r = st[c.id]; return r && r.b >= 3; }).length;
     h += '<a class="qsec" href="#q/s/' + s[0] + '"><span class="qn"><b>' + s[1] + '</b><i>' + s[2] + ' · ' + cs.length + ' cards · ' + known + ' known</i></span><span class="qbar"><div style="width:' + Math.round(100 * known / Math.max(1, cs.length)) + '%"></div></span></a>'; });
@@ -4780,7 +4819,7 @@ function showCard(){
     var why = {t: 'mc', q: c.fu.q, ch: c.fu.ch, notes: c.fu.notes, why: c.why, retry: true};
     return showChain({t: 'chain', two: true, id: c.id, src: '', title: '', q: '', link: c.link, why: c.why, steps: [main, why]}, c);
   }
-  var h = '<div class="qz"><div class="qtop"><a href="#q">✕</a><span class="qprog">' + (SES.i + 1) + ' / ' + n + (SES.sec ? ' · ' + sectionName(SES.sec) : '') + '</span></div>';
+  var h = '<div class="qz"><div class="qtop"><a href="#q">✕</a><span class="qprog">' + (SES.i + 1) + ' / ' + n + (SES.kind === 'find' ? ' · cards about "' + esc(SES.sec) + '"' : SES.sec && sectionName(SES.sec) ? ' · ' + sectionName(SES.sec) : '') + '</span></div>';
   h += '<div class="qbar" style="width:100%;margin:-4px 0 12px"><div style="width:' + Math.round(100 * SES.i / n) + '%"></div></div>';
   h += '<div class="qtype">' + TYPE[c.t] + '</div>';
   if (c.t === 'pic') h += '<div class="qfig">' + figFor(c.art) + '</div>' + (QREAD[c.art] ? '<details class="qread" open><summary>How to read the picture</summary><ol>' + QREAD[c.art].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol></details>' : '');
@@ -4920,7 +4959,7 @@ function renderWR(c, body){
 function showDone(){
   var n = SES.list.length, uniq = n - SES.wrongIds.length;
   var h = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><div class="qdone">' + SES.right + ' / ' + n + '</div><p class="qsub">answered right' + (SES.wrongIds.length ? '; the ' + SES.wrongIds.length + ' you missed came back once and will return tomorrow' : '') + '.</p>';
-  var again = SES.kind === 'sec' ? '#q/s/' + SES.sec : SES.kind === 'words' ? '#q/w/' + (SES.sec || '') : '#q/' + SES.kind;
+  var again = SES.kind === 'sec' ? '#q/s/' + SES.sec : SES.kind === 'words' ? '#q/w/' + (SES.sec || '') : SES.kind === 'find' ? '#q/find/' + encodeURIComponent(SES.sec) : SES.kind === 'one' ? '#q/one/' + SES.sec : '#q/' + SES.kind;
   h += '<a class="qmode" href="' + again + '" id="qagain"><b>Another round</b><span>' + (SES.sec ? sectionName(SES.sec) : 'same mode') + '</span></a><a class="qmode" style="margin-top:10px" href="#q"><b>Back to Practice</b></a></div>';
   view().innerHTML = h;
   document.getElementById('qagain').onclick = function(e){ e.preventDefault(); start(SES.kind, SES.sec); showCard(); };
@@ -4932,9 +4971,12 @@ window.quizRoute = function(hsh, v){
   var p = hsh.split('/');
   if (p[1] === 's' && p[2]){ start('sec', p[2]); SES.hash = hsh; return showCard(); }
   if (p[1] === 'w'){ start('words', p[2] || null); SES.hash = hsh; return showCard(); }
+  if (p[1] === 'find' && p[2]){ start('find', decodeURIComponent(p.slice(2).join('/'))); SES.hash = hsh; if (!SES.list.length){ v.innerHTML = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><p class="qsub">No cards use that concept.</p></div>'; return; } return showCard(); }
+  if (p[1] === 'one' && p[2]){ start('one', p[2]); SES.hash = hsh; if (!SES.list.length){ location.hash = '#q'; return; } return showCard(); }
   if (p[1] === 'words'){ v.innerHTML = wordsHTML(p[2] || null); math(v); window.scrollTo(0, 0); return; }
   if (p[1] === 'daily' || p[1] === 'mixed' || p[1] === 'weak' || p[1] === 'problems'){ start(p[1], null); SES.hash = hsh; if (!SES.list.length){ v.innerHTML = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><p class="qsub">Nothing here yet. Try a section or the daily review.</p></div>'; return; } return showCard(); }
   v.innerHTML = homeHTML(); math(v); window.scrollTo(0, 0);
+  var fi = document.getElementById('qfind'); if (fi){ var tm; fi.oninput = function(){ clearTimeout(tm); tm = setTimeout(function(){ try { localStorage.setItem('tg-quiz-find', fi.value); } catch(e){} var r = document.getElementById('qfindr'); r.innerHTML = qFindHTML(fi.value); math(r); }, 150); }; }
   var r = document.getElementById('qreset'); if (r) r.onclick = function(e){ e.preventDefault(); if (confirm('Reset all practice progress in this browser?')){ save({}); v.innerHTML = homeHTML(); math(v); } };
 };
 })();
