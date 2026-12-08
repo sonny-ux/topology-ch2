@@ -4492,7 +4492,7 @@ css.textContent = [
 '.qz .qbar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;width:90px;flex:none;} .qz .qbar>div{height:100%;background:#5fae7a;}',
 '.qz .qtop{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:14px;color:var(--text2);} .qz .qtop a{color:var(--text2);text-decoration:none;} .qz .qtop .qprog{flex:1;}',
 '.qz .qtype{font:600 12px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 6px;}',
-'.qz .qq{font-size:17px;line-height:1.5;margin:0 0 14px;} .qz .qgloss{margin:-4px 0 14px;padding:10px 12px;border-left:3px solid var(--muted);background:var(--card2);border-radius:8px;font-size:14.5px;line-height:1.5;} .qz .qgloss .qglh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;} .qz .qgloss div+div{margin-top:3px;}',
+'.qz .qq{font-size:17px;line-height:1.5;margin:0 0 14px;} .qz .qreadgo{display:block;margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line, #444);border-radius:12px;text-decoration:none;color:inherit;font-weight:600;font-size:15px;} #qbackpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;padding:12px 18px;border-radius:999px;background:#f2f2f2;color:#111;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;} .qz .qgloss{margin:-4px 0 14px;padding:10px 12px;border-left:3px solid var(--muted);background:var(--card2);border-radius:8px;font-size:14.5px;line-height:1.5;} .qz .qgloss .qglh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;} .qz .qgloss div+div{margin-top:3px;}',
 '.qz button.qb{display:block;width:100%;text-align:left;min-height:48px;padding:11px 14px;margin:0 0 9px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--text);font:16px/1.4 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
 '.qz button.qb:disabled{cursor:default;} .qz .qb.ok{border-color:#5fae7a;background:rgba(95,174,122,.16);} .qz .qb.no{border-color:#e06a6a;background:rgba(224,106,106,.14);} .qz .qb.sel{border-color:#7aa8e0;background:rgba(122,168,224,.16);}',
 '.qz .qnote{margin:-3px 0 10px;padding:9px 12px;border-left:3px solid #7aa8e0;background:var(--card);border-radius:0 8px 8px 0;font-size:15px;line-height:1.5;} .qz .qnote b{display:block;margin-bottom:2px;} .qz .qtf .qnote{grid-column:1/-1;margin:0;} .qz button.qb.qinfo{cursor:pointer;}',
@@ -4720,7 +4720,7 @@ function runStep(){
 function stepFeedback(s, ok, extra, taught){
   var sfb = document.getElementById('qsfb'), ik = document.getElementById('qidk'); if (ik) ik.style.display = 'none';
   var more = CHAIN.k + 1 < CHAIN.wrap.steps.length;
-  sfb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : taught ? '' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : taught ? 'Quick lesson' : '✗ Not quite') + '</b>' + (extra || '') + (s.why ? '<div' + (taught ? ' style="margin-top:6px"' : '') + '>' + wiki(refs(s.why)) + '</div>' : '') + '</div>' + (more ? '<button class="qgo" id="qnext" style="margin:6px 0 4px">Next part</button>' : '');
+  sfb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : taught ? '' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : taught ? 'Quick lesson' : '✗ Not quite') + '</b>' + (extra || '') + (s.why ? '<div' + (taught ? ' style="margin-top:6px"' : '') + '>' + wiki(refs(s.why)) + '</div>' : '') + '</div>' + (CHAIN.wrap.link && A[CHAIN.wrap.link] ? readBtn(CHAIN.wrap.link) : '') + (more ? '<button class="qgo" id="qnext" style="margin:6px 0 4px">Next part</button>' : '');
   math(sfb);
   if (more) document.getElementById('qnext').onclick = function(){ this.remove(); CHAIN.k++; runStep(); };
   else finishChain();
@@ -4811,12 +4811,21 @@ function teach(c){ var body = document.getElementById('qbody');
   document.getElementById('qidk').style.display = 'none';
   grade(c, 0); if (c.t === 'mc' || c.t === 'pic' || c.t === 'tf') enableInfo(c, body);
   var fb = document.getElementById('qfb');
-  fb.innerHTML = '<div class="qlesson"><h3>Quick lesson</h3><div class="qlab" style="margin-top:0">The answer</div><div>' + answerHTML(c) + '</div>' + answerGloss(c) + (c.why && c.auto !== 'name' ? '<div class="qlab">Why</div><div>' + wiki(refs(c.why)) + '</div>' : '') + (c.link ? lessonOf(c.link, c.t === 'pic') : '') + '<p class="foot" style="margin:10px 0 0">This card comes back later in the round and again tomorrow.</p></div>';
+  fb.innerHTML = '<div class="qlesson"><h3>Quick lesson</h3><div class="qlab" style="margin-top:0">The answer</div><div>' + answerHTML(c) + '</div>' + answerGloss(c) + (c.why && c.auto !== 'name' ? '<div class="qlab">Why</div><div>' + wiki(refs(c.why)) + '</div>' : '') + (c.link ? lessonOf(c.link, c.t === 'pic') + readBtn(c.link) : '') + '<p class="foot" style="margin:10px 0 0">This card comes back later in the round and again tomorrow.</p></div>';
   math(fb); var g = document.getElementById('qgo'); g.style.display = 'block'; }
+// ---- "Read the full page": leave the quiz for the article and come back to the same card
+function readBtn(id){ var a = A[id]; if (!a) return ''; return '<a class="qreadgo" href="#a/' + id + '" data-quizread="' + id + '">Read the full page: ' + esc(String(a.title)) + ' →</a>'; }
+function qPill(){ var p = document.getElementById('qbackpill'), h = location.hash.slice(1);
+  var show = SES && SES.paused && h.indexOf('a/') === 0;
+  if (!show){ if (p) p.remove(); return; }
+  if (!p){ p = document.createElement('a'); p.id = 'qbackpill'; document.body.appendChild(p); }
+  p.href = '#' + SES.hash; p.textContent = '← Back to the quiz (card ' + (SES.i + 1) + ' of ' + SES.list.length + ')'; }
+document.addEventListener('click', function(e){ var r = e.target.closest('[data-quizread]'); if (r && SES){ SES.paused = true; SES.hash = SES.hash || 'q'; } }, true);
+window.addEventListener('hashchange', function(){ setTimeout(qPill, 0); });
 function feedback(c, ok, extra){
   if (CHAIN && c !== CHAIN.card) return stepFeedback(c, ok, extra);
   var fb = document.getElementById('qfb'), ik = document.getElementById('qidk'); if (ik) ik.style.display = 'none';
-  fb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : '✗ Not quite') + '</b>' + (extra || '') + (c.why ? '<div>' + wiki(refs(c.why)) + '</div>' : '') + (c.link && A[c.link] ? '<div style="margin-top:6px;font-size:14px">Read: ' + linkTo(c.link) + '</div>' : '') + '</div>';
+  fb.innerHTML = '<div class="qfb ' + (ok ? 'ok' : 'no') + '"><b class="r">' + (ok ? '✓ Right' : '✗ Not quite') + '</b>' + (extra || '') + (c.why ? '<div>' + wiki(refs(c.why)) + '</div>' : '') + '</div>' + (c.link && A[c.link] ? readBtn(c.link) : '');
   math(fb); var g = document.getElementById('qgo'); g.style.display = 'block'; g.focus({preventScroll: true});
 }
 
@@ -4918,11 +4927,13 @@ function showDone(){
 }
 window.quizRoute = function(hsh, v){
   document.title = 'Practice · Topology Reference Guide';
+  if (SES && SES.paused && SES.hash === hsh){ SES.paused = false; qPill(); return showCard(); }
+  if (SES) SES.paused = false;
   var p = hsh.split('/');
-  if (p[1] === 's' && p[2]){ start('sec', p[2]); return showCard(); }
-  if (p[1] === 'w'){ start('words', p[2] || null); return showCard(); }
+  if (p[1] === 's' && p[2]){ start('sec', p[2]); SES.hash = hsh; return showCard(); }
+  if (p[1] === 'w'){ start('words', p[2] || null); SES.hash = hsh; return showCard(); }
   if (p[1] === 'words'){ v.innerHTML = wordsHTML(p[2] || null); math(v); window.scrollTo(0, 0); return; }
-  if (p[1] === 'daily' || p[1] === 'mixed' || p[1] === 'weak' || p[1] === 'problems'){ start(p[1], null); if (!SES.list.length){ v.innerHTML = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><p class="qsub">Nothing here yet. Try a section or the daily review.</p></div>'; return; } return showCard(); }
+  if (p[1] === 'daily' || p[1] === 'mixed' || p[1] === 'weak' || p[1] === 'problems'){ start(p[1], null); SES.hash = hsh; if (!SES.list.length){ v.innerHTML = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><p class="qsub">Nothing here yet. Try a section or the daily review.</p></div>'; return; } return showCard(); }
   v.innerHTML = homeHTML(); math(v); window.scrollTo(0, 0);
   var r = document.getElementById('qreset'); if (r) r.onclick = function(e){ e.preventDefault(); if (confirm('Reset all practice progress in this browser?')){ save({}); v.innerHTML = homeHTML(); math(v); } };
 };
