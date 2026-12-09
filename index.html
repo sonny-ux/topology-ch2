@@ -3412,6 +3412,44 @@ setBreakdown({
 // HW8 Q1: give the last step of (a) its fold
 (function(){ var s = A['hw8-q1'].sections.filter(function(x){ return x[0] === 'Breakdown'; })[0]; if (s) s[1] = s[1].replace('<li><b>(a) Conclude:</b> if $V=\\varnothing$ then $f(x)=0$ for all $x$; if $U=\\varnothing$ then $f(x)=1$ for all $x$. Either way $f$ is constant.</li>', '<li><details><summary><b>(a) Conclude:</b> if $V=\\varnothing$ then $f(x)=0$ for all $x$; if $U=\\varnothing$ then $f(x)=1$ for all $x$. Either way $f$ is constant.</summary><div class="why"><b>Why:</b> <p>$U$ and $V$ cover $X$, so if one is empty the other is all of $X$. If $V=\\varnothing$, then $U=X$, which says $f(x)=0$ at every point. If $U=\\varnothing$, then $V=X$ and $f(x)=1$ everywhere. (Both cannot be empty unless $X$ is empty, in which case $f$ is constant vacuously.)</p></div></details></li>'); })();
 
+// ---------- Homework 7
+addAbout({
+'hw7-q1': R`<p>Take a space and squeeze one part of it, $A$, down to a single point, leaving everything else alone. A disc with its boundary circle squeezed to a point becomes a sphere; an interval with a middle piece squeezed becomes a shorter interval. The question is whether the new space is still decent: can two different points of it always be kept apart by open sets?</p><p>The answer depends on what you squeezed. If $A$ is closed, there is room around every outside point that stays clear of $A$, and that room survives the squeezing. If $A$ is not closed, some outside point is stuck to $A$, and after squeezing it can no longer be separated from the new point.</p>
+<p><b>Recall</b> the quotient topology ([[quotient-topology]]): with $\pi:X\to X/{\sim}$, $\pi(z)=[z]$, a set $U$ of classes is open exactly when</p>
+$$\pi^{-1}(U)\ \text{is open in }X.$$
+<p>A set $W\subseteq X$ is <b>saturated</b> when it is a union of whole classes; then $\pi^{-1}(\pi(W))=W$, so $\pi(W)$ is open whenever $W$ is open ([[saturated]]). <b>Recall</b> Hausdorff: distinct points have disjoint open neighbourhoods ([[hausdorff]]). <b>Recall</b> the triangle inequality, which keeps balls of radius $\tfrac12d(x,y)$ apart:</p>
+$$d(x,z)\le d(x,y)+d(y,z).$$`,
+'hw7-q2': R`<p>The sign map crushes all negative numbers to one point, all positive numbers to another, and keeps $0$ by itself. HW6 worked out the topology this gives on the three points: the two outer points are open, and the middle point $0$ is stuck to both of them.</p><p>Continuity is about pulling open sets back. This question asks about pushing them forward: does the image of an open set stay open, and the image of a closed set stay closed? Neither follows from continuity, and here one holds and the other fails, which shows that a quotient map need not be closed.</p>
+<p><b>Recall</b> the topology on $\{-1,0,1\}$ from [[hw6-q1]]:</p>
+$$\mathcal T=\{\varnothing,\ \{-1\},\ \{1\},\ \{-1,1\},\ \{-1,0,1\}\}.$$
+<p><b>Recall</b> an <b>open map</b> sends open sets to open sets, a <b>closed map</b> closed sets to closed sets ([[open-map]]). A set is closed exactly when its complement is open ([[closed-set]]), so the closed sets here are the complements of the five open sets.</p>`,
+'hw7-q3': R`<p>Projecting a product onto one factor is like casting a shadow onto the floor. An open region of the plane casts an open shadow: around every point of the shadow there is room, because there was room around the point above it.</p><p>Closed sets behave worse. A closed curve can creep toward a line by climbing off to infinity, never reaching it. Its shadow then creeps toward a point without containing it, and so is not closed. The hyperbola $xy=1$ does exactly this.</p>
+<p><b>Recall</b> the product topology ([[product-topology]]): the boxes $U\times V$, $U$ open in $X$ and $V$ open in $Y$, form a basis, so around each point of an open set $W$ there is a box inside $W$. <b>Recall</b> the projection</p>
+$$\pi_1(x,y)=x$$
+<p>([[projections]]). <b>Recall</b> that a closed set contains all its limit points ([[closure-limit-points]]), and that preimages of closed sets under continuous maps are closed ([[continuity-equivalents]]).</p>`,
+'hw7-q4': R`<p>Picture the right half of the plane with the left half of the $x$-axis sticking out of it, like a flag on a pole lying sideways. Now squash every vertical line down to its foot on the $x$-axis. The flag collapses onto the right half of the line, and the pole is left as it was. You get the whole real line.</p><p>The question checks that this squashing is a quotient map, so that the line gets exactly the right topology, and then that it is neither open nor closed. The edge of the flag at $x=0$ and the far reaches of the flag are where things go wrong, and those are the places to look.</p>
+<p><b>Recall</b> a <b>quotient map</b> ([[quotient-map]]): a surjective map $q$ with</p>
+$$U\ \text{open}\iff q^{-1}(U)\ \text{open}.$$
+<p><b>Recall</b> the section trick from [[hw6-q2]]: a continuous surjection $q$ with a continuous $j$ going back, $q\circ j=\mathrm{id}$, is a quotient map, because</p>
+$$j^{-1}\big(q^{-1}(U)\big)=(q\circ j)^{-1}(U)=U.$$
+<p><b>Recall</b> the subspace topology: the open sets of $A$ are $A\cap O$ with $O$ open in $\mathbb R^2$ ([[subspace-topology]]).</p>`,
+'hw7-q5': R`<p>Two operations build new spaces: taking a piece of a space (subspace) and gluing points of a space together (quotient). This question asks whether the order matters. Glue first and then take a piece, or take a piece and then glue: do you get the same topology?</p><p>You do not, in general. Here gluing a lower segment onto the bottom edge of a square is a perfectly good quotient map, but after first cutting the side edges away, the glued result has more open sets than the piece of the square it sits in. The corner is where the difference shows.</p>
+<p><b>Recall</b> the two topologies on a subset $S=q(B)$ of $C$: the <b>quotient topology</b> from $q:B\to S$ ([[quotient-topology]]),</p>
+$$U\ \text{open}\iff q^{-1}(U)\ \text{open in }B,$$
+<p>and the <b>subspace topology</b> from $C$, where $U$ is open when $U=S\cap O$ for some $O$ open in $C$ ([[subspace-topology]]). <b>Recall</b> the section trick ([[hw7-q4]], [[m-quotient-map]]) and the set $B$ of [[hw6-q3]].</p>`,
+'hw7-q6': R`<p>A bijection pairs the points of two sets off exactly, so it also pairs off their subsets, and complements go to complements. Since closed sets are the complements of open sets, a bijection that sends open sets to open sets must send closed sets to closed sets too, and the other way round.</p><p>The second part separates two ideas that are easy to confuse: sending open sets forward to open sets (an open map) and pulling open sets back to open sets (continuity). The identity map between two topologies on the same set shows they are different.</p>
+<p><b>Recall</b> a <b>bijection</b>: injective and surjective ([[functions]]). For a bijection, images respect complements:</p>
+$$f(X\setminus S)=Y\setminus f(S).$$
+<p><b>Recall</b> [[hw3-q2]]: the identity $(X,\mathcal T)\to(X,\mathcal T')$ is continuous exactly when $\mathcal T$ is finer than $\mathcal T'$ ([[finer-coarser]]). <b>Recall</b> the lower limit topology $\mathbb R_\ell$, with basis $[a,b)$, strictly finer than the standard one ([[ex-lower-limit]]).</p>`
+}, {
+'hw7-q1': ['relation-equivalence', 'equivalence-class', 'quotient-topology', 'saturated', 'crushing-a-set', 'hausdorff', 'm-hausdorff'],
+'hw7-q2': ['hw6-q1', 'open-map', 'closed-set', 'm-open-map'],
+'hw7-q3': ['product-topology', 'projections', 'open-map', 'closure-limit-points', 'm-counterexample'],
+'hw7-q4': ['subspace-topology', 'quotient-map', 'hw6-q2', 'm-quotient-map', 'open-map', 'm-open-map'],
+'hw7-q5': ['hw7-q4', 'hw6-q3', 'quotient-topology', 'subspace-topology', 'm-not-quotient', 'defining-by-maps'],
+'hw7-q6': ['functions', 'open-map', 'closed-set', 'finer-coarser', 'hw3-q2', 'ex-lower-limit']
+});
+
 // ===== Facts to keep in mind: the short list of usable facts for each core concept, placed right after the definition and open by default.
 var FACTS = {
 'ex-discrete': [
