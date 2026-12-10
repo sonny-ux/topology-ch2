@@ -277,7 +277,7 @@ ol.sent li::before{content:counter(sn);position:absolute;left:0;top:7px;width:19
   <a class="logo" href="#" aria-label="Home">𝒯</a>
   <div class="search"><input id="q" type="search" placeholder="Search the guide" autocomplete="off" aria-label="Search"><div id="sugg"></div></div>
   <button class="tb" id="focusBtn" aria-label="Pages you are focusing on" title="Focus">★</button>
-  <a class="tb" id="quizBtn" href="#q" aria-label="Practice quiz" style="text-decoration:none;display:inline-flex;align-items:center">Quiz</a><button class="tb" id="findBtn" aria-label="Browse and symbols">Browse</button>
+  <a class="tb" id="atlasBtn" href="#atlas" aria-label="Atlas of spaces" style="text-decoration:none;display:inline-flex;align-items:center">Atlas</a><a class="tb" id="quizBtn" href="#q" aria-label="Practice quiz" style="text-decoration:none;display:inline-flex;align-items:center">Quiz</a><button class="tb" id="findBtn" aria-label="Browse and symbols">Browse</button>
   <button class="tb" id="themeBtn" aria-label="Light or dark">Light</button>
 </div></div>
 <div class="wrap" id="view"></div>
@@ -3186,6 +3186,178 @@ function atlasInit(){
 (function(){ var st = BOOK[0]; if (st && st[0] === 'Start here') st[1].forEach(function(sx){ if (sx[0] === 'Properties and telling spaces apart') sx[1].unshift('atlas'); }); })();
 BOOK.forEach(function(c){ c[1].forEach(function(sx){ if (sx[0].indexOf('§30') === 0) sx[1].push('separable', 'lindelof'); }); });
 if (typeof ROLE !== 'undefined'){ ROLE['separable'] = ['a property of spaces (global)', 'It passes to continuous images and countable products, not to all subspaces.']; ROLE['lindelof'] = ['a property of spaces (global)', 'It passes to closed subspaces and continuous images, not to products.']; }
+// ===== THE ATLAS as its own section (#atlas, 12/10): from the four kinds of thing, to families of spaces, to single spaces,
+// with a drawn picture for every space, construction and property, and a family tree of pictures.
+var ATLASV = (function(){
+var X = ATLAS;
+// ---- pictures (inner SVG markup in a 120 x 80 box), drawn in the guide's visual language (blue dashed = open, solid = closed)
+function dots(xs, y, cls, r){ return xs.map(function(x){ return '<circle class="' + cls + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; }).join(''); }
+var CANTOR = (function(){ var out = '', segs = [[12, 108]]; for (var lv = 0; lv < 4; lv++){ var y = 16 + lv * 16, next = [];
+  segs.forEach(function(s){ out += '<line class="apcpt" x1="' + s[0].toFixed(1) + '" y1="' + y + '" x2="' + s[1].toFixed(1) + '" y2="' + y + '"/>'; var t = (s[1] - s[0]) / 3; next.push([s[0], s[0] + t], [s[1] - t, s[1]]); }); segs = next; } return out; })();
+var SINE = (function(){ var pts = []; for (var i = 0; i <= 400; i++){ var x = 0.012 + Math.pow(i / 400, 2.2) * 0.988; pts.push((30 + x * 80).toFixed(1) + ',' + (40 - 24 * Math.sin(1 / x)).toFixed(1)); } return '<polyline class="vgraph" style="stroke-width:1.2" points="' + pts.join(' ') + '"/><line class="vgraph" x1="29" y1="16" x2="29" y2="64"/>'; })();
+var QD = (function(){ var o = '', x = 10, k = 7; while (x < 110){ o += '<circle class="vpt" cx="' + x.toFixed(1) + '" cy="40" r="1.3"/>'; k = (k * 13 + 5) % 17; x += 1.6 + k * 0.25; } return o; })();
+function par(gates){ var o = '', ys = [52, 30, 44, 26, 38, 33]; for (var i = 0; i < 6; i++){ var x = 14 + i * 17; o += '<line class="vax" x1="' + x + '" y1="10" x2="' + x + '" y2="70"/>'; if (gates){ var h = 26 / (i + 1); o += '<rect class="vwin" x="' + (x - 4) + '" y="' + (ys[i] - h / 2) + '" width="8" height="' + h + '"/>'; } }
+  o += '<polyline class="vgraph" points="' + ys.map(function(y, i){ return (14 + i * 17) + ',' + y; }).join(' ') + '"/>' + dots(ys.map(function(y, i){ return 14 + i * 17; }), 0, 'x', 0).replace(/<circle[^>]*>/g, '') + '<text class="vs" x="110" y="44">…</text>'; return o; }
+var PI = {
+ R: '<line class="vgraph" x1="10" y1="40" x2="110" y2="40" marker-start="url(#va)" marker-end="url(#va)"/>',
+ I: '<line class="vgraph" x1="22" y1="40" x2="98" y2="40"/>' + dots([22, 98], 40, 'vpt', 4.5),
+ I0: '<line class="vgraph" x1="22" y1="40" x2="98" y2="40"/>' + dots([22, 98], 40, 'vhole', 4.5),
+ Ih: '<line class="vgraph" x1="22" y1="40" x2="98" y2="40"/>' + dots([22], 40, 'vpt', 4.5) + dots([98], 40, 'vhole', 4.5),
+ Q: '<line class="vfaint" x1="8" y1="40" x2="112" y2="40"/>' + QD,
+ Z: '<line class="vfaint" x1="8" y1="40" x2="112" y2="40"/>' + dots([15, 30, 45, 60, 75, 90, 105], 40, 'vpt', 3.2),
+ two: '<ellipse class="vopen" cx="40" cy="40" rx="15" ry="15"/><ellipse class="vopen" cx="80" cy="40" rx="15" ry="15"/>' + dots([40, 80], 40, 'vpt', 4),
+ sier: '<ellipse class="vframe" cx="60" cy="40" rx="48" ry="27"/><ellipse class="vopen" cx="80" cy="40" rx="15" ry="15"/>' + dots([40, 80], 40, 'vpt', 4) + '<text class="vs" x="37" y="62">0</text><text class="vs" x="77" y="62">1</text>',
+ Rl: [0, 1, 2, 3].map(function(i){ var a = 10 + i * 26; return '<line class="vgraph" x1="' + a + '" y1="40" x2="' + (a + 20) + '" y2="40"/><circle class="vpt" cx="' + a + '" cy="40" r="3.2"/><circle class="vhole" cx="' + (a + 20) + '" cy="40" r="3.2"/>'; }).join(''),
+ Rd: '<line class="vfaint" x1="8" y1="40" x2="112" y2="40"/>' + [16, 27, 38, 49, 60, 71, 82, 93, 104].map(function(x){ return '<circle class="vopen" cx="' + x + '" cy="40" r="5"/><circle class="vpt" cx="' + x + '" cy="40" r="1.6"/>'; }).join(''),
+ Rfc: '<ellipse class="vopen" cx="60" cy="40" rx="54" ry="24"/><line class="vgraph" x1="12" y1="40" x2="108" y2="40"/>' + dots([36, 63, 86], 40, 'vptbad', 3.6),
+ R2: '<rect class="vband" x="10" y="8" width="100" height="64"/><line class="vax" x1="10" y1="40" x2="110" y2="40" marker-end="url(#va)" marker-start="url(#va)"/><line class="vax" x1="60" y1="72" x2="60" y2="8" marker-end="url(#va)" marker-start="url(#va)"/>',
+ I2: '<rect class="apsolid" x="35" y="15" width="50" height="50"/>',
+ cantor: CANTOR,
+ Rwp: par(false),
+ Rwb: par(true),
+ S1: '<circle class="vgraph" cx="60" cy="40" r="27"/>',
+ T2: '<ellipse class="vgraph" cx="60" cy="40" rx="50" ry="27"/><path class="vgraph" d="M36,38 Q60,54 84,38"/><path class="vgraph" d="M42,43 Q60,32 78,43"/>',
+ eight: '<circle class="vgraph" cx="41" cy="40" r="19"/><circle class="vgraph" cx="79" cy="40" r="19"/><circle class="vptbad" cx="60" cy="40" r="3.2"/>',
+ sine: SINE,
+ fn: '<line class="vax" x1="10" y1="68" x2="112" y2="68"/><rect class="vwin" x="34" y="18" width="26" height="26"/><path class="vgraph" d="M12,58 C30,52 40,22 52,30 S80,64 108,24"/><path class="vgraph2" d="M12,62 C30,56 40,26 52,34 S80,60 108,30"/>'};
+function pic(id, cls){ return '<svg viewBox="0 0 120 80" class="vfig apic' + (cls ? ' ' + cls : '') + '" role="img" aria-label="picture of ' + String((X.SP[id] || ['', id])[1]).replace(/[$\\"]/g, '') + '">' + (PI[id] || '') + '</svg>'; }
+// constructions, maps and properties, in a 240 x 100 box (constructions) or 80 x 56 (icons)
+var CP = {
+ sub: '<ellipse class="vframe" cx="120" cy="50" rx="108" ry="44"/><ellipse class="apsolid" cx="98" cy="56" rx="58" ry="26"/><ellipse class="vopen" cx="156" cy="44" rx="48" ry="28"/><path class="apcut" d="M125,36 C140,34 152,44 152,56 C150,70 136,79 120,81 C112,70 112,46 125,36 Z"/><text class="vl" x="24" y="28">X</text><text class="vl" x="58" y="62">Y</text><text class="vl" x="190" y="40">U</text><text class="vs" x="64" y="98">open in Y: U ∩ Y (orange)</text>',
+ prod: '<line class="vax" x1="30" y1="86" x2="228" y2="86" marker-end="url(#va)"/><line class="vax" x1="30" y1="86" x2="30" y2="6" marker-end="url(#va)"/><line class="vcset" x1="90" y1="86" x2="150" y2="86"/><line class="vcset" x1="30" y1="28" x2="30" y2="58"/><rect class="vopen" x="90" y="28" width="60" height="30"/><line class="vguide" x1="90" y1="58" x2="90" y2="86"/><line class="vguide" x1="150" y1="58" x2="150" y2="86"/><line class="vguide" x1="30" y1="28" x2="90" y2="28"/><line class="vguide" x1="30" y1="58" x2="90" y2="58"/><text class="vl" x="116" y="99">U</text><text class="vl" x="12" y="48">V</text><text class="vl" x="108" y="48">U×V</text><text class="vl" x="214" y="99">X</text><text class="vl" x="16" y="14">Y</text>',
+ quot: '<line class="vgraph" x1="16" y1="50" x2="96" y2="50"/><circle class="vptbad" cx="16" cy="50" r="5"/><circle class="vptbad" cx="96" cy="50" r="5"/><text class="vs" x="12" y="72">0</text><text class="vs" x="92" y="72">1</text><path class="varrow" d="M108,50 L142,50" marker-end="url(#va)"/><text class="vs" x="112" y="42">glue</text><circle class="vgraph" cx="190" cy="48" r="32"/><circle class="vptbad" cx="190" cy="80" r="5"/><text class="vs" x="150" y="97">0 and 1 become one point</text>',
+ retop: '<text class="vs" x="6" y="30">coarser</text>' + '<ellipse class="vopen" cx="150" cy="25" rx="88" ry="16"/>' + dots([80, 115, 150, 185, 220], 25, 'vpt', 4) + '<text class="vs" x="6" y="78">finer</text>' + [80, 115, 150, 185, 220].map(function(x){ return '<circle class="vopen" cx="' + x + '" cy="72" r="12"/>'; }).join('') + dots([80, 115, 150, 185, 220], 72, 'vpt', 4) + '<text class="vs" x="66" y="99">the same five points, different open sets</text>'};
+var PP = {
+ hausdorff: '<ellipse class="vopen" cx="24" cy="28" rx="16" ry="16"/><ellipse class="vopen" cx="56" cy="28" rx="16" ry="16"/>' + dots([24, 56], 28, 'vpt', 3.5),
+ t1: '<ellipse class="vopen" cx="50" cy="28" rx="22" ry="18"/>' + dots([18], 28, 'vpt', 3.5) + dots([50], 28, 'vpt', 3.5),
+ metrizable: dots([16, 64], 34, 'vpt', 3.5) + '<path class="varrow" d="M22,22 L58,22" marker-end="url(#va)" marker-start="url(#va)"/><text class="vl" x="34" y="16">d</text>',
+ 'first-countable': [22, 16, 11, 7].map(function(r){ return '<circle class="vball" cx="40" cy="28" r="' + r + '"/>'; }).join('') + dots([40], 28, 'vpt', 2.5),
+ 'second-countable': (function(){ var o = ''; for (var i = 0; i < 4; i++) for (var j = 0; j < 3; j++) o += '<rect class="vopen" x="' + (8 + i * 17) + '" y="' + (6 + j * 15) + '" width="14" height="12"/>'; return o; })(),
+ separable: '<rect class="vband" x="6" y="10" width="68" height="36"/>' + [[12, 20], [30, 14], [50, 22], [66, 16], [18, 36], [40, 30], [60, 40], [26, 42], [72, 30], [46, 42]].map(function(p){ return '<circle class="vpt" cx="' + p[0] + '" cy="' + p[1] + '" r="1.8"/>'; }).join(''),
+ lindelof: [10, 22, 34, 46, 58, 70].map(function(x, i){ return '<circle class="' + (i % 2 ? 'vfaint' : 'vball') + '" cx="' + x + '" cy="28" r="12"/>'; }).join(''),
+ compact: '<line class="vcpt" x1="10" y1="30" x2="70" y2="30"/>' + [20, 40, 60].map(function(x){ return '<ellipse class="vopen" cx="' + x + '" cy="30" rx="13" ry="10"/>'; }).join(''),
+ 'locally-compact': '<ellipse class="vopen" cx="40" cy="28" rx="30" ry="22"/><circle class="apsolid" cx="40" cy="28" r="11"/>' + dots([40], 28, 'vpt', 2.5),
+ connected: '<path class="apsolid" d="M12,30 C10,10 34,6 44,16 C56,6 74,14 68,30 C74,46 50,52 40,44 C26,52 12,44 12,30 Z"/>',
+ 'path-connected': '<path class="apsolid" d="M12,30 C10,10 34,6 44,16 C56,6 74,14 68,30 C74,46 50,52 40,44 C26,52 12,44 12,30 Z"/><path class="vgraph2" d="M22,30 C30,14 50,40 60,22"/>' + '<circle class="vpt" cx="22" cy="30" r="3"/><circle class="vpt" cx="60" cy="22" r="3"/>',
+ 'local-connectedness': '<path class="vframe" d="M8,30 C6,8 36,4 44,14 C58,4 78,12 72,30 C78,48 50,54 40,46 C24,54 8,46 8,30 Z"/>' + [[24, 22], [50, 20], [36, 36], [60, 36]].map(function(p){ return '<circle class="vopen" cx="' + p[0] + '" cy="' + p[1] + '" r="7"/>'; }).join(''),
+ homogeneous: '<circle class="vgraph" cx="40" cy="28" r="20"/><circle class="vpt" cx="60" cy="28" r="3.5"/><circle class="vpt" cx="40" cy="8" r="3.5"/><path class="varrow" d="M58,16 Q56,8 47,7" marker-end="url(#va)"/>'};
+var MP = {
+ continuous: '<ellipse class="vframe" cx="22" cy="28" rx="16" ry="20"/><ellipse class="vframe" cx="62" cy="28" rx="14" ry="18"/><path class="varrow" d="M36,20 Q42,12 50,20" marker-end="url(#va)"/><ellipse class="vopen" cx="62" cy="34" rx="7" ry="7"/><ellipse class="vopen" cx="22" cy="36" rx="8" ry="8"/>',
+ homeomorphism: '<circle class="vgraph" cx="20" cy="28" r="13"/><rect class="vgraph" x="50" y="15" width="24" height="26"/><path class="varrow" d="M36,28 L46,28" marker-end="url(#va)" marker-start="url(#va)"/>',
+ 'quotient-map': '<line class="vgraph" x1="6" y1="28" x2="34" y2="28"/><path class="varrow" d="M38,28 L48,28" marker-end="url(#va)"/><circle class="vgraph" cx="64" cy="28" r="12"/>',
+ embedding: '<circle class="vgraph" cx="20" cy="28" r="10"/><rect class="vframe" x="42" y="6" width="34" height="44"/><circle class="vgraph" cx="59" cy="28" r="10"/><path class="varrow" d="M30,22 Q38,16 46,22" marker-end="url(#va)"/>',
+ 'product-topology': '<rect class="apsolid" x="16" y="6" width="34" height="26"/><line class="vgraph" x1="16" y1="48" x2="50" y2="48"/><path class="varrow" d="M33,34 L33,44" marker-end="url(#va)"/><text class="vs" x="56" y="44">π₁</text>',
+ homotopy: [0, 1, 2, 3].map(function(i){ return '<path class="' + (i % 3 ? 'vfaint' : 'vgraph') + '" d="M8,' + (44 - i * 2) + ' C24,' + (44 - i * 10) + ' 50,' + (14 + i * 6) + ' 72,' + (12 + i * 2) + '"/>'; }).join(''),
+ 'evaluation-map': PI.fn.replace('<rect class="vwin" x="34" y="18" width="26" height="26"/>', '<line class="vguide" x1="52" y1="68" x2="52" y2="30"/>')};
+function icon(map, k, vb){ return '<svg viewBox="' + (vb || '0 0 80 56') + '" class="vfig apic apicon" role="img" aria-label="' + k + '">' + (map[k] || '') + '</svg>'; }
+var FAM = [
+ ['lines', 'Lines and their pieces', 'The real line and what can be cut out of it. Almost every property is first tested here.', ['R', 'I', 'I0', 'Ih', 'Q', 'Z'], 'I'],
+ ['loops', 'Loops and surfaces', 'Shapes made by bending and gluing. Cut points tell them apart now; the fundamental group will later.', ['S1', 'eight', 'T2'], 'eight'],
+ ['planes', 'Planes and squares', 'Finite products. Nearly every property passes to a finite product.', ['R2', 'I2'], 'I2'],
+ ['infinite', 'Infinite products', 'Points are whole sequences. The product and box topologies part ways here, and the Cantor space lives here.', ['Rwp', 'Rwb', 'cantor'], 'cantor'],
+ ['retop', 'New topologies on old sets', 'The same points with different nearness: the clearest way to see that a topology is extra structure on a set.', ['two', 'sier', 'Rl', 'Rd', 'Rfc'], 'Rl'],
+ ['strange', 'Built to break a rule', 'Spaces made to show an implication fails: connected but not path connected, Hausdorff but not metrizable.', ['sine', 'Rwb', 'Rl'], 'sine'],
+ ['maps', 'Spaces of maps', 'Each point is a whole function. Built in §46 with the compact-open topology; used for homotopy and the loop space.', [], 'fn']];
+var FAMOF = {}; FAM.forEach(function(f){ f[3].forEach(function(s){ if (!FAMOF[s]) FAMOF[s] = f[0]; }); });
+var PGROUP = [['Separation: can points be told apart?', ['t1', 'hausdorff']], ['Countability: how much information is enough?', ['first-countable', 'second-countable', 'separable', 'lindelof']], ['Size: how close to finite?', ['compact', 'locally-compact']], ['Pieces: is it all one piece?', ['connected', 'path-connected', 'local-connectedness']], ['Distance and symmetry', ['metrizable', 'homogeneous']]];
+var CONS = [['sub', 'Cut out', 'Subspace', 'Take part $Y$ of a space $X$. A set is open in $Y$ when it is $U\\cap Y$ for some open $U$ of $X$: nearness is inherited.', 'subspace-topology'],
+ ['prod', 'Multiply', 'Product', 'Pair up points. Basic open sets are boxes $U\\times V$ (finitely many conditions, in the infinite case).', 'product-topology'],
+ ['quot', 'Glue', 'Quotient', 'Declare some points the same. A set of classes is open when the points in it form an open set upstairs.', 'quotient-topology'],
+ ['retop', 'Re-topologize', 'Same set, new topology', 'Keep the points, choose different open sets: finer (more open sets) or coarser (fewer).', 'topology']];
+var MAPS = [['continuous', 'Continuous map', 'Pulls open sets back to open sets.'], ['homeomorphism', 'Homeomorphism', 'A continuous bijection with continuous inverse: the sameness of spaces.'], ['quotient-map', 'Quotient map', 'A surjection that carries exactly the open sets of a quotient.'], ['embedding', 'Embedding', 'A homeomorphism onto a subspace: the map version of "cut out".'], ['product-topology', 'Projections', 'Read off one coordinate of a product; the product topology is the coarsest making them continuous.'], ['homotopy', 'Homotopy', 'A continuous deformation of one map into another, a film of maps.'], ['evaluation-map', 'Evaluation', 'Read the value $f(x)$ of a function at a point.']];
+return {X: X, pic: pic, icon: icon, PI: PI, CP: CP, PP: PP, MP: MP, FAM: FAM, FAMOF: FAMOF, PGROUP: PGROUP, CONS: CONS, MAPS: MAPS};
+})();
+
+function atlasRoute(hsh, v){
+  var G = ATLASV, X = G.X, p = hsh.split('/'), h = '';
+  function crumb(items){ return '<div class="acrumb"><a href="#atlas">Atlas</a>' + items.map(function(it){ return ' › ' + (it[1] ? '<a href="' + it[1] + '">' + it[0] + '</a>' : '<span>' + it[0] + '</span>'); }).join('') + '</div>'; }
+  function has(s, pr){ var r = X.V[s] && X.V[s][pr]; return r ? (r.v ? 1 : 0) : -1; }
+  function stile(s, mark){ var e = X.SP[s]; return '<a class="atile' + (mark === 1 ? ' yes' : mark === 0 ? ' no' : '') + '" href="#atlas/s/' + s + '">' + G.pic(s) + '<span>' + e[1] + '</span></a>'; }
+  function lane(op){ return ({finer: 'retop', seed: 'retop'})[op] || op; }
+  var OPC = {sub: 'var(--vb)', prod: 'var(--vo)', quot: 'var(--vg)', retop: 'var(--vr)', finer: 'var(--vr)', seed: 'var(--muted)'};
+  var SRC = {direct: 'proved', inherit: 'inherited', imply: 'follows'};
+  var fam = function(id){ return G.FAM.filter(function(f){ return f[0] === id; })[0]; };
+  if (!p[1]){ // ---- level 0: the four kinds
+    h += '<h1 class="atitle">Atlas</h1><p class="alede">Topology has four kinds of thing: <b>spaces</b>, the <b>constructions</b> that make new spaces from old, the <b>maps</b> between them, and the <b>properties</b> spaces have. Start from a kind and zoom in.</p>';
+    h += '<div class="akinds">' +
+      '<a class="akind" href="#atlas/spaces"><div class="akpics">' + G.pic('S1') + G.pic('cantor') + G.pic('sine') + '</div><b>Spaces</b><span>' + X.S.length + ' spaces in 7 families</span></a>' +
+      '<a class="akind" href="#atlas/c"><div class="akpics">' + ['sub', 'prod', 'quot'].map(function(k){ return G.icon(G.CP, k, '0 0 240 100'); }).join('') + '</div><b>Constructions</b><span>cut out, multiply, glue, re-topologize</span></a>' +
+      '<a class="akind" href="#atlas/m"><div class="akpics">' + ['continuous', 'homeomorphism', 'quotient-map'].map(function(k){ return G.icon(G.MP, k); }).join('') + '</div><b>Maps</b><span>continuous maps, homeomorphisms, quotient maps, homotopies</span></a>' +
+      '<a class="akind" href="#atlas/p"><div class="akpics">' + ['hausdorff', 'compact', 'path-connected'].map(function(k){ return G.icon(G.PP, k); }).join('') + '</div><b>Properties</b><span>' + X.P.length + ' properties in 5 groups</span></a></div>';
+    h += '<a class="atree" href="#atlas/tree"><div>' + ['R', 'I', 'S1', 'T2'].map(function(s, i){ return (i ? '<i>→</i>' : '') + G.pic(s); }).join('') + '</div><b>The family tree</b><span>every space as a picture, with arrows showing what it was made from</span></a>';
+  } else if (p[1] === 'spaces'){ // ---- level 1: families
+    h += crumb([['Spaces']]) + '<h1 class="atitle">Spaces</h1><p class="alede">Grouped into families by the idea behind them. Tap a family, then a space.</p><div class="afams">' + G.FAM.map(function(f){ return '<a class="afam" href="#atlas/f/' + f[0] + '">' + G.pic(f[4]) + '<div><b>' + f[1] + '</b><span>' + f[2] + '</span><em>' + (f[3].length ? f[3].length + ' spaces' : '2 pages') + '</em></div></a>'; }).join('') + '</div>';
+  } else if (p[1] === 'f' && fam(p[2])){ var f = fam(p[2]);
+    h += crumb([['Spaces', '#atlas/spaces'], [f[1]]]) + '<h1 class="atitle">' + f[1] + '</h1><p class="alede">' + f[2] + '</p>';
+    if (f[3].length) h += '<div class="atiles">' + f[3].map(function(s){ return stile(s); }).join('') + '</div>';
+    else h += '<div class="atiles"><a class="atile" href="#a/compact-open">' + G.pic('fn') + '<span>$\\mathcal C(X,Y)$, compact-open</span></a><a class="atile" href="#a/loop-space">' + G.icon(G.MP, 'homotopy') + '<span>the loop space $\\Omega_yY$</span></a></div>';
+  } else if (p[1] === 's' && X.SP[p[2]]){ var id = p[2], e = X.SP[id], fm = fam(G.FAMOF[id] || 'lines');
+    h += crumb([['Spaces', '#atlas/spaces'], [fm[1], '#atlas/f/' + fm[0]], [e[1]]]) + '<div class="ahero">' + G.pic(id, 'abig') + '<h1 class="atitle">' + e[1] + '</h1></div>';
+    h += '<h2 class="ah2">How it is made</h2>' + e[3].map(function(b){ var c = OPC[b[0]];
+      return '<div class="aderiv" style="--lc:' + c + '">' + (b[1].length ? '<div class="adpar">' + b[1].filter(function(x, i, a){ return a.indexOf(x) === i; }).map(function(q){ return '<a href="#atlas/s/' + q + '">' + G.pic(q) + '<span>' + X.SP[q][1] + '</span></a>'; }).join('') + '</div><div class="adop"><b>' + (X.OPS[b[0]] || '') + '</b><span>' + X.OPN[b[0]] + '</span></div><div class="adme">' + G.pic(id) + '</div>' : '<div class="adop"><b>•</b><span>a starting space</span></div>') + '<p>' + wiki(b[2]) + '</p></div>'; }).join('');
+    var kids = X.S.filter(function(o){ return o[3].some(function(b){ return b[1].indexOf(id) >= 0; }); });
+    if (kids.length) h += '<h2 class="ah2">Made from it</h2><div class="atiles small">' + kids.map(function(o){ return stile(o[0]); }).join('') + '</div>';
+    h += '<h2 class="ah2">Its properties</h2><p class="afoot">Each badge says where the property comes from: <span class="asrc direct">proved</span> from the definition, <span class="asrc inherit">inherited</span> through the construction, or <span class="asrc imply">follows</span> from other properties. Tap a property for its page.</p>';
+    G.PGROUP.forEach(function(g){ h += '<div class="apgrp"><div class="qlab">' + g[0] + '</div>' + g[1].map(function(pr){ var r = X.V[id] && X.V[id][pr], P = X.PN[pr];
+      return '<a class="aprow ' + (r ? (r.v ? 'y' : 'n') : 'u') + '" href="#atlas/p/' + pr + '">' + G.icon(G.PP, pr) + '<div><b>' + (r ? (r.v ? '✓ ' : '✗ ') : '? ') + P[1] + '</b>' + (r ? ' <span class="asrc ' + r.src + '">' + SRC[r.src] + '</span><div class="awhy">' + wiki(r.why) + '</div>' : '<div class="awhy">not settled here</div>') + '</div></a>'; }).join('') + '</div>'; });
+    h += '<div class="aread">Read the full page: <a href="#a/' + e[4] + '">' + (A[e[4]] ? A[e[4]].title : e[4]) + '</a></div>';
+  } else if (p[1] === 'p' && !p[2]){
+    h += crumb([['Properties']]) + '<h1 class="atitle">Properties</h1><p class="alede">What a space can have. Each is defined from the open sets alone, so homeomorphic spaces share it.</p>';
+    G.PGROUP.forEach(function(g){ h += '<h2 class="ah2">' + g[0] + '</h2><div class="apgrid">' + g[1].map(function(pr){ var P = X.PN[pr], n = X.S.filter(function(s){ return has(s[0], pr) === 1; }).length; return '<a class="apcard" href="#atlas/p/' + pr + '">' + G.icon(G.PP, pr) + '<b>' + P[1] + '</b><span>' + P[2] + '</span><em>' + n + ' of ' + X.S.length + ' spaces</em></a>'; }).join('') + '</div>'; });
+    h += '<h2 class="ah2">How they imply each other</h2><div id="atlasimp2"></div>';
+  } else if (p[1] === 'p' && X.PN[p[2]]){ var pr = p[2], P = X.PN[pr], k = P[3];
+    function kv(x){ return x === 1 ? 'yes' : x === 'countable' ? 'countable ones' : x === 'finite' ? 'finite ones' : x === 'closed' ? 'closed ones' : 'no'; }
+    var into = X.IMP.filter(function(i){ return i[1] === pr; }), out = X.IMP.filter(function(i){ return i[0].indexOf(pr) >= 0; });
+    h += crumb([['Properties', '#atlas/p'], [P[1]]]) + '<div class="ahero">' + G.icon(G.PP, pr).replace('apicon', 'abig') + '<h1 class="atitle">' + P[1] + '</h1></div><p class="alede">' + P[2].charAt(0).toUpperCase() + P[2].slice(1) + '.</p>';
+    h += '<div class="akeep">' + [['sub', 'Subspaces'], ['prod', 'Products'], ['quot', 'Quotients']].map(function(c){ var val = k[c[0]]; return '<div class="' + (val === 1 ? 'y' : val ? 'm' : 'n') + '">' + G.icon(G.CP, c[0], '0 0 240 100') + '<b>' + c[1] + '</b><span>' + kv(val) + '</span></div>'; }).join('') + '</div>';
+    if (into.length || out.length) h += '<ul class="facts">' + (into.length ? '<li><b>Follows from:</b> ' + into.map(function(i){ return i[0].map(function(q){ return '<a href="#atlas/p/' + q + '">' + X.PN[q][1] + '</a>'; }).join(' + '); }).join('; ') + '</li>' : '') + (out.length ? '<li><b>Gives:</b> ' + out.map(function(i){ return (i[0].length > 1 ? '(with ' + i[0].filter(function(q){ return q !== pr; }).map(function(q){ return X.PN[q][1]; }).join(', ') + ') ' : '') + '<a href="#atlas/p/' + i[1] + '">' + X.PN[i[1]][1] + '</a>'; }).join('; ') + '</li>' : '') + '</ul>';
+    var yes = X.S.filter(function(s){ return has(s[0], pr) === 1; }), no = X.S.filter(function(s){ return has(s[0], pr) === 0; });
+    h += '<h2 class="ah2">Spaces that have it (' + yes.length + ')</h2><div class="atiles small">' + yes.map(function(s){ return stile(s[0], 1); }).join('') + '</div><h2 class="ah2">Spaces that lack it (' + no.length + ')</h2><div class="atiles small">' + no.map(function(s){ return stile(s[0], 0); }).join('') + '</div>';
+    if (A[pr]) h += '<div class="aread">Read the full page: <a href="#a/' + pr + '">' + A[pr].title + '</a></div>';
+  } else if (p[1] === 'c'){ var cs = p[2] ? G.CONS.filter(function(c){ return c[0] === p[2]; }) : G.CONS;
+    h += crumb(p[2] && cs.length ? [['Constructions', '#atlas/c'], [cs[0][2]]] : [['Constructions']]) + (p[2] ? '' : '<h1 class="atitle">Constructions</h1><p class="alede">Four ways to make a new space. Each one also carries properties across, and each has its own list of what survives.</p>');
+    cs.forEach(function(c){ var made = X.S.filter(function(s){ return s[3].some(function(b){ return lane(b[0]) === c[0]; }); });
+      var keep = X.P.filter(function(P){ return c[0] !== 'retop' && P[3][c[0]]; });
+      h += '<div class="acons" style="--lc:' + OPC[c[0]] + '"><h2 class="ah2"><a href="#atlas/c/' + c[0] + '">' + c[1] + ': ' + c[2] + '</a></h2>' + G.icon(G.CP, c[0], '0 0 240 100').replace('apicon', 'acbig') + '<p>' + c[3] + '</p>' + (keep.length ? '<div class="qlab">Keeps</div><div class="achips">' + keep.map(function(P){ var val = P[3][c[0]]; return '<a href="#atlas/p/' + P[0] + '">' + P[1] + (val !== 1 ? ' <i>(' + val + ')</i>' : '') + '</a>'; }).join('') + '</div>' : '<p class="afoot">A finer topology keeps Hausdorff and T₁ (more open sets can only help separate points); a coarser one keeps compactness and connectedness (fewer open covers, fewer separations).</p>') + '<div class="qlab">Spaces made this way</div><div class="atiles small">' + made.map(function(s){ return stile(s[0]); }).join('') + '</div><div class="aread">Read: <a href="#a/' + c[4] + '">' + (A[c[4]] ? A[c[4]].title : c[4]) + '</a></div></div>'; });
+  } else if (p[1] === 'm'){
+    h += crumb([['Maps']]) + '<h1 class="atitle">Maps</h1><p class="alede">Maps carry spaces into each other. Continuous maps keep the properties that pass to continuous images (compact, connected); homeomorphisms keep every topological property.</p><div class="apgrid">' + G.MAPS.map(function(m){ return '<a class="apcard" href="#a/' + m[0] + '">' + G.icon(G.MP, m[0]) + '<b>' + m[1] + '</b><span>' + m[2] + '</span></a>'; }).join('') + '</div>';
+  } else if (p[1] === 'tree'){
+    var N = {R: [150, 40], two: [330, 40], Rl: [40, 150], Rd: [140, 150], Rfc: [240, 150], sier: [340, 150], I: [40, 270], I0: [115, 270], Ih: [190, 270], Q: [265, 270], Z: [345, 270], R2: [60, 390], I2: [160, 390], cantor: [262, 390], Rwp: [355, 390], S1: [40, 510], sine: [125, 510], eight: [210, 510], T2: [295, 510], Rwb: [375, 510]};
+    var W = 66, H = 44, svg = '<svg viewBox="0 0 420 560" class="atreesvg" role="img" aria-label="Family tree of the spaces in the atlas: arrows from each space to the spaces made from it, coloured by construction.">';
+    X.S.forEach(function(s){ s[3].forEach(function(b){ b[1].filter(function(x, i, a){ return a.indexOf(x) === i; }).forEach(function(q){ var a = N[q], c = N[s[0]]; if (!a || !c) return;
+      var y1 = a[1] + (c[1] > a[1] ? H / 2 + 12 : -H / 2), y2 = c[1] + (c[1] > a[1] ? -H / 2 - 2 : H / 2 + 12), my = (y1 + y2) / 2;
+      svg += '<path d="M' + a[0] + ',' + y1 + ' C' + a[0] + ',' + my + ' ' + c[0] + ',' + my + ' ' + c[0] + ',' + y2 + '" fill="none" style="stroke:' + OPC[b[0]] + ';color:' + OPC[b[0]] + '" stroke-width="1.8" opacity=".85"' + (b[0] === 'quot' ? ' stroke-dasharray="5 3"' : '') + ' marker-end="url(#va)"/>'; }); }); });
+    Object.keys(N).forEach(function(s){ var c = N[s]; svg += '<a href="#atlas/s/' + s + '"><rect x="' + (c[0] - W / 2) + '" y="' + (c[1] - H / 2) + '" width="' + W + '" height="' + H + '" rx="8" fill="var(--card)" stroke="var(--border2)"/><svg x="' + (c[0] - W / 2 + 3) + '" y="' + (c[1] - H / 2 + 2) + '" width="' + (W - 6) + '" height="' + (H - 4) + '" viewBox="0 0 120 80" class="vfig">' + G.PI[s] + '</svg><text x="' + c[0] + '" y="' + (c[1] + H / 2 + 11) + '" font-size="10.5" text-anchor="middle" fill="var(--text2)">' + String(X.SP[s][1]).replace(/\$\\mathbb R\$/g, 'ℝ').replace(/\$\\mathbb Q\$/g, 'ℚ').replace(/\$\\mathbb Z\$/g, 'ℤ').replace(/\$\\mathbb R\^2\$/, 'ℝ²').replace(/\$\\mathbb R_\\ell\$/, 'ℝ_ℓ').replace(/\$\\mathbb R\^\\omega\$/, 'ℝ^ω').replace(/\$\[0,1\]\^2\$/, '[0,1]²').replace(/\$\\\{0,1\\\}\^\\omega\$/, '{0,1}^ω').replace(/\$\\\{0,1\\\}\$/, '{0,1}').replace(/\$S\^1\$/, 'S¹').replace(/\$/g, '').replace(/ finite complement/, ' cofinite') + '</text></a>'; });
+    svg += '</svg>';
+    h += crumb([['Family tree']]) + '<h1 class="atitle">The family tree</h1><p class="alede">Each arrow goes from a space to one made from it. The colour says how: <b style="color:var(--vb)">blue</b> cut out (subspace), <b style="color:var(--vo)">orange</b> multiplied (product), <b style="color:var(--vg)">green dashed</b> glued (quotient), <b style="color:var(--vr)">red</b> same set with a new topology. Tap any picture.</p>' + svg;
+  } else { location.hash = '#atlas'; return; }
+  v.innerHTML = '<div class="aroot azoom">' + h + '</div>'; document.title = 'Atlas · Topology Reference Guide';
+  var im = document.getElementById('atlasimp2'); if (im){ im.id = 'atlasimp'; var tmp = document.createElement('div'); tmp.id = 'atlas'; tmp.style.display = 'none'; v.appendChild(tmp); atlasInit(); tmp.remove();
+    im.querySelectorAll('[data-p]').forEach(function(g){ g.onclick = function(ev){ ev.stopPropagation(); location.hash = '#atlas/p/' + g.dataset.p; }; }); im.querySelectorAll('.foot').forEach(function(f){ f.textContent = 'Tap a property to open its page.'; }); }
+  math(v); window.scrollTo(0, 0);
+}
+(function(){ var css = document.createElement('style');
+  css.textContent = [
+  '.aroot{max-width:760px;margin:0 auto;--vb:#7aa8e0;--vbf:rgba(122,168,224,.16);--vg:#5fae7a;--vgf:rgba(95,174,122,.16);--vo:#e0947a;--vof:rgba(224,148,122,.12);--vr:#e06a6a;} .azoom{animation:azoom .22s ease-out;} @keyframes azoom{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}',
+  '.atitle{font-size:28px;margin:6px 0 6px;} .alede{color:var(--text2);font-size:17px;line-height:1.5;margin:0 0 16px;} .acrumb{font:13px -apple-system,system-ui,sans-serif;color:var(--muted);margin:6px 0 4px;} .acrumb a{color:var(--text2);}',
+  '.ah2{font:600 17px -apple-system,system-ui,sans-serif;margin:22px 0 8px;} .ah2 a{color:var(--text);text-decoration:none;} .afoot{font-size:14px;color:var(--text2);}',
+  '.apic{display:block;width:100%;height:auto;} .vfig .apcpt{stroke:var(--text);stroke-width:3.5;stroke-linecap:butt;} .vfig .apsolid,.apic .apsolid{fill:var(--vbf);stroke:var(--text);stroke-width:2;} .vfig .apcut{fill:var(--vof);stroke:var(--vo);stroke-width:1.5;}',
+  '.akinds{display:grid;grid-template-columns:1fr 1fr;gap:12px;} @media (max-width:560px){.akinds{grid-template-columns:1fr;}}',
+  '.akind,.atree,.afam,.atile,.apcard{display:block;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:14px;transition:transform .12s, border-color .12s;} .akind:hover,.atree:hover,.afam:hover,.atile:hover,.apcard:hover{transform:translateY(-2px);border-color:var(--link);}',
+  '.akind{padding:14px;} .akind b,.atree b{display:block;font:600 18px -apple-system,system-ui,sans-serif;margin-top:8px;} .akind span,.atree span{display:block;color:var(--text2);font-size:14px;margin-top:2px;} .akpics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;min-height:64px;}',
+  '.atree{padding:14px;margin-top:12px;} .atree>div{display:flex;align-items:center;gap:4px;} .atree>div .apic{width:22%;} .atree i{font-style:normal;color:var(--muted);}',
+  '.afams{display:grid;gap:10px;} .afam{display:flex;gap:12px;align-items:center;padding:10px 12px;} .afam .apic{width:120px;flex:none;} .afam b{display:block;font:600 16px -apple-system,system-ui,sans-serif;} .afam span{display:block;color:var(--text2);font-size:14px;line-height:1.4;margin-top:2px;} .afam em{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:4px;}',
+  '.atiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;} .atiles.small{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;} .atile{padding:8px 8px 10px;text-align:center;} .atile span{display:block;font-size:15px;margin-top:4px;} .atile.yes{border-color:#4a9a6a;background:rgba(74,154,106,.12);} .atile.no{opacity:.5;}',
+  '.ahero{display:flex;gap:14px;align-items:center;margin:4px 0 6px;} .ahero .abig{width:200px;max-width:45%;flex:none;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px;} .ahero .atitle{margin:0;}',
+  '.aderiv{border-left:4px solid var(--lc);background:var(--card);border-radius:0 12px 12px 0;padding:10px 12px;margin:0 0 10px;display:grid;grid-template-columns:auto auto 1fr;gap:6px 12px;align-items:center;} .aderiv p{grid-column:1/-1;margin:2px 0 0;font-size:15px;} .adpar{display:flex;gap:6px;} .adpar a{display:block;width:84px;text-align:center;font-size:13px;color:var(--text2);text-decoration:none;} .adme{width:110px;} .adop{text-align:center;color:var(--lc);} .adop b{display:block;font-size:26px;line-height:1;} .adop span{font:12px -apple-system,system-ui,sans-serif;}',
+  '.apgrp{margin:0 0 10px;} .aprow{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--text);padding:8px 4px;border-top:1px solid var(--border);} .aprow .apicon{width:56px;flex:none;} .aprow.n{opacity:.62;} .aprow.u{opacity:.45;} .aprow b{font:600 15px -apple-system,system-ui,sans-serif;}',
+  '.asrc{font:11px -apple-system,system-ui,sans-serif;border-radius:6px;padding:1px 6px;margin-left:4px;border:1px solid var(--border2);color:var(--text2);} .asrc.inherit{border-color:#4a7fc0;color:#4a7fc0;} .asrc.imply{border-color:#d08040;color:#d08040;} .awhy{font-size:14px;color:var(--text2);margin-top:2px;}',
+  '.apgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;} .apcard{padding:10px 12px;} .apcard .apicon{width:80px;} .apcard b{display:block;font:600 15px -apple-system,system-ui,sans-serif;margin-top:4px;} .apcard span{display:block;font-size:13.5px;color:var(--text2);line-height:1.35;margin-top:2px;} .apcard em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:4px;}',
+  '.ahero .apicon.abig{background:var(--card);} .akeep{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px;} .akeep>div{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;} .akeep>div.y{border-color:#4a9a6a;} .akeep>div.n{opacity:.55;} .akeep b{display:block;font:600 14px -apple-system,system-ui,sans-serif;} .akeep span{font-size:13px;color:var(--text2);}',
+  '.acons{border-left:4px solid var(--lc);padding:2px 0 6px 12px;margin:0 0 18px;} .acons .acbig{max-width:420px;margin:4px 0;} .achips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;} .achips a{font:13px -apple-system,system-ui,sans-serif;border:1px solid var(--border2);border-radius:999px;padding:3px 9px;color:var(--text);text-decoration:none;} .achips i{color:var(--muted);font-style:normal;}',
+  '@media (max-width:560px){.toprow{gap:6px;} .toprow .tb{padding:7px 7px;font-size:12px;} .toprow .search{flex:1;min-width:70px;}}',
+  '.aread{margin:16px 0;font-size:15px;} .atreesvg{width:100%;max-width:640px;display:block;margin:0 auto;color:var(--text);} .atreesvg a:hover rect{stroke:var(--link);stroke-width:2;}'].join('\n');
+  document.head.appendChild(css); })();
 // ===== The encyclopedia: home page, articles, link previews, a trail of where you have been, search.
 var KIND = {definition: 'Definition', theorem: 'Theorem', method: 'Method', example: 'Example', idea: 'Idea', worked: 'Worked problem', problem: 'Problem'};
 // reading order follows the book; problems step through their own set
@@ -3211,7 +3383,7 @@ var TRAIL = []; try { TRAIL = JSON.parse(sessionStorage.getItem('tg-trail') || '
 function home(){
   var recent = []; try { recent = JSON.parse(localStorage.getItem('tg-recent') || '[]'); } catch(e){}
   var h = '<h1>Topology Reference Guide</h1><p class="intro">An encyclopedia of the course in the order of Munkres. Each section holds its concepts, the methods its problems call for, and the assigned problems themselves, all linked to each other. Each article opens to a one-line summary and its definition; everything else unfolds when you want it. Underlined terms are links: tap one for a preview, then read on or stay where you are. At the end of each article you will find what it depends on and what builds on it, and the next article in the book.</p>';
-  h += '<div class="start"><a class="chip" href="#q"><b>Practice quiz</b></a><a class="chip" href="#a/what-is-topology">Start here: what topology is</a><a class="chip" href="#a/approach">How to approach a problem</a><a class="chip" href="#a/whole-picture">The whole picture</a><a class="chip" href="#a/relations-map">Relations</a><a class="chip" href="#a/first-moves">Practice: first moves</a><a class="chip" href="#a/image-preimage">Chapter 1</a><a class="chip" href="#a/connected">Now: §23–24 connectedness</a><a class="chip" href="#a/mt2-q1">Midterm 2 practice</a><a class="chip" href="#a/hw11-q1">Homework 11</a><a class="chip" href="#a/hw10-q1">Homework 10</a><a class="chip" href="#a/hw8-q1">Homework 8</a><a class="chip" href="#a/hw7-q2">Homework 7</a><a class="chip" href="#a/ivt">Intermediate value theorem</a><a class="chip" href="#a/gallery">Gallery of spaces</a><a class="chip" href="#a/theorems">Theorems by number</a><a class="chip" href="tabs/">Quick-reference tabs</a></div>';
+  h += '<div class="start"><a class="chip" href="#atlas"><b>Atlas of spaces</b></a><a class="chip" href="#q"><b>Practice quiz</b></a><a class="chip" href="#a/what-is-topology">Start here: what topology is</a><a class="chip" href="#a/approach">How to approach a problem</a><a class="chip" href="#a/whole-picture">The whole picture</a><a class="chip" href="#a/relations-map">Relations</a><a class="chip" href="#a/first-moves">Practice: first moves</a><a class="chip" href="#a/image-preimage">Chapter 1</a><a class="chip" href="#a/connected">Now: §23–24 connectedness</a><a class="chip" href="#a/mt2-q1">Midterm 2 practice</a><a class="chip" href="#a/hw11-q1">Homework 11</a><a class="chip" href="#a/hw10-q1">Homework 10</a><a class="chip" href="#a/hw8-q1">Homework 8</a><a class="chip" href="#a/hw7-q2">Homework 7</a><a class="chip" href="#a/ivt">Intermediate value theorem</a><a class="chip" href="#a/gallery">Gallery of spaces</a><a class="chip" href="#a/theorems">Theorems by number</a><a class="chip" href="tabs/">Quick-reference tabs</a></div>';
   if (focusGet().length) h += '<div class="focushome"><h2>Focusing on</h2>' + focusList() + '</div>';
   if (recent.length) h += '<div class="topic"><h2>Recently read</h2><div class="chips">' + recent.slice(0, 8).map(chip).join('') + '</div></div>';
   function row(id){ var a = A[id]; return '<a href="#a/' + id + '"><b>' + a.title + '</b><span class="kind">' + KIND[a.kind] + '</span><i>' + wiki(a.lede).replace(/<a [^>]*>|<\/a>/g, '') + '</i></a>'; }
@@ -3301,6 +3473,8 @@ function article(id){
 function route(){ document.body.classList.remove('padside', 'padbig');
   var hsh = location.hash.replace(/^#/, ''), v = document.getElementById('view');
   closePv();
+  if (hsh === 'a/atlas'){ location.replace('#atlas'); return; }
+  if (hsh === 'atlas' || hsh.indexOf('atlas/') === 0){ atlasRoute(hsh, v); return; }
   if (hsh === 'q' || hsh.indexOf('q/') === 0){ quizRoute(hsh, v); return; }
   if (hsh.indexOf('a/') === 0){ var id = hsh.slice(2); v.innerHTML = article(id); document.title = (A[id] ? A[id].title + ' · ' : '') + 'Topology Reference Guide'; }
   else if (hsh.indexOf('doc/') === 0){ v.innerHTML = docPage(+hsh.slice(4)); document.title = 'Document · Topology Reference Guide'; }
