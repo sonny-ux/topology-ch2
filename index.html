@@ -3098,7 +3098,7 @@ var OPS = {seed: '', sub: '⊂', prod: '×', quot: '/', retop: '↻', finer: '�
 // compute every value with its source: 'direct' | 'inherit' | 'imply'
 var V = {};
 function keeps(p, op){ var k = PN[p][3]; if (op === 'finer') return !!k.finer || false; if (op === 'prod') return k.prod; return k[op]; }
-function setv(s, p, val, src, why){ V[s] = V[s] || {}; if (V[s][p]) { if (V[s][p].v !== val) console.warn('ATLAS conflict', s, p); return false; } V[s][p] = {v: val, src: src, why: why}; return true; }
+function setv(s, p, val, src, why, meta){ V[s] = V[s] || {}; if (V[s][p]) { if (V[s][p].v !== val) console.warn('ATLAS conflict', s, p); return false; } V[s][p] = {v: val, src: src, why: why, meta: meta || null}; return true; }
 S.forEach(function(s){ Object.keys(s[5]).forEach(function(p){ setv(s[0], p, !!s[5][p][0], 'direct', s[5][p][1]); }); });
 // parents first: each space inherits what its construction keeps, then fills in by implication; then one more sweep
 function inh(s){ var id = s[0], ch = false;
@@ -3108,13 +3108,13 @@ function inh(s){ var id = s[0], ch = false;
       if (op === 'prod' && k === 'finite' && (id === 'Rwp' || id === 'cantor')) return;
       if (!par.every(function(q){ return V[q] && V[q][p] && V[q][p].v; })) return;
       var how = op === 'sub' ? (k === 'closed' ? 'closed subspaces' : 'subspaces') + ' keep it' : op === 'prod' ? (k === 'countable' ? 'countable products' : k === 'finite' ? 'finite products' : 'products') + ' keep it' : op === 'quot' ? 'quotients (continuous images) keep it' : 'a finer topology keeps it';
-      if (setv(id, p, true, 'inherit', 'from ' + par.map(function(q){ return SP[q][1]; }).filter(function(x, i, a){ return a.indexOf(x) === i; }).join(' and ') + ', as a ' + OPN[op] + ': ' + how)) ch = true; }); });
+      if (setv(id, p, true, 'inherit', 'from ' + par.map(function(q){ return SP[q][1]; }).filter(function(x, i, a){ return a.indexOf(x) === i; }).join(' and ') + ', as a ' + OPN[op] + ': ' + how, {op: op, par: par.filter(function(x, i, a){ return a.indexOf(x) === i; }), k: k})) ch = true; }); });
   return ch; }
 function imp(s){ var id = s[0], v = V[id] = V[id] || {}, ch = false;
   IMP.forEach(function(im){ var pr = im[0], c = im[1];
-    if (!v[c] && pr.every(function(q){ return v[q] && v[q].v; })){ setv(id, c, true, 'imply', pr.map(function(q){ return PN[q][1]; }).join(' + ') + ' ⇒ ' + PN[c][1]); ch = true; }
+    if (!v[c] && pr.every(function(q){ return v[q] && v[q].v; })){ setv(id, c, true, 'imply', pr.map(function(q){ return PN[q][1]; }).join(' + ') + ' ⇒ ' + PN[c][1], {pre: pr, c: c}); ch = true; }
     if (v[c] && !v[c].v){ var unk = pr.filter(function(q){ return !v[q]; }), tru = pr.filter(function(q){ return v[q] && v[q].v; });
-      if (unk.length === 1 && tru.length === pr.length - 1){ setv(id, unk[0], false, 'imply', 'not ' + PN[c][1] + ', and ' + pr.map(function(q){ return PN[q][1]; }).join(' + ') + ' ⇒ ' + PN[c][1]); ch = true; } } });
+      if (unk.length === 1 && tru.length === pr.length - 1){ setv(id, unk[0], false, 'imply', 'not ' + PN[c][1] + ', and ' + pr.map(function(q){ return PN[q][1]; }).join(' + ') + ' ⇒ ' + PN[c][1], {pre: pr, c: c, neg: unk[0]}); ch = true; } } });
   return ch; }
 S.forEach(function(s){ inh(s); for (var n = 0; n < 20 && imp(s); n++); });
 for (var round = 0, ch = true; ch && round < 20; round++){ ch = false; S.forEach(function(s){ if (inh(s)) ch = true; if (imp(s)) ch = true; }); }
@@ -3321,6 +3321,128 @@ var CCAP = {
  quot: R`The segment $[0,1]$, with its endpoints $0$ and $1$ (red) declared to be the same point. Gluing them bends the segment into a circle, where they become a single point.`,
  retop: R`The same five points twice. Above, one open set holds all of them (a coarser topology). Below, each point has its own open set (a finer topology).`};
 
+
+// ---- Plain-language reasons used by the "Where its properties come from" panel.
+
+// ---- Full-sentence reasons for the properties checked directly (shown in "Where they come from").
+var DIRECTWHY = {
+ 'R|metrizable': R`The distance $|x-y|$ gives its topology: its open balls are the open intervals.`,
+ 'R|separable': R`The rationals are countable, and every open interval contains one, so they come near every real number.`,
+ 'R|connected': R`It has no gaps: by the least upper bound property it cannot be split into two disjoint open pieces (Theorem 24.1, a linear continuum is connected).`,
+ 'R|path-connected': R`The straight segment $t\mapsto (1-t)a+tb$ joins any two points $a$ and $b$.`,
+ 'R|compact': R`The intervals $(-n,n)$ cover it, but finitely many of them only reach out to the largest $n$ used.`,
+ 'R|locally-compact': R`Each point $x$ sits inside $[x-1,x+1]$, which is compact.`,
+ 'R|local-connectedness': R`Every point has arbitrarily small open intervals around it, and intervals are connected.`,
+ 'R|homogeneous': R`The translation $y\mapsto y+(b-a)$ is a homeomorphism carrying $a$ to $b$.`,
+ 'two|metrizable': R`The distance $d(0,1)=1$ makes each point a ball by itself, giving every subset as open.`,
+ 'two|compact': R`It is finite, so any open cover has only finitely many different sets in it.`,
+ 'two|connected': R`$\{0\}$ and $\{1\}$ are both open, disjoint, and together make up the space: a separation.`,
+ 'two|separable': R`It is finite, so the whole space is a countable dense set.`,
+ 'two|local-connectedness': R`Each point is an open set by itself, and a single point is connected.`,
+ 'two|homogeneous': R`Swapping $0$ and $1$ is a homeomorphism.`,
+ 'sier|t1': R`The set $\{1\}$ is not closed, because its complement $\{0\}$ is not open.`,
+ 'sier|compact': R`It is finite, so every open cover is already finite.`,
+ 'sier|connected': R`The only candidate separation is $\{0\}$ and $\{1\}$, and $\{0\}$ is not open.`,
+ 'sier|path-connected': R`The path with $f(0)=0$ and $f(t)=1$ for $t>0$ is continuous: the preimage of the open set $\{1\}$ is $(0,1]$, open in $[0,1]$.`,
+ 'sier|first-countable': R`It has only three open sets, so each point has finitely many neighbourhoods.`,
+ 'sier|second-countable': R`It has only three open sets, so they form a finite basis.`,
+ 'sier|locally-compact': R`The whole space is finite, hence compact, and is a neighbourhood of every point.`,
+ 'sier|local-connectedness': R`Its nonempty open sets, $\{1\}$ and $\{0,1\}$, are both connected.`,
+ 'sier|homogeneous': R`$1$ is an open point and $0$ is not; a homeomorphism keeps open points open, so it cannot swap them.`,
+ 'Rl|first-countable': R`At each point $x$, the sets $[x,x+\tfrac1n)$ are countably many and shrink to $x$.`,
+ 'Rl|second-countable': R`A basis must contain, for each $x$, a set inside $[x,x+1)$ whose least point is $x$. These are different for different $x$, so the basis is uncountable.`,
+ 'Rl|separable': R`Every basic set $[a,b)$ contains a rational, so the rationals are dense.`,
+ 'Rl|lindelof': R`Munkres proves it in §30, Example 3.`,
+ 'Rl|connected': R`$[0,\infty)$ is open, and its complement $(-\infty,0)$ is open too: a separation.`,
+ 'Rl|compact': R`The sets $[n,n+1)$, for integers $n$, cover it and are disjoint, so no finite subfamily covers it.`,
+ 'Rl|locally-compact': R`Its compact sets are all countable, so none contains a whole interval $[a,b)$; no point has a compact neighbourhood.`,
+ 'Rl|local-connectedness': R`Every basic set $[a,b)$ splits into the open pieces $[a,c)$ and $[c,b)$, so no small connected neighbourhoods exist.`,
+ 'Rl|homogeneous': R`Translations $x\mapsto x+c$ carry basic sets $[a,b)$ to basic sets, so they are homeomorphisms.`,
+ 'Rd|metrizable': R`The distance with $d(x,y)=1$ for $x\ne y$ makes each single point a ball, so every subset is open.`,
+ 'Rd|separable': R`Each point is open, so a dense set must contain every point; the only dense set is the whole uncountable line.`,
+ 'Rd|connected': R`Each single point is open and closed, so any point and its complement separate the space.`,
+ 'Rd|compact': R`The cover by single points has no proper subcover at all, let alone a finite one.`,
+ 'Rd|locally-compact': R`Each point $\{x\}$ is an open set and is compact, so it is a compact neighbourhood of itself.`,
+ 'Rd|local-connectedness': R`Each single point is an open connected set.`,
+ 'Rd|homogeneous': R`Every bijection is a homeomorphism when every set is open, and some bijection swaps any two points.`,
+ 'Rfc|t1': R`A single point is closed, since its complement misses only one point and so is open.`,
+ 'Rfc|hausdorff': R`Any two nonempty open sets miss only finitely many points each, so they overlap; no two points can be given disjoint neighbourhoods.`,
+ 'Rfc|compact': R`Pick any one nonempty set of the cover. It misses only finitely many points, and one more set of the cover for each of those finishes the job.`,
+ 'Rfc|connected': R`Two nonempty open sets always overlap, so the space cannot be split into two disjoint ones.`,
+ 'Rfc|path-connected': R`Any injective map $f:[0,1]\to\mathbb R$ is continuous here: the closed sets are the finite ones, and their preimages are finite, hence closed. So any two points are joined by such a map.`,
+ 'Rfc|first-countable': R`Countably many neighbourhoods of $x$ each miss finitely many points, so all together they miss only countably many; any other point they all contain gives a neighbourhood of $x$ (everything but that point) containing none of them.`,
+ 'Rfc|locally-compact': R`The whole space is compact and is a neighbourhood of every point.`,
+ 'Rfc|separable': R`Every infinite set is dense, since it meets every nonempty open set; the integers will do.`,
+ 'Rfc|local-connectedness': R`Every nonempty open set is itself a copy of the same kind of space, and is connected.`,
+ 'Rfc|homogeneous': R`Every bijection of $\mathbb R$ carries finite sets to finite sets, so it is a homeomorphism here; some bijection swaps any two points.`,
+ 'I|compact': R`A closed bounded interval is compact (Theorem 27.1 and Corollary 27.2).`,
+ 'I|connected': R`An interval of $\mathbb R$ is connected (Theorem 24.1).`,
+ 'I|path-connected': R`Straight segments join any two of its points without leaving it.`,
+ 'I|locally-compact': R`It is compact, so it is a compact neighbourhood of each of its points.`,
+ 'I|local-connectedness': R`Each point has arbitrarily small intervals around it, and intervals are connected.`,
+ 'I|homogeneous': R`Removing $0$ leaves it connected, removing $\tfrac12$ disconnects it; a homeomorphism keeps that difference, so none carries $0$ to $\tfrac12$.`,
+ 'I0|compact': R`The sets $(\tfrac1n,1)$ cover it, but finitely many reach down only to the largest $n$ used.`,
+ 'I0|connected': R`An interval of $\mathbb R$ is connected (Theorem 24.1).`,
+ 'I0|path-connected': R`Straight segments join any two of its points without leaving it.`,
+ 'I0|locally-compact': R`Each point sits inside a small closed interval that stays inside $(0,1)$.`,
+ 'I0|local-connectedness': R`Each point has arbitrarily small intervals around it, and intervals are connected.`,
+ 'I0|homogeneous': R`It is homeomorphic to $\mathbb R$, which is homogeneous.`,
+ 'Ih|compact': R`The sets $[0,1-\tfrac1n)$ cover it, but finitely many reach up only to the largest $n$ used.`,
+ 'Ih|connected': R`An interval of $\mathbb R$ is connected (Theorem 24.1).`,
+ 'Ih|path-connected': R`Straight segments join any two of its points without leaving it.`,
+ 'Ih|locally-compact': R`Each point sits inside a small closed interval that stays inside $[0,1)$.`,
+ 'Ih|local-connectedness': R`Each point has arbitrarily small intervals around it, and intervals are connected.`,
+ 'Ih|homogeneous': R`Removing $0$ leaves it connected; removing any other point disconnects it. So no homeomorphism moves $0$.`,
+ 'Q|connected': R`$\{q<\sqrt2\}$ and $\{q>\sqrt2\}$ are open, disjoint, and together make up $\mathbb Q$, since $\sqrt2$ is not rational.`,
+ 'Q|compact': R`The sets $(-n,n)\cap\mathbb Q$ cover it, but finitely many reach out only to the largest $n$ used.`,
+ 'Q|locally-compact': R`Every neighbourhood contains some $[a,b]\cap\mathbb Q$ with irrational points inside it, and rationals converging to such a missing point show it is not compact.`,
+ 'Q|local-connectedness': R`Its only connected subsets are single points, and single points are not open in $\mathbb Q$.`,
+ 'Q|homogeneous': R`Translation by a rational number carries rationals to rationals and moves any one to any other.`,
+ 'Z|connected': R`$\{0\}$ is open (it is $(-\tfrac12,\tfrac12)\cap\mathbb Z$) and closed, so it and its complement separate $\mathbb Z$.`,
+ 'Z|compact': R`The cover by single points, each open, has no finite subcover.`,
+ 'Z|locally-compact': R`Each $\{n\}$ is open and compact, so it is a compact neighbourhood of $n$.`,
+ 'Z|local-connectedness': R`Each single point is an open connected set.`,
+ 'Z|homogeneous': R`Translation by an integer moves any integer to any other.`,
+ 'R2|locally-compact': R`Each point sits inside a closed square, which is compact.`,
+ 'R2|compact': R`It is unbounded: the open discs of radius $n$ cover it with no finite subcover.`,
+ 'R2|local-connectedness': R`Each point has arbitrarily small open discs around it, and discs are connected.`,
+ 'I2|homogeneous': R`A corner and a middle point are different kinds of point, though proving it needs tools from later in the course; removing one point disconnects neither.`,
+ 'I2|local-connectedness': R`Each point has arbitrarily small squares around it inside $[0,1]^2$, and these are connected.`,
+ 'cantor|connected': R`Projecting to the first coordinate is a continuous map onto $\{0,1\}$, which is disconnected; a connected space could not map onto it.`,
+ 'cantor|local-connectedness': R`Every basic open set splits into two open pieces by the value of one more coordinate, so no small connected neighbourhoods exist.`,
+ 'cantor|homogeneous': R`Adding a fixed sequence term by term, mod 2, is a homeomorphism, and it carries any sequence to any other.`,
+ 'Rwp|compact': R`Projecting to the first coordinate is continuous and onto $\mathbb R$; if $\mathbb R^\omega$ were compact, $\mathbb R$ would be.`,
+ 'Rwp|locally-compact': R`Every basic open set contains a full copy of $\mathbb R$ in its free coordinates, so no neighbourhood has compact closure (§29, Example 2).`,
+ 'Rwp|local-connectedness': R`Basic open sets are products of intervals and whole lines, which are connected, and they come as small as needed.`,
+ 'Rwp|homogeneous': R`Adding a fixed sequence term by term is a homeomorphism and moves any point to any other.`,
+ 'Rwb|connected': R`The bounded sequences form an open set, and so do the unbounded ones: together they separate it (§23, Example 6).`,
+ 'Rwb|first-countable': R`At the zero sequence, any countable list of neighbourhoods can be beaten by a box shrinking faster in each coordinate (§21).`,
+ 'Rwb|compact': R`Projecting to the first coordinate is continuous and onto $\mathbb R$, which is not compact.`,
+ 'Rwb|homogeneous': R`Adding a fixed sequence term by term carries boxes to boxes, so it is a homeomorphism moving any point to any other.`,
+ 'S1|compact': R`It is closed and bounded in $\mathbb R^2$ (Theorem 27.3).`,
+ 'S1|locally-compact': R`It is compact, so it is a compact neighbourhood of each of its points.`,
+ 'S1|local-connectedness': R`Each point has arbitrarily small arcs around it, and arcs are connected.`,
+ 'S1|homogeneous': R`Rotations are homeomorphisms and carry any point to any other.`,
+ 'T2|local-connectedness': R`Each point has arbitrarily small patches around it, each a product of two small arcs, and these are connected.`,
+ 'T2|homogeneous': R`Rotating each circle separately carries any point to any other.`,
+ 'eight|compact': R`It is the union of two circles, each compact, and a finite union of compact sets is compact.`,
+ 'eight|connected': R`It is the union of two connected circles with a point in common, which is connected (Theorem 23.3).`,
+ 'eight|path-connected': R`Any two points are joined by a path that goes through the junction if needed.`,
+ 'eight|local-connectedness': R`Away from the junction, small arcs; at the junction, small crosses. Both are connected.`,
+ 'eight|homogeneous': R`The junction is the only cut point: removing it disconnects the figure, removing any other point does not.`,
+ 'sine|compact': R`It is closed and bounded in $\mathbb R^2$ (Theorem 27.3).`,
+ 'sine|connected': R`It is the closure of the graph, which is connected, and the closure of a connected set is connected (Theorem 23.4).`,
+ 'sine|path-connected': R`No path can reach the vertical bar from the curve: it would have to follow the oscillations, which do not settle down (§24).`,
+ 'sine|local-connectedness': R`Near a point of the bar, every small neighbourhood meets infinitely many separate strands of the curve.`,
+ 'sine|homogeneous': R`Points of the bar and points of the curve differ: near the curve it is locally connected, near the bar it is not.`};
+var KEEPWHY = {
+ sub: {hausdorff: 'two disjoint open sets around the points, cut down to the part, are still disjoint', t1: 'a point that is closed in the big space is still closed in the part', metrizable: 'the same distance, used only on the part, gives its topology', 'first-countable': 'the shrinking neighbourhoods of a point, cut down to the part, still shrink to it', 'second-countable': 'the countable basis, cut down to the part, is still a basis', lindelof: 'it is a closed part: cover it, add the open set outside it, and a countable subcover of the big space does the job', compact: 'it is a closed part: cover it, add the open set outside it, and a finite subcover of the big space does the job (Theorem 26.2)', 'locally-compact': 'it is a closed part, and a closed part of a locally compact Hausdorff space is locally compact'},
+ prod: {hausdorff: 'two different points differ in some coordinate; separate them there', t1: 'a single point is a product of closed points, so it is closed', metrizable: 'a product metric gives the product topology (countably many factors, Theorem 20.5)', 'first-countable': 'products of shrinking neighbourhoods, restricting finitely many coordinates at a time, are countably many', 'second-countable': 'boxes built from the countable bases, restricting finitely many coordinates at a time, are countably many', separable: 'points built from the countable dense sets, coordinate by coordinate, are still countable and come near everything', compact: 'a product of compact spaces is compact (Theorem 26.7; Tychonoff for infinitely many factors)', 'locally-compact': 'a product of two compact neighbourhoods is a compact neighbourhood', connected: 'a product of connected spaces is connected (Theorem 23.6)', 'path-connected': 'join two points by moving every coordinate along its own path at the same time', 'local-connectedness': 'a product of small connected neighbourhoods is a small connected neighbourhood', homogeneous: 'move each coordinate separately'},
+ quot: {separable: 'the image of a countable dense set is dense', lindelof: 'the images of a countable subcover still cover', compact: 'a continuous image of a compact space is compact (Theorem 26.5)', connected: 'a continuous image of a connected space is connected (Theorem 23.5)', 'path-connected': 'carry paths across with the quotient map', 'local-connectedness': 'small connected sets upstairs give small connected sets in the quotient'},
+ finer: {hausdorff: 'the open sets that separated two points are still open', t1: 'the open sets around each point are still open'}};
+var OPWORD = {sub: 'a part of', prod: 'a product of', quot: 'a quotient of', finer: 'a finer topology on'};
+var OPSAY = {sub: 'A part of a space keeps properties about separating points, measuring distance and counting open sets: cut the big space’s open sets down to the part and they still do their job.', prod: 'A product keeps nearly everything, because its open sets are built from the factors’ open sets one coordinate at a time.', quot: 'Gluing keeps the properties that any continuous image keeps (compact, connected, path connected), and can lose the separation ones.', finer: 'Same points, more open sets. Every open set that separated points before is still there, so separation survives.'};
+var IMPWHY = {'metrizable>hausdorff': 'in a metric space, balls of radius half the distance between two points separate them', 'metrizable>first-countable': 'in a metric space, the balls of radius $1/n$ shrink to each point', 'hausdorff>t1': 'if every other point can be kept away by an open set, a single point is closed', 'second-countable>first-countable': 'the basis sets containing a point are countably many neighbourhoods of it', 'second-countable>separable': 'pick one point from each basis set; those countably many points come near everything', 'second-countable>lindelof': 'each open set of a cover is a union of basis sets, and there are only countably many of those to use', 'compact>lindelof': 'a finite subcover is in particular countable', 'path-connected>connected': 'a separation would split some path in two, but $[0,1]$ is connected', 'compact+hausdorff>locally-compact': 'the whole space is a compact neighbourhood of each point', 'metrizable+separable>second-countable': 'balls of rational radius around the points of a countable dense set form a countable basis', 'metrizable+lindelof>second-countable': 'cover by balls of radius $1/n$, take a countable subcover for each $n$; all those balls form a countable basis'};
 var ATLASV = (function(){
 var X = ATLAS;
 // ---- pictures (inner SVG markup in a 120 x 80 box), drawn in the guide's visual language (blue dashed = open, solid = closed)
@@ -3401,6 +3523,38 @@ var MAPS = [['continuous', 'Continuous map', 'Pulls open sets back to open sets.
 return {X: X, pic: pic, icon: icon, PI: PI, CP: CP, PP: PP, MP: MP, FAM: FAM, FAMOF: FAMOF, PGROUP: PGROUP, CONS: CONS, MAPS: MAPS};
 })();
 
+
+function atlasFlow(id){
+  var G = ATLASV, X = G.X, v = X.V[id] || {}, me = X.SP[id], h = '';
+  var OPC = {sub: 'var(--vb)', prod: 'var(--vo)', quot: 'var(--vg)', finer: 'var(--vr)'};
+  function nm(pr){ return X.PN[pr][1]; }
+  function chip(pr, yes){ return '<a class="afchip ' + (yes ? 'y' : 'n') + '" href="#atlas/p/' + pr + '">' + G.icon(G.PP, pr) + '<span>' + (yes ? '✓ ' : '✗ ') + nm(pr) + '</span></a>'; }
+  var got = [], lack = [];
+  X.P.forEach(function(P){ var r = v[P[0]]; if (r) (r.v ? got : lack).push(P[0]); });
+  // at a glance
+  h += '<h2 class="ah2">Its properties at a glance</h2><div class="afglance"><div><div class="qlab">Has (' + got.length + ')</div><div class="afchips">' + got.map(function(pr){ return chip(pr, 1); }).join('') + '</div></div>' + (lack.length ? '<div><div class="qlab">Lacks (' + lack.length + ')</div><div class="afchips">' + lack.map(function(pr){ return chip(pr, 0); }).join('') + '</div></div>' : '') + '</div>';
+  h += '<h2 class="ah2">Where they come from</h2><p class="afoot">A property reaches a space in one of three ways. It is <b>handed down</b> from the space this one was made from, it is <b>checked</b> by hand from the definition, or it <b>follows</b> from properties already found. Lacking a property works the same way.</p>';
+  // 1. handed down, grouped by parent and construction
+  var groups = {};
+  got.forEach(function(pr){ var r = v[pr]; if (r.src !== 'inherit' || !r.meta) return; var key = r.meta.op + ':' + r.meta.par.join(','); (groups[key] = groups[key] || {op: r.meta.op, par: r.meta.par, list: []}).list.push(pr); });
+  Object.keys(groups).forEach(function(key){ var g = groups[key], c = OPC[g.op];
+    h += '<div class="afstep" style="--lc:' + c + '"><div class="afhead"><span class="afnum">↓</span><b>Handed down from ' + g.par.map(function(q){ return X.SP[q][1]; }).join(' and ') + '</b></div>';
+    h += '<div class="afdiag">' + g.par.map(function(q){ return '<a href="#atlas/s/' + q + '">' + G.pic(q) + '</a>'; }).join('') + '<div class="afarrow"><svg viewBox="0 0 60 20"><path d="M2,10 L52,10" style="stroke:' + c + '" stroke-width="2.5" fill="none"/><path d="M50,4 L58,10 L50,16 Z" style="fill:' + c + '"/></svg><span>' + X.OPN[g.op] + '</span></div><div class="afme">' + G.pic(id) + '</div></div>';
+    h += '<p class="afsay">' + me[1] + ' is ' + OPWORD[g.op] + ' ' + g.par.map(function(q){ return X.SP[q][1]; }).join(' and ') + '. ' + OPSAY[g.op] + '</p>';
+    h += '<ul class="aflist">' + g.list.map(function(pr){ var w = (KEEPWHY[g.op] || {})[pr]; return '<li>' + chip(pr, 1) + (w ? '<span>' + w + '.</span>' : '') + '</li>'; }).join('') + '</ul></div>'; });
+  // 2. checked directly
+  function direct(list, yes){ return list.filter(function(pr){ return v[pr].src === 'direct'; }).map(function(pr){ return '<li>' + chip(pr, yes) + '<span>' + wiki(DIRECTWHY[id + '|' + pr] || (v[pr].why + '.')) + '</span></li>'; }).join(''); }
+  var dy = direct(got, 1), dn = direct(lack, 0);
+  if (dy || dn) h += '<div class="afstep" style="--lc:var(--text2)"><div class="afhead"><span class="afnum">✎</span><b>Checked from the definition</b></div><p class="afsay">These are seen by looking at the space itself.</p><ul class="aflist">' + dy + dn + '</ul></div>';
+  // 3. follows
+  function imps(list, yes){ return list.filter(function(pr){ return v[pr].src === 'imply' && v[pr].meta; }).map(function(pr){ var m = v[pr].meta, key = m.pre.join('+') + '>' + m.c, why = IMPWHY[key] || '';
+    if (yes) return '<li><div class="afimp">' + m.pre.map(function(q){ return chip(q, 1); }).join('<i>+</i>') + '<i>⇒</i>' + chip(pr, 1) + '</div><span>It is ' + m.pre.map(nm).join(' and ') + ', and ' + why + '.</span></li>';
+    var others = m.pre.filter(function(q){ return q !== pr; });
+    return '<li><div class="afimp">' + chip(m.c, 0) + '<i>⇒</i>' + chip(pr, 0) + '</div><span>If it were ' + nm(pr) + (others.length ? ', then, being ' + others.map(nm).join(' and ') + ' as well,' : ',') + ' it would be ' + nm(m.c) + ' (' + why + '). It is not ' + nm(m.c) + ', so it is not ' + nm(pr) + '.</span></li>'; }).join(''); }
+  var fy = imps(got, 1), fn = imps(lack, 0);
+  if (fy || fn) h += '<div class="afstep" style="--lc:#d08040"><div class="afhead"><span class="afnum">⇒</span><b>Follows from what it already has</b></div><p class="afsay">Once some properties are known, others come for free.</p><ul class="aflist">' + fy + fn + '</ul></div>';
+  return h;
+}
 function atlasRoute(hsh, v){
   var G = ATLASV, X = G.X, p = hsh.split('/'), h = '';
   function crumb(items){ return '<div class="acrumb"><a href="#atlas">Atlas</a>' + items.map(function(it){ return ' › ' + (it[1] ? '<a href="' + it[1] + '">' + it[0] + '</a>' : '<span>' + it[0] + '</span>'); }).join('') + '</div>'; }
@@ -3434,11 +3588,7 @@ function atlasRoute(hsh, v){
     var kids = X.S.filter(function(o){ return o[3].some(function(b){ return b[1].indexOf(id) >= 0; }); });
     if (kids.length) h += '<h2 class="ah2">Made from it</h2><div class="atiles small">' + kids.map(function(o){ return stile(o[0]); }).join('') + '</div>';
     if (T.vs && T.vs.length) h += '<h2 class="ah2">Compared with its neighbours</h2>' + T.vs.map(function(c){ return '<a class="avs" href="#atlas/s/' + c[0] + '">' + G.pic(c[0]) + '<div><b>' + X.SP[c[0]][1] + '</b><span>' + c[1] + '</span></div></a>'; }).join('');
-    var nY = X.P.filter(function(P){ return has(id, P[0]) === 1; }).length;
-    h += '<details class="aprops"><summary>All its properties <span>(' + nY + ' of ' + X.P.length + ')</span></summary><p class="afoot">Each badge says where the property comes from: <span class="asrc direct">proved</span> from the definition, <span class="asrc inherit">inherited</span> through the construction, or <span class="asrc imply">follows</span> from other properties. Tap a property for its page.</p>';
-    G.PGROUP.forEach(function(g){ h += '<div class="apgrp"><div class="qlab">' + g[0] + '</div>' + g[1].map(function(pr){ var r = X.V[id] && X.V[id][pr], P = X.PN[pr];
-      return '<a class="aprow ' + (r ? (r.v ? 'y' : 'n') : 'u') + '" href="#atlas/p/' + pr + '">' + G.icon(G.PP, pr) + '<div><b>' + (r ? (r.v ? '✓ ' : '✗ ') : '? ') + P[1] + '</b>' + (r ? ' <span class="asrc ' + r.src + '">' + SRC[r.src] + '</span><div class="awhy">' + wiki(r.why) + '</div>' : '<div class="awhy">not settled here</div>') + '</div></a>'; }).join('') + '</div>'; });
-    h += '</details>';
+    h += atlasFlow(id);
     h += '<div class="aread">Read the full page: <a href="#a/' + e[4] + '">' + (A[e[4]] ? A[e[4]].title : e[4]) + '</a></div>';
   } else if (p[1] === 'p' && !p[2]){
     h += crumb([['Properties']]) + '<h1 class="atitle">Properties</h1><p class="alede">What a space can have. Each is defined from the open sets alone, so homeomorphic spaces share it.</p>';
@@ -3498,6 +3648,10 @@ function atlasRoute(hsh, v){
   '.afig{margin:10px 0 14px;max-width:440px;} .afig .abig{width:100%;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px;box-sizing:border-box;} .afig .acbig{width:100%;} .afig figcaption{font-size:14.5px;line-height:1.45;color:var(--text2);margin-top:6px;}',
   '.aprose p{font-size:17px;line-height:1.6;margin:0 0 12px;} .avs{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--text);padding:8px 0;border-top:1px solid var(--border);} .avs .apic{width:96px;flex:none;} .avs b{display:block;font:600 15px -apple-system,system-ui,sans-serif;} .avs span{display:block;font-size:15px;line-height:1.45;color:var(--text2);margin-top:2px;}',
   '.aprops{margin:22px 0 8px;} .aprops summary{font:600 17px -apple-system,system-ui,sans-serif;cursor:pointer;padding:6px 0;} .aprops summary span{font-weight:400;color:var(--muted);font-size:14px;}',
+  '.afglance{display:grid;gap:8px;margin:0 0 4px;} .afchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;} .afchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border2);border-radius:999px;padding:2px 10px 2px 4px;text-decoration:none;color:var(--text);font:14px -apple-system,system-ui,sans-serif;background:var(--card);white-space:nowrap;} .afchip .apicon{width:30px;} .afchip.y{border-color:#4a9a6a;} .afchip.n{color:var(--muted);border-style:dashed;} .afchip.n .apicon{opacity:.45;}',
+  '.afstep{border-left:4px solid var(--lc);background:var(--card);border-radius:0 12px 12px 0;padding:10px 12px;margin:0 0 12px;} .afhead{display:flex;align-items:center;gap:8px;font:600 16px -apple-system,system-ui,sans-serif;} .afnum{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--lc);color:var(--bg);font-size:15px;flex:none;}',
+  '.afdiag{display:flex;align-items:center;gap:6px;margin:10px 0 4px;} .afdiag a,.afdiag .afme{width:96px;flex:none;} .afdiag .afme .apic{border:2px solid var(--lc);border-radius:10px;} .afarrow{text-align:center;flex:1;max-width:110px;} .afarrow svg{width:100%;height:20px;display:block;} .afarrow span{font:12px -apple-system,system-ui,sans-serif;color:var(--lc);}',
+  '.afsay{font-size:15.5px;line-height:1.5;margin:6px 0;} .aflist{list-style:none;padding:0;margin:4px 0 0;} .aflist li{padding:7px 0;border-top:1px solid var(--border);} .aflist li>span{display:block;font-size:15px;line-height:1.45;color:var(--text2);margin-top:4px;} .afimp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;} .afimp i{font-style:normal;color:var(--muted);font-size:16px;}',
   '.aread{margin:16px 0;font-size:15px;} .atreesvg{width:100%;max-width:640px;display:block;margin:0 auto;color:var(--text);} .atreesvg a:hover rect{stroke:var(--link);stroke-width:2;}'].join('\n');
   document.head.appendChild(css); })();
 // ===== The encyclopedia: home page, articles, link previews, a trail of where you have been, search.
