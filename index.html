@@ -3859,6 +3859,72 @@ $$\{\mathbf 0\}=\prod_{j\in J}\{0\}$$
 'hw3-q6': ['product-vs-box', 'ex-discrete', 'm-continuous']
 });
 
+// ===== What each homework problem builds toward (12/10): implications, interesting facts, and where to read further.
+// Shown at the end of the problem page and when the problem is finished in Practice.
+var NEXT = {
+'hw1-q1': [R`To show a collection is <em>not</em> a topology, one witness suffices; to show it is, every case must be checked. This pattern returns in every finite-space problem ([[m-topology]]).`, R`Closing the collection under unions and adding $\varnothing$ gives the topology that Q2's basis generates ([[generated-topology]]).`],
+'hw1-q2': [R`A basis is a set of building blocks, not a topology: here it fails the topology axioms yet passes as a basis. Most topologies are given this way, from a basis or subbasis ([[basis]], [[subbasis]]).`, R`The topology generated, $\{\varnothing,\{b\},\{a,b\},\{b,c\},X\}$, has a point $b$ lying in every nonempty open set: $b$ is dense, and the space is not $T_1$ ([[t1]]).`],
+'hw1-q3': [R`$\mathbb R$ has a <b>countable</b> basis. Spaces with one are called second countable; they include all of $\mathbb R^n$ ([[countable]]).`, R`The method, Lemma 13.3 in both directions, is how two topologies are compared throughout ([[lemma-13-3]], [[finer-coarser]]).`, R`Using half-open intervals $[a,b)$ instead gives a different, strictly finer topology, the lower limit topology ([[ex-lower-limit]]).`],
+'hw1-q4': [R`"Subspace of a subspace is a subspace" is used silently from here on, e.g. for paths inside subsets of $\mathbb R^2$ ([[subspace-topology]]).`, R`The same kind of statement holds for products and subspaces ([[hw4-q3]]) but fails for quotients and subspaces ([[hw7-q5]]).`],
+'hw1-q5': [R`Openness is relative to the ambient space. The same theme returns for closedness (Theorem 17.2) and closure in a subspace (Theorem 17.4) ([[closed-set]], [[closure]]).`, R`If $Y$ is open in $X$, then open in $Y$ implies open in $X$ (Lemma 16.2); $[-1,1]$ is not open, which is why $B$ escapes.`],
+'hw1-q6': [R`The space $\{0,1,2,3\}$ with nested open sets is a small model of non-Hausdorff behaviour: $0$ is in every nonempty open set, so $\{0\}$ is dense ([[dense]]).`, R`It returns in [[hw2-q4]] for closures and interiors.`],
+'hw2-q1': [R`Discrete and indiscrete are the extremes of the [[finer-coarser]] order; products preserve both.`, R`For infinitely many factors, the <em>box</em> topology on a product of discrete spaces is discrete, but the product topology is not ([[product-vs-box]], [[hw3-q6]]).`],
+'hw2-q2': [R`Projections are open maps ([[open-map]]), but not closed maps: the hyperbola $xy=1$ projects onto $\mathbb R\setminus\{0\}$ ([[hw7-q3]]).`, R`Projections are also quotient maps when the other factor is nonempty ([[hw6-q2]]).`, R`For compact $Y$, $\pi_1:X\times Y\to X$ <em>is</em> closed: this is the tube lemma in disguise ([[tube-lemma]]).`],
+'hw2-q3': [R`In the finite complement topology on an infinite set, any two nonempty open sets meet. So the space is $T_1$ but not Hausdorff: the standard example separating the two ([[ex-finite-complement]], [[t1]]).`, R`Every subset of it is compact, which shows compact sets need not be closed outside Hausdorff spaces ([[compact]]).`],
+'hw2-q4': [R`Theorem 17.4: closure in a subspace is the closure intersected with the subspace. Interiors do not work this way ([[interior]]).`, R`Closure and interior are dual: $\operatorname{Int}B=X\setminus\overline{X\setminus B}$.`],
+'hw2-q5': [R`Finite versus infinite is the recurring line in topology: finite unions of closed sets are closed, finite intersections of open sets are open, and nothing more ([[closed-set]]).`, R`The counterexample $\{1/n\}$ piling up at $0$ is the prototype of a limit point ([[limit-point]]) and of the comb and sine-curve examples later ([[ex-sine-curve]]).`],
+'hw2-q6': [R`Hausdorff passes to subspaces and products (any number of factors) but not to quotients: crushing a non-closed set breaks it ([[hw7-q1]], [[ex-crush-open]]).`, R`In a Hausdorff space limits of sequences are unique and compact sets are closed (Theorems 17.10, 26.3; [[hausdorff]]).`],
+'hw3-q1': [R`$f\times g$ is the product of maps; with Theorem 19.6 it is immediate, since its coordinates are $f\circ\pi_1$ and $g\circ\pi_2$ ([[maps-into-products]]).`, R`Products of homeomorphisms are homeomorphisms, so homeomorphic factors give homeomorphic products.`],
+'hw3-q2': [R`Continuity of the identity is the cleanest statement of what "finer" means ([[finer-coarser]]).`, R`It explains [[hw7-q6]]: the identity $\mathbb R\to\mathbb R_\ell$ is open but not continuous.`, R`It also underlies the compact-to-Hausdorff theorem: a compact topology cannot be made coarser and stay Hausdorff ([[closed-map-lemma]]).`],
+'hw3-q3': [R`A continuous map into a Hausdorff space is determined by its values on a dense set. So a continuous $f:\mathbb R\to\mathbb R$ is determined by its values on $\mathbb Q$ ([[dense]]).`, R`The agreement set of two maps into a Hausdorff space is closed. A special case: $X$ is Hausdorff iff the diagonal $\{(x,x)\}$ is closed in $X\times X$ ([[hausdorff]]).`],
+'hw3-q4': [R`A map with a left inverse is an embedding, and its image is a <b>retract</b>; in a Hausdorff space, retracts are closed ([[embedding]]).`, R`Retracts become central in Chapter 9: the circle is not a retract of the disc, which proves the Brouwer fixed point theorem in dimension 2 (§55; [[fundamental-group]]).`],
+'hw3-q5': [R`Convergence in the product topology is coordinatewise; this is the property that singles it out from the box topology ([[product-convergence]], [[product-vs-box]]).`, R`The space $\prod\{0,1\}$ is a model of the Cantor set; it is compact (Tychonoff) and maps onto $[0,1]$ ([[ex-cantor-product]], [[hw10-q6]]).`],
+'hw3-q6': [R`A function that needs infinitely many coordinates at once is rarely continuous in the product topology. The box topology makes it continuous, but breaks compactness and connectedness ([[product-vs-box]]).`, R`The same point $\mathbf 0$ cannot even be reached by a countable family of shrinking open sets when $J$ is uncountable ([[hw4-q4]]).`],
+'hw4-q1': [R`Together with [[hw3-q5]]: monotone sequences of subsets converge in $\prod\{0,1\}$. Arbitrary sequences need not; $\prod_J\{0,1\}$ is compact but, for $J$ the size of $\mathbb R$, not sequentially compact.`, R`Identifying subsets of $J$ with points of $\prod_J\{0,1\}$ is the topology on the power set used in logic and measure theory ([[ex-cantor-product]]).`],
+'hw4-q2': [R`Brackets in products of spaces can be moved freely, as with numbers. So "$X\times Y\times Z$" needs no brackets ([[maps-into-products]]).`, R`The proof style, by coordinate maps only, is the <em>universal property</em> of the product: maps into a product are pairs of maps ([[defining-by-maps]]).`],
+'hw4-q3': [R`Subspace and product commute. Quotients behave differently: a quotient of a subspace can differ from a subspace of a quotient ([[hw7-q5]]), and a product of quotient maps need not be a quotient map.`, R`Topologies defined by maps ([[defining-by-maps]]) explain why: both are the coarsest topologies making certain maps continuous.`],
+'hw4-q4': [R`For uncountable $J$, the point $\mathbf 0$ of $\prod_J\{0,1\}$ has no countable neighbourhood basis: the space is not first countable, hence not metrizable ([[first-countable]]).`, R`Yet it is compact (Tychonoff) and Hausdorff. Compact Hausdorff spaces need not be metrizable.`, R`Countable products of metric spaces are metrizable; this problem shows countability is needed.`],
+'hw6-q1': [R`This three-point space has a point, $0$, that cannot be separated from either neighbour: the simplest picture of a quotient that is not Hausdorff ([[hausdorff]]).`, R`It returns in [[hw7-q2]]: the sign map is open but not closed.`, R`Its two-point subspace $\{0,1\}$ is the Sierpiński space ([[ex-sierpinski]]).`],
+'hw6-q2': [R`The section trick: a continuous surjection with a continuous section is a quotient map. Used in [[hw7-q4]] and [[hw7-q5]] ([[m-quotient-map]]).`, R`Other sufficient conditions: open or closed continuous surjections are quotient maps; so is any continuous surjection from compact to Hausdorff ([[closed-map-lemma]]).`],
+'hw6-q3': [R`A quotient of a nice space can have a strictly finer topology than the subspace topology of the image; the remark says it is Hausdorff but not metrizable.`, R`This is the corner phenomenon that [[hw7-q5]] uses to show quotient and subspace do not commute.`],
+'hw6-q4': [R`The quotient topology on an image is the finest topology making the map continuous; the subspace topology is one such topology ([[quotient-topology]]).`, R`Hausdorff passes to finer topologies, which sets up the "Hausdorff reflection" in [[hw6-q5]].`],
+'hw6-q5': [R`$X/{\sim}$ is the <b>largest Hausdorff quotient</b> of $X$: every continuous map from $X$ to a Hausdorff space factors through it. Category theory calls this a reflection.`, R`The same construction with maps to $\{0,1\}$ gives the quasi-components of [[hw8-q2]], which differ from components ([[hw9-q3]]).`],
+'hw7-q1': [R`Crushing a closed set to a point keeps a metric space Hausdorff; crushing a non-closed set does not ([[crushing-a-set]], [[ex-crush-open]]).`, R`Crushing the boundary circle of a disc gives a sphere; crushing a closed subset of a compact Hausdorff space gives a compact Hausdorff space ([[gluing-examples]]).`],
+'hw7-q2': [R`A quotient map need not be open or closed. Open-and-closed are each sufficient for a quotient map, but neither is necessary ([[open-map]], [[quotient-map]]).`],
+'hw7-q3': [R`Images of closed sets under projections need not be closed. They are when the other factor is compact: $\pi_1:X\times Y\to X$ is closed for compact $Y$ ([[tube-lemma]]).`, R`The hyperbola is the standard example of a closed set whose shadow is not closed.`],
+'hw7-q4': [R`The section trick in action. The same region, with $q$, shows a quotient map can be neither open nor closed ([[hw6-q2]], [[open-map]]).`],
+'hw7-q5': [R`Taking subspaces and quotients does not commute, unlike subspaces and products ([[hw4-q3]]). Theorem 22.1 gives conditions when it does: restricting a quotient map to a saturated open or closed set ([[saturated]]).`, R`See [[defining-by-maps]], "When the constructions are combined".`],
+'hw7-q6': [R`For a bijection, "open", "closed" and "inverse continuous" are one condition. A homeomorphism is a continuous open bijection ([[homeomorphism]]).`, R`A continuous bijection need not be a homeomorphism (e.g. $[0,1)\to S^1$), unless the domain is compact and the target Hausdorff ([[closed-map-lemma]]).`],
+'hw8-q1': [R`Connectedness is equivalent to: every continuous map to $\{0,1\}$ is constant. This is the most useful test for connectedness ([[connected]], [[m-connected]]).`, R`It proves at once that continuous images of connected spaces are connected, and gives the intermediate value theorem ([[ivt]]).`],
+'hw8-q2': [R`The classes of $\sim$ are the <b>quasi-components</b>. Every component lies in a quasi-component ([[hw9-q2]]); they can differ ([[hw9-q3]]); in compact Hausdorff spaces they coincide.`, R`Writing a set as an intersection of closed sets to prove it closed is a standard move ([[closed-set]]).`],
+'hw8-q3': [R`Any product of path connected spaces is path connected, and any product of connected spaces is connected (finite products: Theorem 23.6; any products: Exercise 23.10), in the product topology ([[path-connected]]).`, R`$\mathbb R^\omega$ in the box topology is not connected: the bounded and unbounded sequences separate it ([[product-vs-box]]).`],
+'hw8-q4': [R`The <b>Sierpiński space</b> is path connected yet has only two points: paths in non-Hausdorff spaces can jump ([[ex-sierpinski]]).`, R`It is the simplest space that is $T_0$ but not $T_1$. Its open sets classify all open sets: open subsets of $X$ correspond to continuous maps $X\to$ Sierpiński space, via the preimage of the open point.`, R`It returns as the subspace $\{1,2\}$ in [[hw9-q1]].`],
+'hw8-q5': [R`Removing a "corner" from a product leaves it connected. The same slice-and-cross argument proves products of connected spaces are connected (Theorem 23.6; [[connected]]).`, R`For $\mathbb R^2$ much more is true: removing any countable set leaves it path connected.`],
+'hw9-q1': [R`Components can be found on a finite space by separations and Lemma 23.2. The component $\{1,2\}$ is the Sierpiński space ([[ex-sierpinski]], [[components]]).`, R`Components are always closed, but need not be open; in this example they happen to be both.`],
+'hw9-q2': [R`Components lie inside quasi-components ([[hw8-q2]]). The proof idea, restrict to a connected set and use [[hw8-q1]], is used everywhere.`],
+'hw9-q3': [R`Components and quasi-components can differ. The space is a relative of the comb space and the topologist's sine curve ([[ex-comb]], [[ex-sine-curve]]).`, R`For locally connected spaces, and for compact Hausdorff spaces, the two notions agree ([[local-connectedness]]).`],
+'hw9-q4': [R`Graphs of continuous maps are homeomorphic copies of the domain, so they keep every topological property of it.`, R`The converse in (b) fails for general domains; it uses that $[0,1]$ is an interval (IVT). Compare the topologist's sine curve, which is the closure of a graph and is connected but not path connected ([[ex-sine-curve]]).`],
+'hw10-q1': [R`Compact metric spaces are bounded, and in $\mathbb R^n$ closed and bounded is the same as compact (Heine–Borel) ([[compact]]).`, R`Boundedness alone is not compactness: $(0,1)$ is bounded and not compact, and any metric can be replaced by a bounded one ([[bounded-metric]]).`],
+'hw10-q2': [R`The one-point compactification $X^+$: the plane becomes the sphere, $\mathbb R$ the circle ([[local-compact]]).`],
+'hw10-q3': [R`$X^+$ is compact Hausdorff exactly when $X$ is locally compact Hausdorff. So locally compact Hausdorff spaces are exactly the open subspaces of compact Hausdorff spaces ([[hw11-q3]]).`],
+'hw10-q4': [R`A continuous surjection from compact to Hausdorff is a quotient map; a continuous bijection is a homeomorphism ([[closed-map-lemma]]).`, R`This is how one proves $[0,1]/\{0\sim1\}\cong S^1$ and the square with glued edges is the torus ([[gluing-examples]]).`],
+'hw10-q5': [R`Binary expansion is continuous from $\prod\{0,1\}$, the Cantor space, to $[0,1]$ ([[ex-cantor-product]]).`],
+'hw10-q6': [R`$[0,1]$ is a continuous image, and a quotient, of the Cantor space. In fact every compact metric space is a continuous image of the Cantor set (Alexandroff–Hausdorff theorem).`, R`This gives space-filling curves: $[0,1]\to[0,1]^2$ continuous and onto (§44).`],
+'hw11-q1': [R`$\mathbb Q\cap[0,1]$ is closed and bounded in $\mathbb Q$ but not compact: Heine–Borel needs completeness of $\mathbb R$ ([[compact-reals]]).`],
+'hw11-q2': [R`Disjoint compact sets in a Hausdorff space have disjoint neighbourhoods; compact Hausdorff spaces are normal (§32).`],
+'hw11-q3': [R`Open subsets of locally compact Hausdorff spaces are locally compact; with [[hw10-q3]], locally compact Hausdorff means "open in a compact Hausdorff space" ([[local-compact]]).`],
+'hw11-q4': [R`$\mathbb Q$ is not locally compact, so it has no Hausdorff one-point compactification ([[local-compact]]).`],
+'hw11-q5': [R`$\mathbb R^+=S^1$ and $(\mathbb R^2)^+=S^2$ are connected, as this predicts.`],
+'hw11-q6': [R`Proper maps are exactly the maps that extend continuously to the one-point compactifications ([[proper-map]]).`],
+'hw12-q1': [R`$\mathcal C(X,Y)$ with the compact-open topology inherits Hausdorff from $Y$ ([[compact-open]]).`],
+'hw12-q2': [R`Compact-open neighbourhoods only see bounded regions of $\mathbb R$: convergence in $\mathcal C(\mathbb R,\mathbb R)$ is uniform convergence on compact sets ([[compact-open]]).`],
+'hw12-q3': [R`Restriction is continuous, so loops and homotopies can be cut down to subspaces without losing continuity ([[compact-open]], [[restriction]]).`],
+'hw12-q4': [R`A continuous map is determined, as a point of $\mathcal C(X,Y)$, by its pieces on compact sets: the compact-open topology is the one built from the restrictions to compact subsets ([[compact-open]]).`, R`With the evaluation map, $\mathcal C(X,Y)$ behaves like an exponential: for locally compact Hausdorff $X$, maps $Z\times X\to Y$ correspond to maps $Z\to\mathcal C(X,Y)$ (Theorem 46.11; [[evaluation-map]]).`],
+'hw12-q5': [R`Path components of the loop space are path homotopy classes of loops: as a set, this is the fundamental group $\pi_1(Y,y)$ ([[loop-space]], [[fundamental-group]], [[path-homotopy]]).`, R`Concatenation of loops makes these classes a group (Theorem 51.2; [[path-product]]).`]
+};
+Object.keys(NEXT).forEach(function(id){ if (!A[id]) return; A[id].sections = A[id].sections.filter(function(s){ return s[0] !== 'What it builds toward'; });
+  A[id].sections.push(['What it builds toward', '<ul class="facts">' + NEXT[id].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul><p><a href="#q/hwp/' + id + '">Practise this problem in parts →</a></p>']); });
+
 // ===== Facts to keep in mind: the short list of usable facts for each core concept, placed right after the definition and open by default.
 var FACTS = {
 'ex-discrete': [
@@ -5143,6 +5209,167 @@ ch('co', 'HW12 Q5', 'Paths in Ω_yY are homotopies', R`(a) Show that a path $\ga
  Z(R`Then $F$ = __ $\circ(\mathrm{id}\times\gamma)$. That map is continuous whenever the domain of the maps is locally compact Hausdorff, as $[0,1]$ is.`, ['the evaluation map e'], ['the restriction r', 'the projection'], R`$[0,1]$ is locally compact Hausdorff.`),
  M(R`Part (b). Given $F$, the path is $\gamma(t)=F(\cdot,t)$. What proves that $\gamma$ is continuous?`, ['the tube lemma applied to C × {t₀} ⊆ F⁻¹(U)', 'the pasting lemma', 'IVT', 'Heine–Borel only'], 'This gives an open V ∋ t₀ with C × V ⊆ F⁻¹(U).')]);
 
+// ----- Every remaining homework problem as a multi-part card (12/10). Each links to its problem page, to solve on paper.
+ch('top', 'HW1 Q1', 'Topology axioms on a 3-point set', R`$X=\{a,b,c\}$, $\mathcal T=\{\{b\},\{a,b\},\{b,c\}\}$. Which topology axioms hold?`, 'hw1-q1', [
+ T(R`Axiom (1) holds: $\varnothing$ and $X$ are in $\mathcal T$.`, false, R`Neither $\varnothing$ nor $X$ is listed. One missing set is enough to make (1) fail.`),
+ M(R`Which pair witnesses that axiom (2), closure under unions, fails?`, [R`$\{a,b\}\cup\{b,c\}=X$`, R`$\{b\}\cup\{a,b\}=\{a,b\}$`, R`$\{b\}\cup\{b,c\}=\{b,c\}$`, 'no pair: (2) holds'], R`The union is $X$, which is not in $\mathcal T$.`),
+ M(R`Does axiom (3), finite intersections, hold?`, [R`yes: every intersection of two members is $\{b\}$, which is in $\mathcal T$`, R`no: $\{a,b\}\cap\{b,c\}$ is empty`, R`no: $\varnothing$ is missing`, 'only for infinite intersections'], 'Finite intersections are computed two at a time, and each pair meets in b.')]);
+ch('top', 'HW1 Q2', 'Basis axioms on a 3-point set', R`Same $X=\{a,b,c\}$: is $\mathcal B=\{\{b\},\{a,b\},\{b,c\}\}$ a basis?`, 'hw1-q2', [
+ M(R`Basis axiom (1): which member contains $c$?`, [R`$\{b,c\}$`, R`$\{b\}$`, R`$\{a,b\}$`, 'none, so (1) fails'], 'Every point must lie in some basis element: a, b, c lie in {a,b}, {b}, {b,c}.'),
+ Z(R`Axiom (2): if $x\in\{a,b\}\cap\{b,c\}$ then $x=b$, and $B_3=$ __ works.`, [R`$\{b\}$`], [R`$X$`, R`$\{a,b\}$`], R`$b\in\{b\}\subseteq\{a,b\}\cap\{b,c\}$.`),
+ T(R`So $\mathcal B$ is a basis, even though (by Q1) it is not a topology.`, true, R`It generates $\{\varnothing,\{b\},\{a,b\},\{b,c\},X\}$.`)]);
+ch('ops', 'HW1 Q4', 'Subspace of a subspace', R`For $A\subseteq Y\subseteq X$, show the topology $A$ inherits from $Y$ equals the one it inherits from $X$.`, 'hw1-q4', [
+ Z(R`A typical open set of $A$ as a subspace of $Y$ is $A\cap(Y\cap U)$; as a subspace of $X$ it is __ ($U$ open in $X$).`, [R`$A\cap U$`], [R`$Y\cap U$`, R`$A\cup U$`], 'Intersect with the subspace.'),
+ M(R`Why is $A\cap(Y\cap U)=A\cap U$?`, [R`$A\subseteq Y$, so $A\cap Y=A$`, R`$U\subseteq Y$`, R`$Y$ is open in $X$`, R`$A$ is open`], R`Associativity: $A\cap(Y\cap U)=(A\cap Y)\cap U$.`),
+ T(R`The proof needs $Y$ to be open in $X$.`, false, R`Only $A\subseteq Y$ is used.`)]);
+ch('ops', 'HW1 Q5', 'Open in ℝ versus open in [−1, 1]', R`With $Y=[-1,1]$: is $B=\{x:\tfrac12\lt|x|\le1\}=[-1,-\tfrac12)\cup(\tfrac12,1]$ open in $\mathbb R$? In $Y$?`, 'hw1-q5', [
+ M(R`Is $B$ open in $\mathbb R$?`, [R`no: $1\in B$ but no interval around $1$ fits in $B$`, R`yes: it is a union of intervals`, R`yes: its complement is closed`, R`no: $B$ is closed`], 'Open in ℝ needs room on both sides of every point.'),
+ Z(R`$B$ is open in $Y$ because $B=Y\cap$ __ .`, [R`$(-2,-\tfrac12)\cup(\tfrac12,2)$`], [R`$(-1,1)$`, R`$[-1,1]$`], 'Open in Y means Y ∩ (open set of ℝ).'),
+ T(R`$A=(-1,-\tfrac12)\cup(\tfrac12,1)$ is open both in $\mathbb R$ and in $Y$.`, true, R`Open in $\mathbb R$, and $A=Y\cap A$.`)]);
+ch('ops', 'HW1 Q6', 'A subspace topology on a finite set', R`$X=\{0,1,2,3\}$, $\mathcal T=\{\varnothing,\{0\},\{0,1\},\{0,1,2\},X\}$, $A=\{0,1,3\}$. Find $\mathcal T_A$.`, 'hw1-q6', [
+ Z(R`$A\cap\{0,1,2\}=$ __ .`, [R`$\{0,1\}$`], [R`$\{0,1,2\}$`, R`$\{0,1,3\}$`], '2 is not in A.'),
+ M(R`Which is $\mathcal T_A$?`, [R`$\{\varnothing,\{0\},\{0,1\},\{0,1,3\}\}$`, R`$\{\varnothing,\{0\},\{0,1\},\{0,1,2\},\{0,1,3\}\}$`, R`$\{\varnothing,\{0,1,3\}\}$`, R`$\{\varnothing,\{0\},\{1\},\{0,1,3\}\}$`], 'Intersect each of the five open sets with A.'),
+ M(R`Why does $\mathcal T_A$ have 4 elements when $\mathcal T$ has 5?`, [R`$\{0,1\}$ and $\{0,1,2\}$ leave the same trace on $A$`, R`$\varnothing$ is dropped`, 'subspaces always lose one open set', R`$X\cap A$ is not open`], 'They differ only at 2, which A cannot see.')]);
+
+ch('ops', 'HW2 Q1', 'Products of discrete and indiscrete spaces', R`Show: a product of two discrete spaces is discrete; of two indiscrete spaces, indiscrete.`, 'hw2-q1', [
+ M(R`Discrete case: why is $\{(x,y)\}$ open?`, [R`it is the box $\{x\}\times\{y\}$ of open sets`, 'every point is closed', R`$X\times Y$ is Hausdorff`, 'by the pasting lemma'], 'In a discrete space single points are open.'),
+ M('Why does that make every subset open?', ['every set is the union of its points', 'every set is closed', 'boxes are closed under complements', 'finite intersections'], 'Unions of open sets are open.'),
+ M(R`Indiscrete case: what are the boxes $U\times V$?`, [R`only $\varnothing$ and $X\times Y$`, 'all subsets', R`$X\times\varnothing$ and $\varnothing\times Y$ only`, 'the single points'], R`$U\in\{\varnothing,X\}$, $V\in\{\varnothing,Y\}$; unions of these are again $\varnothing$ or $X\times Y$.`)]);
+ch('ops', 'HW2 Q2', 'Projections are open', R`If $W\subseteq X\times Y$ is open, show $\pi_1(W)$ is open.`, 'hw2-q2', [
+ Z(R`Write $W=\bigcup_\alpha$ __ with $U_\alpha$, $V_\alpha$ open.`, [R`$(U_\alpha\times V_\alpha)$`], [R`$(U_\alpha\cup V_\alpha)$`, R`$\pi_1^{-1}(U_\alpha)$`], 'Open sets of the product are unions of boxes.'),
+ M(R`What is $\pi_1(U\times V)$ when $V\ne\varnothing$?`, [R`$U$`, R`$V$`, R`$U\times V$`, R`$\overline U$`], R`Each $x\in U$ is $\pi_1(x,v)$ for any $v\in V$.`),
+ T(R`Images preserve unions, so $\pi_1(W)$ is a union of open sets, hence open.`, true, R`$\pi_1(\bigcup S_\alpha)=\bigcup\pi_1(S_\alpha)$.`)]);
+ch('closed', 'HW2 Q3', 'Closure in the finite complement topology', R`$X$ infinite with the finite complement topology. Describe $\overline A$.`, 'hw2-q3', [
+ M('Which sets are closed?', [R`$X$ and the finite subsets`, R`$\varnothing$ and the infinite subsets`, 'all subsets', R`only $\varnothing$ and $X$`], 'Closed means the complement is open: the complement is empty or cofinite.'),
+ Z(R`If $A$ is finite, $\overline A=$ __ ; if $A$ is infinite, $\overline A=$ __ .`, [R`$A$`, R`$X$`], [R`$\varnothing$`, R`$X\setminus A$`], 'A finite set is already closed; the only closed set containing an infinite set is X.')]);
+ch('closed', 'HW2 Q4', 'Closure and interior in a finite space', R`$X=\{0,1,2,3\}$, $\mathcal T=\{\varnothing,\{0\},\{0,1\},\{0,1,2\},X\}$, $B=\{1,3\}$. Find $\overline B$ and $\operatorname{Int}B$.`, 'hw2-q4', [
+ M('Which are the closed sets of X?', [R`$X,\{1,2,3\},\{2,3\},\{3\},\varnothing$`, R`$X,\{0\},\{0,1\},\{0,1,2\},\varnothing$`, 'all subsets', R`$X,\varnothing$`], 'Complements of the open sets.'),
+ Z(R`$\overline B=$ __ and $\operatorname{Int}B=$ __ .`, [R`$\{1,2,3\}$`, R`$\varnothing$`], [R`$\{1,3\}$`, R`$X$`], R`Smallest closed set containing $\{1,3\}$; every nonempty open set contains $0\notin B$.`),
+ M(R`Inside the subspace $A=\{0,1,3\}$, what is the closure of $B$?`, [R`$\{1,3\}$, which is $\overline B\cap A$`, R`$\{1,2,3\}$`, R`$A$`, R`$\varnothing$`], 'Theorem 17.4: closure in a subspace is the closure intersected with the subspace.')]);
+
+ch('cont', 'HW3 Q2', 'The identity and finer topologies', R`Show $i:(X,\mathcal T)\to(X,\mathcal T')$, $i(x)=x$, is continuous iff $\mathcal T\supseteq\mathcal T'$, and a homeomorphism iff $\mathcal T=\mathcal T'$.`, 'hw3-q2', [
+ Z(R`For every $U\subseteq X$, $i^{-1}(U)=$ __ .`, [R`$U$`], [R`$X\setminus U$`, R`$\varnothing$`], 'The identity does not move points.'),
+ M('So continuity of i says exactly:', [R`every $U\in\mathcal T'$ lies in $\mathcal T$`, R`every $U\in\mathcal T$ lies in $\mathcal T'$`, R`$\mathcal T=\mathcal T'$`, 'nothing'], 'Preimages of open sets of the target are open in the source.'),
+ M(R`How does the homeomorphism part follow?`, [R`apply the same to $i^{-1}$, the identity the other way, to get $\mathcal T\subseteq\mathcal T'$`, 'every bijection is a homeomorphism', 'by the pasting lemma', 'it does not follow'], 'Two inclusions give equality.')]);
+ch('cont', 'HW3 Q4', 'Retractions and embeddings', R`$f:X\to Y$, $g:Y\to X$ continuous, $g\circ f=\mathrm{id}_X$. Show $f(X)=\{y:f(g(y))=y\}$; if $Y$ is Hausdorff, $f(X)$ is closed and $f$ is an embedding.`, 'hw3-q4', [
+ M(R`Why is $y=f(x)$ fixed by $f\circ g$?`, [R`$f(g(f(x)))=f(x)$ because $g\circ f=\mathrm{id}$`, R`$f$ is injective`, R`$Y$ is Hausdorff`, R`$g$ is surjective`], 'One inclusion; the other: f(g(y)) = y shows y is an image point.'),
+ M(R`Why is $f(X)$ closed when $Y$ is Hausdorff?`, [R`it is where the continuous maps $f\circ g$ and $\mathrm{id}_Y$ agree`, 'images of closed maps are closed', R`$X$ is compact`, R`$f$ is open`], 'Agreement sets of continuous maps into a Hausdorff space are closed (HW3 Q3).'),
+ Z(R`The inverse of $f:X\to f(X)$ is __ .`, [R`$g|_{f(X)}$`], [R`$f^{-1}$ on $Y$`, R`$g\circ f$`], 'Continuous as a restriction of a continuous map.')]);
+ch('ops', 'HW3 Q5', 'Convergence in ∏{0,1}', R`In $X=\prod_{j\in J}\{0,1\}$ (product topology), with $x(A)_j=1$ iff $j\in A$: if $A_1\subseteq A_2\subseteq\cdots$, show $x(A_n)\to x(\bigcup A_n)$.`, 'hw3-q5', [
+ M(R`Fix one coordinate $j\in\bigcup A_n$. What happens to $x(A_n)_j$?`, [R`it is $1$ from some $n$ on`, R`it is always $0$`, 'it alternates', 'nothing can be said'], R`$j\in A_N$ for some $N$, and the sets grow.`),
+ M('A basic neighbourhood of the limit restricts how many coordinates?', ['finitely many', 'countably many', 'all of them', 'none'], 'That is the product topology. So take the largest of finitely many thresholds.'),
+ T('The same argument works in the box topology.', false, 'A box can restrict infinitely many coordinates, and the maximum of infinitely many thresholds may not exist.')]);
+ch('ops', 'HW3 Q6', 'The max function on an infinite product', R`On $X=\prod_{j\in J}\{0,\dots,n\}$ (discrete factors, product topology), show $m(x)=\max_jx_j$ is not continuous when $J$ is infinite.`, 'hw3-q6', [
+ Z(R`$m^{-1}(\{0\})=$ __ .`, [R`$\{\mathbf 0\}$`], [R`$\varnothing$`, R`$X$`], 'The maximum is 0 only when every coordinate is 0.'),
+ M(R`Why is $\{\mathbf 0\}$ not open?`, ['a basic open set fixes only finitely many coordinates; change a free one to 1', 'points are never open', R`$X$ is compact`, R`$\{0\}$ is not open in $\{0,\dots,n\}$`], 'J infinite leaves a free coordinate.'),
+ T(R`In the box topology, $m$ would be continuous.`, true, R`There $\{\mathbf 0\}=\prod\{0\}$ is open, and every subset of $\prod\{0,\dots,n\}$ is open: the box topology is discrete here.`)]);
+
+ch('ops', 'HW4 Q1', 'Decreasing sets in ∏{0,1}', R`With $x(A)$ as in HW3 Q5: if $A_1\supseteq A_2\supseteq\cdots$, show $x(A_n)$ converges, and find the limit.`, 'hw4-q1', [
+ Z(R`The limit is $x(\,$ __ $)$.`, [R`$\bigcap_nA_n$`], [R`$\bigcup_nA_n$`, R`$A_1$`], 'Marks that survive every stage.'),
+ M(R`For $j\notin\bigcap A_n$, why is $x(A_n)_j$ eventually $0$?`, [R`$j\notin A_N$ for some $N$, and $A_n\subseteq A_N$ for $n\ge N$`, R`$j$ is in no $A_n$`, R`$\{0\}$ is closed`, 'by compactness'], 'Once out, it stays out.'),
+ M('Why does coordinatewise convergence give convergence in X?', ['in the product topology, convergence is coordinatewise', 'X is metrizable', 'X is discrete', 'it does not'], 'Basic sets restrict finitely many coordinates.')]);
+ch('ops', 'HW4 Q2', 'Regrouping a triple product', R`Show $f:(X_1\times X_2)\times X_3\to\prod_{\alpha=1}^3X_\alpha$, $((x_1,x_2),x_3)\mapsto(x_1,x_2,x_3)$, is a homeomorphism, without mentioning open sets.`, 'hw4-q2', [
+ M(R`Why is $f$ continuous?`, ['each coordinate is a composite of projections, so continuous; then Theorem 19.6', 'it is a bijection', 'both spaces are Hausdorff', 'by the pasting lemma'], 'Continuity into a product is coordinatewise.'),
+ Z(R`The inverse is $g(x_1,x_2,x_3)=$ __ .`, [R`$((x_1,x_2),x_3)$`], [R`$(x_1,(x_2,x_3))$`, R`$(x_3,x_2,x_1)$`], 'Put the brackets back.'),
+ M(R`Why is $g$ continuous?`, [R`its coordinates $(x_1,x_2)$ and $x_3$ are continuous, by Theorem 18.4 twice`, R`$g=f$`, 'inverses of continuous maps are continuous', 'by compactness'], R`The first coordinate is itself a map into $X_1\times X_2$ with coordinates $q_1,q_2$.`)]);
+ch('ops', 'HW4 Q4', 'Neighbourhoods of 0 in ∏{0,1}', R`In $X=\prod_{j\in J}\{0,1\}$ with $z=\mathbf 0$ and $U_j=\pi_j^{-1}(\{0\})$: (a) each neighbourhood of $z$ contains $\bigcap_{j\in F}U_j$ for some finite $F$. (b) If open $U_1\supseteq U_2\supseteq\cdots$ have $\bigcap U_n=\{z\}$, then $J$ is countable.`, 'hw4-q4', [
+ M(R`(a) A basis element around $z$ has $W_j=\{0,1\}$ except for finitely many $j$. What is $W_j$ for those $j$?`, [R`$\{0\}$`, R`$\{1\}$`, R`$\varnothing$`, R`any set`], 'It contains z_j = 0 and is not everything.'),
+ M(R`(b) If $k$ is in no $J_n$, which point gives the contradiction?`, [R`$e_k$: $1$ at $k$, $0$ elsewhere; it lies in every $U_n$`, R`$z$ itself`, R`the all-ones point`, 'no point'], R`$e_k\in\bigcap U_n=\{z\}$, but $e_k\ne z$.`),
+ T(R`So $J=\bigcup_nJ_n$ is a countable union of finite sets, hence countable.`, true, R`Inject via $j\mapsto 2^{n(j)}3^{h(j)}$.`)]);
+
+ch('quot', 'HW6 Q1', 'The quotient topology on {−1, 0, 1}', R`$p:\mathbb R\to\{-1,0,1\}$ sends $x$ to its sign. Find the quotient topology.`, 'hw6-q1', [
+ Z(R`$p^{-1}(\{0\})=$ __ , which is not open.`, [R`$\{0\}$`], [R`$(-1,1)$`, R`$\mathbb R$`], 'Only 0 has sign 0.'),
+ T(R`$\{0,1\}$ is open in the quotient topology.`, false, R`$p^{-1}(\{0,1\})=[0,\infty)$ is not open in $\mathbb R$.`),
+ M('Which is the quotient topology?', [R`$\{\varnothing,\{-1\},\{1\},\{-1,1\},\{-1,0,1\}\}$`, 'all subsets', R`$\{\varnothing,\{0\},\{-1,0,1\}\}$`, R`$\{\varnothing,\{-1,0,1\}\}$`], 'A set is open iff its preimage is open; a set with 0 must be everything.')]);
+ch('quot', 'HW6 Q2', 'Quotient maps through a section', R`(a) If $r:B\to A$, $i:A\to B$ are continuous and $r\circ i=\mathrm{id}_A$, then $r$ is a quotient map. (b) $\pi_1:X\times Y\to X$ is a quotient map when $Y\ne\varnothing$.`, 'hw6-q2', [
+ Z(R`(a) If $r^{-1}(U)$ is open, then $U=$ __ , which is open.`, [R`$i^{-1}(r^{-1}(U))$`], [R`$r(r^{-1}(U))$`, R`$i(U)$`], R`$(r\circ i)^{-1}(U)=U$.`),
+ Z(R`(b) The section is $i(x)=$ __ for a fixed $y_0\in Y$.`, [R`$(x,y_0)$`], [R`$(y_0,x)$`, R`$x$`], 'Its coordinates are the identity and a constant.'),
+ M(R`Where is $Y\ne\varnothing$ used?`, [R`to choose $y_0$`, 'for continuity of π₁', 'to make X Hausdorff', 'nowhere'], 'No point, no section.')]);
+ch('quot', 'HW6 Q3', 'A map that is not a quotient map', R`$A=(0,1)\times[0,1]\cup[0,1]\times\{0\}$, $B=(0,1)\times[0,1]\cup[0,1]\times\{-1\}$, $q(x,y)=(x,\max(0,y))$. Show $q:B\to A$ is not a quotient map.`, 'hw6-q3', [
+ M('Where should you look?', [R`at the corner $(0,0)$, whose only preimage $(0,-1)$ sits on a bare segment`, 'in the middle of the strip', 'at the top edge', 'nowhere: q is a quotient map'], 'Thin upstairs, crowded downstairs.'),
+ M(R`What kind of set $U\ni(0,0)$ do you build?`, [R`one with $q^{-1}(U)$ open in $B$ but $U$ not open in $A$`, R`one with $U$ open but $q^{-1}(U)$ not open`, 'a closed set', 'a compact set'], 'That is exactly how the quotient condition fails.'),
+ T(R`Every disc around $(0,0)$ meets the strip in points like $(t,t)$.`, true, R`So $U$ must contain such points to be open in $A$; a thin wedge does not.`)]);
+ch('quot', 'HW6 Q4', 'Finer topologies and quotients', R`$f:X\to Y$ continuous, $A=f(X)$. (a) The quotient topology on $A$ from $x\mapsto f(x)$ is finer than the subspace topology. (b) If some continuous $f$ into a Hausdorff space has $f(x)\ne f(y)$, a Hausdorff quotient separates $x,y$.`, 'hw6-q4', [
+ Z(R`(a) $g^{-1}(A\cap V)=$ __ , open by continuity.`, [R`$f^{-1}(V)$`], [R`$A\cap f^{-1}(V)$`, R`$f(V)$`], 'Every value of f lies in A.'),
+ M(R`(b) Why is $A$ with the quotient topology Hausdorff?`, ['the subspace topology is Hausdorff, and the quotient topology is finer', 'every quotient is Hausdorff', 'X is Hausdorff', 'f is injective'], 'More open sets only help separate points.')]);
+ch('quot', 'HW6 Q5', 'A quotient that is Hausdorff', R`$x\sim y$ iff every surjective quotient map onto a Hausdorff space identifies them. (a) $\sim$ is an equivalence relation. (b) $X/{\sim}$ is Hausdorff.`, 'hw6-q5', [
+ M(R`(b) Given $[x]\ne[y]$, what do you get?`, [R`a Hausdorff $B$ and quotient map $q$ with $q(x)\ne q(y)$`, R`disjoint open sets in $X$`, R`$x=y$`, 'a separation of X'], R`Negate the definition of $\sim$.`),
+ M(R`Why is $g([z])=q(z)$ well defined?`, [R`$z\sim w$ forces $q(z)=q(w)$, by the definition of $\sim$`, 'q is injective', 'B is Hausdorff', 'classes are singletons'], 'Then g is continuous by Theorem 22.2.'),
+ O('Put the end of (b) in order.', [R`Separate $g([x])\ne g([y])$ in $B$ by disjoint open $U,V$.`, R`Pull back: $g^{-1}(U)$, $g^{-1}(V)$.`, 'They are open, disjoint, and contain [x], [y].'], 'Borrow the separation from B.')]);
+
+ch('quot', 'HW7 Q1', 'Crushing a closed set', R`In a metric space $X$ with closed $A\ne\varnothing$, crush $A$ to a point. (a) Find the classes. (b) Show $X/{\sim_A}$ is Hausdorff.`, 'hw7-q1', [
+ M('(a) What are the classes?', [R`$A$ itself, and $\{x\}$ for each $x\notin A$`, R`singletons only`, R`$A$ and $X\setminus A$`, 'X alone'], 'Read the condition: equal, or both in A.'),
+ M(R`(b) To separate $[A]$ from $\{x\}$, with $B(x,r)\cap A=\varnothing$, use:`, [R`$B(x,\tfrac r2)$ and $\{z: d(z,x)\gt\tfrac r2\}$`, R`two balls of radius $r$`, R`a ball around $A$ and a ball around $x$`, R`$A$ and $X\setminus A$`], 'Both are open, saturated and disjoint; the second contains all of A.'),
+ T(R`The quotient is Hausdorff even when $A$ is not closed.`, false, R`For $A=(0,1)\subset\mathbb R$, every open set around $[A]$ contains $0$'s class.`)]);
+ch('quot', 'HW7 Q2', 'Is the sign map open? closed?', R`Is $p:\mathbb R\to\{-1,0,1\}$ (sign, quotient topology from HW6 Q1) an open map? A closed map?`, 'hw7-q2', [
+ M(R`If $U$ is open and $0\in U$, what is $p(U)$?`, [R`$\{-1,0,1\}$`, R`$\{0\}$`, R`$\{-1,0\}$`, 'depends on U'], 'An open set around 0 has numbers on both sides.'),
+ T('p is an open map.', true, R`If $0\notin U$, $p(U)\subseteq\{-1,1\}$, and every subset of $\{-1,1\}$ is open.`),
+ M('Which closed set shows p is not closed?', [R`$\{5\}$, whose image $\{1\}$ is not closed`, R`$\mathbb R$`, R`$\{0\}$`, R`$[-1,1]$`], R`The complement of $\{1\}$ is $\{-1,0\}$, not open.`)]);
+ch('quot', 'HW7 Q4', 'Folding a plane region onto ℝ', R`$A=[0,\infty)\times\mathbb R\cup\mathbb R\times\{0\}$, $q(x,y)=x$. Show $q$ is a quotient map, not open, not closed.`, 'hw7-q4', [
+ Z(R`The section used is $j(x)=$ __ .`, [R`$(x,0)$`], [R`$(0,x)$`, R`$(x,x)$`], 'The x-axis lies in A.'),
+ M('Which open set of A has a non-open image?', [R`$A\cap B((0,1),\tfrac12)$, image $[0,\tfrac12)$`, R`$A\cap B((-5,0),1)$`, R`$A$`, R`$\varnothing$`], 'Above the axis, A stops at x = 0.'),
+ M('Which closed set of A has a non-closed image?', [R`$\{(x,1/x): x\gt0\}$, image $(0,\infty)$`, R`the $y$-axis`, R`$\{(0,0)\}$`, R`$A$`], 'It climbs to infinity as it nears x = 0.')]);
+ch('quot', 'HW7 Q5', 'Quotient then subspace, or subspace then quotient', R`$p:D\to C$ glues $[0,1]\times\{-1\}$ onto the bottom of the square. (a) $p$ is a quotient map. (b), (c) On $q(B)$, the quotient topology from $q=p|_B$ differs from the subspace topology.`, 'hw7-q5', [
+ M(R`(a) What is the section of $p$?`, [R`the inclusion $C\to D$`, R`$p$ itself`, R`$(x,y)\mapsto(x,-1)$`, 'there is none'], R`$p$ is the identity on $C$.`),
+ M(R`(c) Which topology on $q(B)$ has more open sets?`, ['the quotient topology', 'the subspace topology', 'they are equal', 'neither contains the other'], 'Quotient topologies on images are finer (HW6 Q4); here strictly, at the corner.'),
+ T('So the order of "take a subspace" and "take a quotient" matters.', true, 'Subspaces and products commute (HW4 Q3); subspaces and quotients need not.')]);
+ch('cont', 'HW7 Q6', 'Open bijections', R`(a) A bijection is open iff it is closed. (b) Give an open bijection that is not continuous.`, 'hw7-q6', [
+ Z(R`For a bijection, $f(X\setminus S)=$ __ .`, [R`$Y\setminus f(S)$`], [R`$f(S)$`, R`$X\setminus f(S)$`], 'Injective gives ⊆, surjective gives ⊇.'),
+ M('(b) Which map works?', [R`$\mathrm{id}:\mathbb R\to\mathbb R_\ell$`, R`$\mathrm{id}:\mathbb R_\ell\to\mathbb R$`, R`$x\mapsto x^2$ on $\mathbb R$`, R`$\mathrm{id}:\mathbb R\to\mathbb R$`], R`Open sets of $\mathbb R$ are open in $\mathbb R_\ell$; but $[0,1)$ pulls back to a non-open set.`),
+ T('For a bijection, "open" means its inverse is continuous.', true, R`$(f^{-1})^{-1}(U)=f(U)$.`)]);
+
+ch('conn', 'HW8 Q2', 'Points no map to {0, 1} can tell apart', R`$x\sim x'$ iff every continuous $f:X\to\{0,1\}$ has $f(x)=f(x')$. (a) Equivalence relation. (b) Classes are closed.`, 'hw8-q2', [
+ M('(a) Where does each rule come from?', ['the same rule for equality of values, for every f', 'from connectedness', 'from the Hausdorff property', 'from compactness'], 'Fix one f, use the hypotheses for it.'),
+ Z(R`(b) $[x]=\bigcap_f$ __ .`, [R`$f^{-1}(\{f(x)\})$`], [R`$f(\{x\})$`, R`$f^{-1}(\{0,1\})$`], 'Lying in all of them is x′ ∼ x.'),
+ M('Why is the intersection closed?', ['each piece is the preimage of a closed point, and any intersection of closed sets is closed', 'finite intersections only', 'it is open', 'classes are finite'], 'Theorem 17.1 allows arbitrary intersections.')]);
+ch('conn', 'HW8 Q4', 'A two-point space that is path connected', R`$X=\{0,1\}$ with open sets $\varnothing,\{0\},X$. Show $X$ is path connected.`, 'hw8-q4', [
+ M('Continuity of a path γ into X comes down to:', [R`$\gamma^{-1}(\{0\})$ open in $[0,1]$`, R`$\gamma^{-1}(\{1\})$ open`, R`$\gamma$ injective`, 'nothing'], 'The other preimages are ∅ and [0, 1].'),
+ Z(R`Path from $0$ to $1$: $\gamma(t)=0$ for $t\in$ __ , and $\gamma(1)=1$.`, [R`$[0,1)$`], [R`$\{0\}$`, R`$(0,1]$`], R`$[0,1)=[0,1]\cap(-1,1)$ is open.`),
+ T(R`$\gamma(t)=1$ for $t\lt1$, $\gamma(1)=0$ is also continuous.`, false, R`Then $\gamma^{-1}(\{0\})=\{1\}$, not open.`)]);
+
+ch('conn', 'HW9 Q1', 'Components of a three-point space', R`$X=\{0,1,2\}$, open sets $\varnothing,\{0\},\{0,2\},\{1,2\},\{2\},X$. Find the components.`, 'hw9-q1', [
+ M('Which pair separates X?', [R`$\{0\}$ and $\{1,2\}$`, R`$\{0,2\}$ and $\{1,2\}$`, R`$\{2\}$ and $\{0,1\}$`, 'none'], R`Both open, disjoint, nonempty, cover X. ($\{0,1\}$ is not open.)`),
+ Z(R`The subspace topology on $\{1,2\}$ is __ , so it is connected.`, [R`$\{\varnothing,\{2\},\{1,2\}\}$`], [R`all subsets`, R`$\{\varnothing,\{1\},\{1,2\}\}$`], 'The Sierpiński space.'),
+ M('So the components are:', [R`$\{0\}$ and $\{1,2\}$`, R`$\{0\},\{1\},\{2\}$`, R`$X$`, R`$\{0,2\}$ and $\{1\}$`], 'A connected set cannot straddle a separation (Lemma 23.2).')]);
+ch('conn', 'HW9 Q2', 'Same component implies x ∼ y', R`If $x,y$ lie in one component $C$, show $f(x)=f(y)$ for every continuous $f:X\to\{0,1\}$.`, 'hw9-q2', [
+ O('Put the proof in order.', [R`Take any continuous $f:X\to\{0,1\}$.`, R`Restrict: $f|_C$ is continuous.`, R`$C$ is connected, so $f|_C$ is constant (HW8 Q1).`, R`So $f(x)=f(y)$.`], 'Restriction keeps continuity.'),
+ T(R`The converse holds: $x\sim y$ implies same component.`, false, 'HW9 Q3 is a counterexample.')]);
+ch('conn', 'HW9 Q3', 'Two points no map separates, in different components', R`$X=\{(0,0),(0,1)\}\cup\bigcup_n\{\tfrac1n\}\times[0,1]$. Show $(0,0)\sim(0,1)$, yet they lie in different components.`, 'hw9-q3', [
+ M(R`Why is a continuous $f:X\to\{0,1\}$ constant on each segment?`, ['each segment is connected', 'segments are closed', 'f is open', 'segments are compact'], 'Image of [0, 1].'),
+ M(R`Why does $f(0,0)=f(0,1)$?`, [R`both are limits of the same sequence of segment values $c_n$`, R`they are in one component`, R`$X$ is Hausdorff`, 'f is constant'], 'Bottoms and tops of the segments converge to the two points.'),
+ M('Why are they in different components?', ['a vertical line between two segments cuts any connected set containing both', 'X is not Hausdorff', 'f separates them', 'they are open points'], 'The missing segment at x = 0 lets the line slip through.')]);
+ch('conn', 'HW9 Q4', 'The graph of a function', R`(a) $f$ continuous $\Rightarrow\Gamma_f\cong X$. (b) For $f:[0,1]\to\mathbb R$, $\Gamma_f$ path connected $\Rightarrow f$ continuous.`, 'hw9-q4', [
+ Z(R`(a) The homeomorphism is $h(x)=$ __ , with inverse $\pi_1|_{\Gamma_f}$.`, [R`$(x,f(x))$`], [R`$f(x)$`, R`$(f(x),x)$`], 'Continuous since both coordinates are.'),
+ M(R`(b) On a path $\gamma=(\gamma_1,\gamma_2)$ in the graph, what relation holds?`, [R`$\gamma_2(t)=f(\gamma_1(t))$`, R`$\gamma_1=\gamma_2$`, R`$\gamma_1(t)=f(t)$`, 'none'], 'Each point of the graph is (u, f(u)).'),
+ M(R`(b) Which tool lets every $u$ just left of $x$ appear as $\gamma_1(t)$?`, ['the intermediate value theorem', 'the tube lemma', 'Heine–Borel', 'the pasting lemma'], 'γ₁ runs continuously up to x.')]);
+
+ch('comp', 'HW10 Q2', 'The one-point compactification is a topology', R`For Hausdorff $X$, show $\mathcal T^+=\mathcal T\cup\{X^+-K: K\text{ compact}\}$ is closed under unions and finite intersections.`, 'hw10-q2', [
+ Z(R`De Morgan: $(X^+-K_1)\cap(X^+-K_2)=X^+-$ __ .`, [R`$(K_1\cup K_2)$`], [R`$(K_1\cap K_2)$`, R`$K_1$`], 'A finite union of compact sets is compact.'),
+ M(R`Why is $K\cap(X-U)$ compact, for $U$ open?`, ['K is closed (Hausdorff), so this is a closed subset of the compact K', 'every subset of a compact set is compact', 'U is compact', 'X is compact'], 'Theorems 26.3 and 26.2.'),
+ T('Hausdorff is used.', true, 'To know compact sets are closed.')]);
+ch('comp', 'HW10 Q3', 'X⁺ is compact, and Hausdorff when X is locally compact', R`(a) $X^+$ is compact. (b) If $X$ is locally compact Hausdorff, $X^+$ is Hausdorff.`, 'hw10-q3', [
+ M('(a) In an open cover of X⁺, what does the set containing ∞ do?', ['it is X⁺ − K, so only the compact K is left to cover', 'it covers everything', 'nothing special', 'it is empty'], 'K needs finitely many more.'),
+ M(R`(b) How do you separate $x\in X$ from $\infty$?`, [R`$x\in U\subseteq K$ with $K$ compact: use $U$ and $X^+-K$`, 'two balls', 'they cannot be separated', 'use X and {∞}'], 'Local compactness gives the compact K around x.')]);
+ch('comp', 'HW10 Q5', 'Binary expansions are continuous', R`On $X=\prod_{n\ge1}\{0,1\}$, $f(x)=\sum x_n2^{-n}$. Show $f$ is continuous.`, 'hw10-q5', [
+ Z(R`If $x,x'$ agree in places $1,\dots,N$, then $|f(x)-f(x')|\le$ __ .`, [R`$2^{-N}$`], [R`$2^{-N-1}$`, R`$1$`], R`The tail $\sum_{n>N}2^{-n}=2^{-N}$.`),
+ M('Which open set around x does the job for ε?', [R`the points agreeing with $x$ in the first $N$ places, $2^{-N}\lt\varepsilon$`, 'a ball', R`$\{x\}$`, 'X'], 'It restricts finitely many coordinates, so it is open in the product topology.')]);
+ch('comp', 'HW10 Q6', '[0,1] as a quotient of ∏{0,1}', R`(a) $Y=f(X)$ is compact and $f:X\to Y$ is a quotient map. (b) $Y=[0,1]$.`, 'hw10-q6', [
+ M('(a) Why is Y compact?', [R`continuous image of the compact $X$ (Tychonoff)`, 'it is finite', 'it is closed in ℝ', 'it is discrete'], 'Theorem 26.5.'),
+ M('(a) Why is f a quotient map?', ['a continuous surjection from compact to Hausdorff is closed, hence quotient', 'f is open', 'f is injective', 'by the pasting lemma'], 'HW10 Q4.'),
+ T(R`(b) Every $t\in[0,1]$ has a binary expansion, so $Y=[0,1]$.`, true, R`So $[0,1]$ is a quotient of the Cantor-type space.`)]);
+ch('comp', 'HW11 Q5', 'X⁺ is connected when X is connected and not compact', R`If $X$ is connected and not compact, show $X^+$ is connected.`, 'hw11-q5', [
+ M('Suppose U, V separate X⁺ with ∞ ∈ V. What is U?', ['an open subset of X that is also closed in X⁺, so compact', 'all of X', 'empty', 'a neighbourhood of ∞'], 'Then U and V ∩ X would separate X unless V ∩ X is empty.'),
+ M('Where is "not compact" used?', [R`$V\ni\infty$ is $X^+-K$, so if $V\cap X=\varnothing$ then $X=K$ is compact`, 'to make X Hausdorff', 'it is not used', 'to make ∞ closed'], R`So $V\cap X\ne\varnothing$, contradicting connectedness of $X$.`)]);
+ch('comp', 'HW11 Q6', 'f⁺ is continuous exactly when f is proper', R`$f^+:X^+\to Y^+$, $f^+(\infty)=\infty$. Show $f^+$ is continuous iff preimages of compact sets are compact.`, 'hw11-q6', [
+ Z(R`$(f^+)^{-1}(Y^+-K)=X^+-$ __ .`, [R`$f^{-1}(K)$`], [R`$f(K)$`, R`$K$`], 'Open around ∞ upstairs needs this to be compact.'),
+ T(R`If $f^+$ is continuous, $f^{-1}(K)$ is compact.`, true, R`It is closed in $X^+$ and misses $\infty$; closed subsets of the compact $X^+$ are compact.`)]);
+ch('co', 'HW12 Q2', 'Neighbourhoods of the identity in 𝒞(ℝ,ℝ)', R`(a) $\mathrm{id}\in\bigcap S(C_j,U_j)$ iff $C_j\subseteq U_j$. (b) Every neighbourhood of id contains some $f$ with $f(x)=x+2$ somewhere. (c) $\{f:f(x)\lt x+1\ \forall x\}$ is not open.`, 'hw12-q2', [
+ M('(b) Why can f equal x + 2 somewhere?', [R`finitely many compact $C_j$ lie in a bounded interval; change id far outside it`, 'id is not continuous', 'ℝ is compact', 'S(C,U) is all of 𝒞'], 'Basic sets only see bounded regions.'),
+ T('(c) follows from (b).', true, 'Every neighbourhood of id leaves the set.')]);
+ch('co', 'HW12 Q3', 'Restriction is continuous', R`Show $r:\mathcal C(X,Y)\to\mathcal C(A,Y)$, $r(f)=f|_A$, is continuous (compact-open topologies).`, 'hw12-q3', [
+ Z(R`$r^{-1}(S_A(C,U))=$ __ , for $C\subseteq A$ compact.`, [R`$S_X(C,U)$`], [R`$S_A(C,U)$`, R`$S_X(A,U)$`], R`$f|_A(C)\subseteq U$ iff $f(C)\subseteq U$.`),
+ M(R`Why is $S_X(C,U)$ open in $\mathcal C(X,Y)$?`, [R`$C$ is compact in $A$, hence compact in $X$`, R`$A$ is open`, R`$C$ is closed`, 'U is compact'], 'Compactness does not depend on the ambient space. Checking a subbasis is enough.')]);
+
 // ----- Classic Munkres proofs (book theorems and a standard exercise)
 ch('closed', 'Munkres §17, Exercise 13', 'Hausdorff iff the diagonal is closed', R`Show $X$ is Hausdorff iff $\Delta=\{(x,x)\}$ is closed in $X\times X$.`, 'hausdorff', [
  M(R`When is a point $(x,y)$ outside $\Delta$?`, [R`$x\ne y$`, R`$x=y$`, 'x is open', 'never'], ''),
@@ -5472,10 +5699,26 @@ function finishChain(){
   grade(c, m === 0 ? 2 : (m === 1 && n >= 3) ? 1 : 0);
   var fb = document.getElementById('qfb');
   if (w.two){ fb.innerHTML = '<div class="qlesson"><h3>' + (m ? (n - m) + ' of ' + n + ' parts right on the first try' : n === 2 ? 'Both parts right' : 'All ' + n + ' parts right') + '</h3>' + (c.link && A[c.link] ? '<div>Read: ' + linkTo(c.link) + '</div>' : '') + '</div>'; math(fb); document.getElementById('qgo').style.display = 'block'; return; }
-  fb.innerHTML = '<div class="qlesson"><h3>' + (m ? (n - m) + ' of ' + n + ' parts right on the first try' : 'All ' + n + ' parts right') + '</h3>' + (A[c.link] && A[c.link].lede ? '<div class="qlede">' + wiki(String(A[c.link].lede)) + '</div>' : '') + '<div style="margin-top:8px">' + (m ? 'Read the worked problem, then try this round again: ' : 'Now try the whole proof on paper. Worked version: ') + linkTo(c.link) + '</div>' + '</div>';
+  fb.innerHTML = '<div class="qlesson"><h3>' + (m ? (n - m) + ' of ' + n + ' parts right on the first try' : 'All ' + n + ' parts right') + '</h3>' + (A[c.link] && A[c.link].lede ? '<div class="qlede">' + wiki(String(A[c.link].lede)) + '</div>' : '') + '<div style="margin-top:8px">' + (m ? 'Read the worked problem, then try this round again: ' : 'Now try the whole proof on paper. Worked version: ') + linkTo(c.link) + '</div>' + (A[c.link] && A[c.link].kind === 'problem' ? '<a class="qpaper" href="#a/' + c.link + '">Solve it on paper: open the problem →</a>' : '') + nextHTML(c.link) + '</div>';
   math(fb); var g = document.getElementById('qgo'); g.style.display = 'block';
 }
 
+function nextHTML(id){ if (typeof NEXT === 'undefined' || !NEXT[id]) return ''; return '<div class="qnext"><div class="qlab">What this builds toward</div><ul>' + NEXT[id].map(function(x){ return '<li>' + wiki(refs(x)) + '</li>'; }).join('') + '</ul></div>'; }
+function chainFor(id){ buildAuto(); return QC.filter(function(c){ return c.t === 'chain' && c.link === id; })[0] || null; }
+function hwHTML(){
+  buildAuto(); var st = load();
+  var h = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><h1>Homework</h1><p class="qsub">Every homework problem, set by set. <b>Practice</b> walks through it in bite-size parts; <b>On paper</b> opens the problem page to solve it in full, with the breakdown and solution folded below. A ✓ marks a problem you have done right in Practice.</p>';
+  PROBSETS.forEach(function(ps, k){ var ids = ps[1].filter(function(id){ return A[id]; }); if (!ids.length) return;
+    var nCh = ids.filter(function(id){ return chainFor(id); }).length;
+    h += '<h2>' + ps[0] + (nCh ? ' <a class="qsetgo" href="#q/hwset/' + k + '">Practice the set</a>' : '') + '</h2>';
+    ids.forEach(function(id){ var c = chainFor(id), r = c && st[c.id], t = A[id].title.replace(/^(HW\d+|MT2?) Q\d+\s*[·:]\s*/, '');
+      var q = (A[id].title.match(/^(HW\d+|MT2?) Q\d+/) || [''])[0] || id.replace(/^.*-q/, 'Q');
+      h += '<div class="qhw"><span class="qhwt"><b>' + q.replace(/^(HW\d+|MT2?) /, '') + '</b> ' + t + (r && r.b >= 1 ? ' <span class="qok">✓</span>' : '') + '</span><span class="qhwb">' + (c ? '<a href="#q/hwp/' + id + '">Practice · ' + c.steps.length + ' parts</a>' : '') + '<a href="#a/' + id + '">On paper</a></span></div>'; }); });
+  return h + '</div>';
+}
+(function(){ var css = document.createElement('style');
+  css.textContent = '.qhw{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule,#ddd)}.qhwt{flex:1;min-width:0}.qhwb{display:flex;gap:6px;flex-shrink:0}.qhwb a,.qsetgo,.qpaper{font-size:13px;padding:5px 9px;border:1px solid var(--rule,#ccc);border-radius:8px;text-decoration:none;white-space:nowrap}.qsetgo{font-weight:400;margin-left:8px;vertical-align:middle}.qpaper{display:inline-block;margin-top:10px}.qok{color:#2a7a3a}.qnext{margin-top:12px}.qnext ul{margin:.3em 0 0 1.1em;padding:0}.qnext li{margin:.35em 0}@media (max-width:520px){.qhw{flex-direction:column;align-items:flex-start}.qhwb{flex-wrap:wrap}}';
+  document.head.appendChild(css); })();
 function view(){ return document.getElementById('view'); }
 function sectionName(s){ var e = QS.filter(function(x){ return x[0] === s; })[0]; return e ? e[1] : ''; }
 function homeHTML(){
@@ -5483,7 +5726,7 @@ function homeHTML(){
   var due = all.filter(function(c){ var r = st[c.id]; return r && r.due <= d; }).length, seen = all.filter(function(c){ return st[c.id]; }).length;
   var weak = all.filter(function(c){ var r = st[c.id]; return r && r.w > 0 && r.b <= 2; }).length;
   var h = '<div class="qz"><h1>Practice</h1><p class="qsub">' + all.length + ' cards for the final. Do the daily review often: cards you know come back less often, cards you miss come back soon. Seen so far: ' + seen + '.</p>';
-  h += '<div class="qmodes"><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
+  h += '<div class="qmodes"><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/hw"><b>Homework</b><span>every homework problem by set · practise it in parts, or open it to solve on paper</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
   var lastQ = ''; try { lastQ = localStorage.getItem('tg-quiz-find') || ''; } catch(e){}
   h += '<h2>Find cards by concept</h2><input id="qfind" class="qfind" type="search" placeholder="e.g. compact, quotient map, comb space" value="' + esc(lastQ).replace(/"/g, '&quot;') + '" autocomplete="off"><div id="qfindr">' + qFindHTML(lastQ) + '</div>';
   h += '<h2>By section</h2>';
@@ -5671,6 +5914,9 @@ window.quizRoute = function(hsh, v){
   if (p[1] === 'w'){ start('words', p[2] || null); SES.hash = hsh; return showCard(); }
   if (p[1] === 'find' && p[2]){ start('find', decodeURIComponent(p.slice(2).join('/'))); SES.hash = hsh; if (!SES.list.length){ v.innerHTML = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><p class="qsub">No cards use that concept.</p></div>'; return; } return showCard(); }
   if (p[1] === 'one' && p[2]){ start('one', p[2]); SES.hash = hsh; if (!SES.list.length){ location.hash = '#q'; return; } return showCard(); }
+  if (p[1] === 'hw' && !p[2]){ v.innerHTML = hwHTML(); math(v); window.scrollTo(0, 0); return; }
+  if (p[1] === 'hwp' && p[2]){ var hc = chainFor(p[2]); if (!hc){ location.hash = '#a/' + p[2]; return; } start('one', hc.id); SES.hash = hsh; return showCard(); }
+  if (p[1] === 'hwset' && p[2]){ var ps = PROBSETS[+p[2]]; if (!ps){ location.hash = '#q/hw'; return; } start('one', ''); SES.list = ps[1].map(chainFor).filter(Boolean); SES.kind = 'hwset'; SES.sec = ''; SES.hash = hsh; return showCard(); }
   if (p[1] === 'words'){ v.innerHTML = wordsHTML(p[2] || null); math(v); window.scrollTo(0, 0); return; }
   if (p[1] === 'daily' || p[1] === 'mixed' || p[1] === 'weak' || p[1] === 'problems'){ start(p[1], null); SES.hash = hsh; if (!SES.list.length){ v.innerHTML = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><p class="qsub">Nothing here yet. Try a section or the daily review.</p></div>'; return; } return showCard(); }
   v.innerHTML = homeHTML(); math(v); window.scrollTo(0, 0);
