@@ -436,6 +436,16 @@ span.lsx-tile{display:inline-block;cursor:default}
 #lsx .tq p{display:inline;margin:0;}
 #lsx .tql{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:2px;}
 </style>
+<style>
+#lsx .lsx-mv{font-size:13px;color:var(--muted);margin:0 0 6px;} #lsx .lsx-mv b{color:var(--text);font-weight:700;}
+#lsx .lsx-route{font-size:15px;line-height:1.5;margin:10px 0;} #lsx .lsx-route ol{margin:4px 0 0;padding-left:20px;}
+#lsx .lsx-stage{padding-left:22px;font-size:16px;line-height:1.45;} #lsx .lsx-stage li{margin:0 0 10px;} #lsx .lsx-stage small{display:block;color:var(--muted);font-size:13px;}
+#lsx .lsx-rel{margin:14px 0 8px;} #lsx .lsx-rel>b{display:block;font-size:15px;margin-bottom:6px;}
+#lsx .lsx-rel button,#lsx .lsx-rel a{display:block;width:100%;text-align:left;font-size:15px;line-height:1.4;padding:10px 12px;margin:0 0 8px;border:1px solid var(--border2);border-radius:12px;background:transparent;color:var(--text);text-decoration:none;cursor:pointer;}
+#lsx .lsx-rel small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
+#lsx .lsx-varyb{width:100%;padding:10px 12px;border:1px dashed var(--border2);border-radius:12px;background:transparent;color:var(--text2);font-size:14px;cursor:pointer;}
+</style>
+<style>.tl-tier{font:700 12px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;}</style>
 </head>
 <body>
 <div class="top"><div class="toprow">
@@ -6914,7 +6924,7 @@ function homeHTML(){
   var due = all.filter(function(c){ var r = st[c.id]; return r && r.due <= d; }).length, seen = all.filter(function(c){ return st[c.id]; }).length;
   var weak = all.filter(function(c){ var r = st[c.id]; return r && r.w > 0 && r.b <= 2; }).length;
   var h = '<div class="qz"><h1>Practice</h1><p class="qsub">' + all.length + ' cards for the final. Do the daily review often: cards you know come back less often, cards you miss come back soon. Seen so far: ' + seen + '.</p>';
-  h += '<div class="qmodes"><a class="qmode qles" style="grid-column:1/-1" href="#q/lessons"><b>Exam lessons</b><span>8 card lessons, one per kind of exam problem, like the Waves Guide · learn, read each definition, test, then vary the problem</span></a><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/s/kinds"><b>Telling spaces apart</b><span>which properties a space has · which fact proves X ≇ Y · what kind of thing each idea is</span></a><a class="qmode" style="grid-column:1/-1" href="#q/hw"><b>Homework</b><span>every homework problem by set · practise it in parts, or open it to solve on paper</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
+  h += '<div class="qmodes"><a class="qmode qles" style="grid-column:1/-1" href="#q/lessons"><b>Problem lessons</b><span>One card lesson per problem, staged part by part: what each part asks, the kind of thinking it needs, then the whole solution and a related problem</span></a><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/s/kinds"><b>Telling spaces apart</b><span>which properties a space has · which fact proves X ≇ Y · what kind of thing each idea is</span></a><a class="qmode" style="grid-column:1/-1" href="#q/hw"><b>Homework</b><span>every homework problem by set · practise it in parts, or open it to solve on paper</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
   var lastQ = ''; try { lastQ = localStorage.getItem('tg-quiz-find') || ''; } catch(e){}
   h += '<h2>Find cards by concept</h2><input id="qfind" class="qfind" type="search" placeholder="e.g. compact, quotient map, comb space" value="' + esc(lastQ).replace(/"/g, '&quot;') + '" autocomplete="off"><div id="qfindr">' + qFindHTML(lastQ) + '</div>';
   h += '<h2>By section</h2>';
@@ -6985,10 +6995,12 @@ function teach(c){ var body = document.getElementById('qbody');
 // ---- "Read the full page": leave the quiz for the article and come back to the same card
 function sheetHTML(L){ return '<details class="qsheet"' + (window.__qsheetOpen ? ' open' : '') + ' ontoggle="window.__qsheetOpen=this.open"><summary>Formula sheet · ' + esc(L.title) + '</summary><div class="qsheetb">' + L.sheet.map(function(r){ return '<details class="qsr"><summary>' + r[0] + '</summary><div>' + esc(r[1]) + (A[r[2]] ? ' · ' + linkTo(r[2]) : '') + '</div></details>'; }).join('') + '</div></details>'; }
 function lessonsHTML(){
-  var h = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><h1>Exam lessons</h1><p class="qsub">Card lessons like the Waves Guide\'s. Each one builds a real exam or homework problem step by step: a card that teaches one thing, a card that reads each definition it uses piece by piece, then a card that tests it. The last steps, <b>Vary it</b>, change the problem, so the method carries to questions you have not seen. A definition sheet folds under the cards (beside them on a wide screen). Each lesson has a desk version (write on paper) and an on-the-go version (build proofs from pieces). The coloured strip is your self-rating per step: red, did not know; green, knew it; grey, not yet. Lessons 1 to 6 come from the two practice midterms; 7 and 8 from the homework after Midterm 2, a guess about the final.</p><div class="tl-list">';
+  var h = '<div class="qz"><div class="qtop"><a href="#q">← Practice</a></div><h1>Problem lessons</h1><p class="qsub">One lesson per problem, most important first. Each part opens with a stage card naming the kind of thinking each step needs; at the end you put the whole solution in order and move to a related problem. The strip under each lesson is your self-rating per step.</p><div class="tl-list">';
   if (typeof TLSX !== 'object') return h + '</div></div>';
+  var tier0 = null;
   TLORDER.forEach(function(t){ var L = TLSX[t], lv = window.tlLevels ? tlLevels(t) : [];
-    h += '<button type="button" class="tl-row" onclick="openTLessons(\'' + t + '\')"><b>' + t + '. ' + L.kind + '</b><small>' + L.src + ' · ' + L.where + ' · ' + L.steps.length + ' steps</small><span class="lsx-strip">' + lv.map(function(v){ return '<i style="background:' + tlCol(v) + '"></i>'; }).join('') + '</span></button>'; });
+    if (L.tier && L.tier !== tier0){ h += '<div class="tl-tier">' + L.tier + '</div>'; tier0 = L.tier; }
+    h += '<button type="button" class="tl-row" onclick="openTLessons(\'' + t + '\')"><b>' + probName(L.vb) + ' · ' + L.kind + '</b><small>' + L.where + ' · ' + L.steps.filter(function(s){ return s.p !== 'Vary it'; }).length + ' steps</small><span class="lsx-strip">' + lv.map(function(v){ return '<i style="background:' + tlCol(v) + '"></i>'; }).join('') + '</span></button>'; });
   h += '</div><div class="tl-act"><button type="button" onclick="(function(b){ try{ navigator.clipboard.writeText(tlText()); b.textContent=\'Copied\'; }catch(e){ prompt(\'Copy:\', tlText()); } })(this)">Copy progress as text</button><button type="button" onclick="(function(b){ try{ navigator.clipboard.writeText(tlCode()); b.textContent=\'Sync code copied\'; }catch(e){ prompt(\'Copy:\', tlCode()); } })(this)">Copy sync code</button><button type="button" onclick="(function(){ var c=prompt(\'Paste the sync code from your other device:\'); if(c===null) return; var n=tlMerge(c); alert(n<0?\'That is not a sync code.\':n+\' ratings added.\'); location.reload(); })()">Paste sync code</button></div><p class="qsub" style="font-size:13px">Your ratings are stored in this browser. To carry them between the Mac, iPad and phone, copy the sync code on one and paste it on the other; the records are merged. Copy as text gives a summary to send to Claude.</p>';
   return h + '</div>'; }
 (function(){ var css = document.createElement('style');
@@ -7573,7 +7585,7 @@ TLSX['7'] = {vb: 'hw10-q4', src: 'Homework 10, Q4', kind: 'Compactness proofs', 
   q: R`Put the proof in order.`, m: 'order', items: [R`For each $z\in Z$, Lemma 26.4 gives disjoint open $U_z\ni z$ and $V_z\supseteq Y$.`, R`The $U_z$ cover $Z$; by compactness, finitely many $U_{z_1},\dots,U_{z_n}$ do.`, R`Let $U=U_{z_1}\cup\dots\cup U_{z_n}$ and $V=V_{z_1}\cap\dots\cap V_{z_n}$.`, R`$U\supseteq Z$ and $V\supseteq Y$ are open and disjoint.`],
   a: 'Union on the side that was covered, intersection on the other side; the intersection is finite, so open.', r: 'HW11 Q2.'}
  ]};
-TLSX['8'] = {vb: 'hw12-q1', src: 'Homework 12, Q1', kind: 'The compact-open topology and path homotopy', where: '§46, §51–52 · also HW12 Q2–Q5', guess: true,
+TLSX['8'] = {vb: 'hw12-q1', src: 'Homework 12, Q1', kind: 'The compact-open topology and path homotopy', where: '§46', guess: true,
  goal: R`Prove that $\mathcal C(X,Y)$ with the compact-open topology is Hausdorff when $Y$ is; then write and check a path homotopy.`,
  worked: 'hw12-q1', same: ['hw12-q2', 'hw12-q3', 'hw12-q4', 'hw12-q5', 'straight-line-homotopy', 'fundamental-group'],
  vary: [R`Restriction $f\mapsto f|_A$ is continuous: the preimage of $S(C,U)$ (with $C\subseteq A$ compact) is $S(C,U)$ in $\mathcal C(X,Y)$ (HW12 Q3).`, R`A path in the loop space is the same thing as a path homotopy (HW12 Q5).`, R`In a convex set, any two paths with the same endpoints are path homotopic, so $\pi_1$ is trivial.`, R`In $\mathbb R^2\setminus\{0\}$ the straight line can cross the hole; the loop around the origin is not null-homotopic.`],
@@ -7611,7 +7623,217 @@ TLSX['8'] = {vb: 'hw12-q1', src: 'Homework 12, Q1', kind: 'The compact-open topo
 
 // Exam lessons (12/14/26): card tutorials ported from the Waves Guide. Each lesson builds one exam or homework problem card by card:
 // a learn card, then a "read the definition" card for each definition it uses, then a test card. Desk version (paper) and on-the-go version (build from pieces).
-var TLORDER = ['1','2','3','4','5','6','7','8'];
+// ===== Staging (12/14): one lesson = one problem. Each step names the kind of thinking it does (mv);
+// a part with several steps opens with a stage card; every lesson ends with the whole solution in order,
+// then related problems. Variations are kept but leave the main run: they are offered after the end.
+var TMOVES = {
+  Recall: 'Bring in the definition or fact this part rests on, word for word.',
+  Plan: 'Turn the claim into exactly what must be shown: the shape of the proof.',
+  Compute: 'Work the sets or values out directly; in a small space, list them.',
+  Pick: 'Choose the object the proof needs: a point, a radius, an open set, a map.',
+  Check: 'Verify that the choice does its job, one line at a time.',
+  Decide: 'True or false: test the claim on the standard examples before trying to prove it.',
+  Write: 'Put the part together as a clean solution, in the order it is written on the exam.'
+};
+(function(){
+  function mv(t, a){ var k = 0; TLSX[t].steps.forEach(function(s){ if (s.p === 'Vary it') return; if (a[k]) s.mv = a[k]; k++; }); }
+  function addWhole(t, w){ var st = TLSX[t].steps, at = st.length; for (var j = 0; j < st.length; j++) if (st[j].p === 'Vary it'){ at = j; break; }
+    st.splice(at, 0, {p: 'Whole problem', mv: 'Write', h: 'The whole solution, in order', c: R`<p>Every part is done. This card puts the whole solution in the order it is written on the exam. Tap the lines in order.</p>`, q: w.q || 'Put the lines of the solution in order.', m: w.m || 'order', items: w.items, opts: w.opts, ok: w.ok, okt: w.okt, a: w.a || 'The order shown is the solution.', r: 'The whole problem, start to finish.'}); }
+  var LT = R`\lt`;
+  // 1. MT2 Q1
+  mv('1', ['Recall', 'Recall', 'Write', 'Plan', 'Pick', 'Check', 'Write']);
+  addWhole('1', {q: R`Put the proof that $A=\{y: d(x,y)\le1\}$ is closed in order.`, items: [
+    R`Closed means the complement is open, so show $X\setminus A$ is open.`,
+    R`Take $y\in X\setminus A$, so $d(x,y)>1$.`,
+    R`Set $\varepsilon=d(x,y)-1>0$.`,
+    R`Take $z\in B_d(y,\varepsilon)$, so $d(y,z)\lt\varepsilon$.`,
+    R`By the triangle inequality, $d(x,z)\ge d(x,y)-d(y,z)>1$, so $z\notin A$.`,
+    R`So $B_d(y,\varepsilon)\subseteq X\setminus A$; as $y$ was arbitrary, $X\setminus A$ is open.`]});
+  TLSX['1'].rel = [['mt-q6', 'The same proof with any radius $r$ in place of $1$.'], ['mt-q1', 'Open sets of a subspace of $\mathbb R$, from Midterm 1.'], ['hw10-q1', 'Balls in a metric space again, now with compactness.']];
+  // 2. MT2 Q4
+  mv('2', ['Compute', 'Compute', 'Compute', 'Recall', 'Pick', 'Check', 'Write']);
+  addWhole('2', {q: 'Put the solution to (a) and (b) in order.', items: [
+    R`(a) The open sets of $A$ are $A\cap U$ for $U\in\mathcal T$: only $\varnothing$ and $A$.`,
+    R`(a) A separation of $A$ needs two disjoint nonempty open subsets; $A$ has only one, so $A$ is connected.`,
+    R`(b) $\{0,1\}$ and $\{2\}$ are open in $X$ and nonempty.`,
+    R`(b) They are disjoint and their union is $X$: a separation, so $X$ is not connected.`]});
+  TLSX['2'].rel = [['mt-q2', 'Closure in a three-point space, from Midterm 1.'], ['hw9-q1', 'Components of a three-point space.'], ['hw8-q4', 'A two-point space that is path connected.']];
+  // 3. MT2 Q2
+  mv('3', ['Recall', 'Recall', 'Plan', 'Compute', 'Check', 'Compute', 'Write']);
+  addWhole('3', {q: 'Put the solution to (b) in order.', items: [
+    R`$U\subseteq Y$ is open exactly when $f^{-1}(U)$ is open in $\mathbb R$; check all four subsets.`,
+    R`$f^{-1}(\varnothing)=\varnothing$ and $f^{-1}(Y)=\mathbb R$ are open.`,
+    R`$f^{-1}(\{0\})=[1,2)$ is not open: every interval around $1$ has points below $1$.`,
+    R`$f^{-1}(\{1\})=(-\infty,1)\cup[2,\infty)$ is not open: every interval around $2$ meets $[1,2)$.`,
+    R`So the quotient topology is $\{\varnothing,Y\}$, the indiscrete topology.`]});
+  TLSX['3'].rel = [['hw6-q1', 'The quotient topology on $\{-1,0,1\}$ from the sign map.'], ['hw6-q3', 'A map that is not a quotient map.'], ['hw10-q4', 'Proving a map is a quotient map with compactness.']];
+  // 4. MT2 Q3
+  mv('4', ['Recall', 'Recall', 'Check', 'Plan', 'Recall', 'Check', 'Write']);
+  addWhole('4', {q: 'Put the proof of (b) in order.', items: [
+    R`Take $[x]\ne[y]$; then $x\not\sim y$, so some continuous $f:X\to[0,1]$ has $f(x)\ne f(y)$.`,
+    R`$f$ is constant on each class, so it passes to a continuous $F:X/{\sim}\to[0,1]$ with $F\circ p=f$.`,
+    R`$[0,1]$ is Hausdorff: take disjoint open $U\ni f(x)$ and $V\ni f(y)$.`,
+    R`$F^{-1}(U)$ and $F^{-1}(V)$ are open and contain $[x]$ and $[y]$.`,
+    R`They are disjoint because $U\cap V=\varnothing$, so $X/{\sim}$ is Hausdorff.`]});
+  TLSX['4'].rel = [['hw8-q2', 'The same relation with maps to $\{0,1\}$.'], ['hw9-q2', 'Same component implies $x\sim y$.'], ['hw6-q5', 'Another quotient that is Hausdorff.']];
+  // 5. MT2 Q6
+  mv('5', ['Recall', 'Plan', 'Check', 'Check', 'Write']);
+  addWhole('5', {q: 'Put the proof of (b) in order.', items: [
+    R`Take a piece $D\in\mathcal D$; it is nonempty and open.`,
+    R`$X\setminus D$ is the union of the other pieces, which are open, so $D$ is closed.`,
+    R`$X$ is connected and $D$ is nonempty, open and closed, so $D=X$.`,
+    R`Any other piece would be nonempty and disjoint from $X$, which is impossible; so $\mathcal D=\{X\}$.`]});
+  TLSX['5'].rel = [['hw8-q1', 'Connected means every map to $\{0,1\}$ is constant.'], ['hw9-q2', 'Components and the relation $\sim$.']];
+  // 6. MT2 Q5
+  mv('6', ['Plan', 'Decide', 'Decide', 'Decide', 'Decide', 'Decide', 'Decide']);
+  addWhole('6', {q: 'All six at once: which claims are true?', m: 'multi',
+    opts: ['(a) metrizable implies connected', '(b) a continuous image of a connected space is connected', '(c) connected implies path connected', '(d) an open surjection is continuous', '(e) a connected subspace makes the space connected', '(f) g is a quotient map when f and g∘f are'],
+    ok: ['(b) a continuous image of a connected space is connected', '(f) g is a quotient map when f and g∘f are'],
+    okt: R`True: (b) and (f). False: (a) two points, (c) the topologist's sine curve, (d) the identity onto the discrete line, (e) a point inside two points.`,
+    a: R`(b) and (f) are true; (a), (c), (d), (e) are false.`});
+  TLSX['6'].rel = [['mt-q3', 'True or false on subspaces of $\mathbb R$, from Midterm 1.'], ['hw7-q3', 'Projections are open, not always closed.']];
+  // 7. HW10 Q4
+  TLSX['7'].steps.forEach(function(s){ if (s.p === 'Tool') s.p = 'Recall'; });
+  mv('7', ['Recall', 'Recall', 'Recall', 'Recall', 'Plan', 'Check', 'Write']);
+  addWhole('7', {items: [
+    R`Take $C\subseteq X$ closed; $C$ is compact, as a closed subset of a compact space.`,
+    R`$f(C)$ is compact, as a continuous image of a compact set.`,
+    R`$f(C)$ is closed in $Y$, as a compact subset of a Hausdorff space: $f$ is a closed map.`,
+    R`Suppose $f^{-1}(U)$ is open; then $f^{-1}(Y\setminus U)$ is closed.`,
+    R`$f$ is closed and onto, so $f(f^{-1}(Y\setminus U))=Y\setminus U$ is closed and $U$ is open: $f$ is a quotient map.`]});
+  TLSX['7'].rel = [['hw11-q2', 'Separating two disjoint compact sets.'], ['hw11-q3', 'Open subsets of compact Hausdorff spaces are locally compact.'], ['hw10-q1', 'A compact metric space is bounded.']];
+  // 8. HW12 Q1: only HW12 Q1. The path homotopy cards move to HW12 Q5 (lesson 9).
+  var L8 = TLSX['8'], hom = L8.steps.filter(function(s){ return s.p === 'Homotopy'; }), v8 = L8.steps.filter(function(s){ return s.p === 'Vary it'; });
+  L8.steps = L8.steps.filter(function(s){ return s.p !== 'Homotopy' && s.p !== 'Vary it'; });
+  L8.kind = 'The compact-open topology is Hausdorff';
+  L8.steps.splice(2, 0,
+    {p: 'Proof', mv: 'Pick', h: 'Find where the two maps differ', c: R`<p>Two different maps differ somewhere: $f\ne g$ means $f(x)\ne g(x)$ for at least one point $x$. Both values lie in $Y$, and $Y$ is Hausdorff, so they can be separated there. The rest of the proof carries that separation from $Y$ up to the maps.</p>`,
+     q: R`$f\ne g$ in $\mathcal C(X,Y)$. What does the proof take first?`, m: 'mc',
+     ch: [R`a point $x$ with $f(x)\ne g(x)$, and disjoint open $U\ni f(x)$, $V\ni g(x)$ in $Y$`, R`a point $x$ with $f(x)\ne g(x)$, and disjoint open sets around $x$ in $X$`, R`a compact $C\subseteq X$ with $f(c)\ne g(c)$ at every point $c$ of $C$`, R`disjoint open $U$, $V$ in $Y$ with $f(X)\subseteq U$ and $g(X)\subseteq V$`],
+     n: [R`$X$ need not be Hausdorff; the separation happens in $Y$.`, R`One point is enough, and $\{x\}$ is already compact.`, R`The images may overlap; only the values at one point need separating.`],
+     a: R`A point $x$ with $f(x)\ne g(x)$, then disjoint open $U\ni f(x)$ and $V\ni g(x)$, because $Y$ is Hausdorff.`, r: 'The first two lines of the proof.'},
+    {p: 'Proof', mv: 'Check', h: 'Why the two open sets are disjoint', c: R`<p>The open sets are $S(\{x\},U)$, the maps sending $x$ into $U$, and $S(\{x\},V)$, the maps sending $x$ into $V$. They are open because $\{x\}$ is compact. They contain $f$ and $g$. Disjointness is checked on the one point $x$.</p>`,
+     q: R`Why are $S(\{x\},U)$ and $S(\{x\},V)$ disjoint?`, m: 'mc',
+     ch: [R`a map in both would send $x$ into $U\cap V$, which is empty`, R`a map in both would equal $f$ and $g$ at every point of $X$`, R`the one-point set $\{x\}$ is compact, so both sets are closed`, R`$f$ and $g$ are different, so no map can lie near both of them`],
+     n: [R`Membership only constrains the value at $x$, not every point.`, R`Compactness of $\{x\}$ makes the sets open; it says nothing about disjointness.`, R`Nearness is what must be proved; it is not a reason.`],
+     a: R`If $h\in S(\{x\},U)\cap S(\{x\},V)$ then $h(x)\in U\cap V=\varnothing$, impossible.`, r: 'The last line of the proof.'});
+  mv('8', ['Recall', 'Plan', 'Pick', 'Check', 'Write']);
+  addWhole('8', {items: [
+    R`Take $f\ne g$ and a point $x$ with $f(x)\ne g(x)$.`,
+    R`$Y$ is Hausdorff: take disjoint open $U\ni f(x)$ and $V\ni g(x)$.`,
+    R`$\{x\}$ is compact, so $S(\{x\},U)$ and $S(\{x\},V)$ are open; they contain $f$ and $g$.`,
+    R`A map in both sends $x$ into $U\cap V=\varnothing$, so they are disjoint: $\mathcal C(X,Y)$ is Hausdorff.`]});
+  L8.rel = [['hw12-q5', 'Paths in the loop space are homotopies of loops.'], ['hw12-q2', 'Neighbourhoods of the identity in $\mathcal C(\mathbb R,\mathbb R)$.'], ['hw12-q3', 'Restriction is continuous.']];
+  L8.vary = [];
+  // 9. HW12 Q5 (new)
+  var loopHom = hom[0] ? JSON.parse(JSON.stringify(hom[0])) : null;
+  if (loopHom){ loopHom.p = 'Set-up'; loopHom.mv = 'Recall'; loopHom.h = 'A homotopy of loops';
+    loopHom.c = R`<p>A homotopy from the loop $f$ to the loop $f'$ is a continuous $F$ on the square: the bottom edge is $f$, the top edge is $f'$, and both sides stay at the base point $y$. Each row $F(\cdot,t)$ is then a loop at $y$. The problem prints $F(s,1)=f'(1)$; read it as $F(s,1)=f'(s)$, since the top edge is the loop $f'$.</p>`;
+    loopHom.q = R`Which conditions must a homotopy of loops $F(s,t)$ from $f$ to $f'$ satisfy? Pick all that apply.`;
+    loopHom.opts = ['F(s,0) = f(s)', "F(s,1) = f′(s)", 'F(0,t) = y', 'F(1,t) = y', 'F(s,t) = F(t,s)', 'F(s,½) = y'];
+    loopHom.ok = ['F(s,0) = f(s)', "F(s,1) = f′(s)", 'F(0,t) = y', 'F(1,t) = y'];
+    loopHom.okt = R`The four edge conditions, plus continuity: bottom $f$, top $f'$, both sides at $y$.`;
+    loopHom.a = R`$$F(s,0)=f(s),\quad F(s,1)=f'(s),\quad F(0,t)=F(1,t)=y,$$and $F$ continuous.`; loopHom.r = 'The conditions in both parts of HW12 Q5.'; delete loopHom.d; }
+  var v9 = hom.slice(1).concat(v8).map(function(s){ s.p = 'Vary it'; return s; });
+  TLSX['9'] = {vb: 'hw12-q5', src: 'Homework 12, Q5', kind: 'Paths in the loop space are homotopies of loops', where: '§46 · §51', worked: 'hw12-q5', guess: true,
+    goal: R`Show that a path of loops (a path in $\Omega_yY$) and a homotopy of loops (a map of the square) are the same thing: (a) from the path to the homotopy, (b) back.`,
+    same: ['loop-space', 'path-homotopy', 'tube-lemma', 'evaluation-map'], vary: [],
+    rel: [['hw12-q1', 'The compact-open topology is Hausdorff.'], ['hw12-q3', 'Restriction is continuous.'], ['tube-lemma', 'The tube lemma, used in (b).']],
+    steps: [
+      {p: 'Set-up', mv: 'Recall', h: 'The loop space', d: ['compact-open'], c: R`<p>A <b>loop</b> at $y$ is a continuous $f:[0,1]\to Y$ with $f(0)=f(1)=y$. The <b>loop space</b> $\Omega_yY$ is the set of all of them, a subset of $\mathcal C([0,1],Y)$, with the subspace topology from the compact-open topology. So a point of $\Omega_yY$ is a whole loop.</p>`,
+       q: R`What is a point of $\Omega_yY$?`, m: 'mc',
+       ch: [R`a continuous map $f:[0,1]\to Y$ with $f(0)=f(1)=y$`, R`a continuous map $f:[0,1]\to Y$ with $f(0)=y$ and any value $f(1)$`, R`a point $y'$ of $Y$ that a path joins to the base point $y$`, R`a continuous map $F$ on $[0,1]\times[0,1]$ with both sides at $y$`],
+       n: [R`That is a path starting at $y$; a loop also ends there.`, R`Points of $\Omega_yY$ are maps, not points of $Y$.`, R`That is a homotopy, a map of the square; a point of $\Omega_yY$ is one loop.`],
+       a: R`A loop at $y$: continuous $f:[0,1]\to Y$ with $f(0)=f(1)=y$.`, r: 'What $f$ and $f\'$ are in the problem.'},
+      {p: 'Set-up', mv: 'Recall', h: 'Same path component: a path of loops', c: R`<p>$f$ and $f'$ are in the same path component of $\Omega_yY$ when a continuous $\gamma:[0,1]\to\Omega_yY$ has $\gamma(0)=f$ and $\gamma(1)=f'$. Each $\gamma(t)$ is itself a loop, so $\gamma$ is a film of loops, starting at $f$ and ending at $f'$.</p>`,
+       q: R`In this problem, what is a path from $f$ to $f'$ in $\Omega_yY$?`, m: 'mc',
+       ch: [R`a continuous $\gamma:[0,1]\to\Omega_yY$ with $\gamma(0)=f$ and $\gamma(1)=f'$`, R`a continuous $\gamma:[0,1]\to Y$ with $\gamma(0)=f(0)$ and $\gamma(1)=f'(1)$`, R`a function $\gamma:[0,1]\to\Omega_yY$ with $\gamma(0)=f$ and $\gamma(1)=f'$, not necessarily continuous`, R`a continuous $\gamma:[0,1]\to\Omega_yY$ with $\gamma(t)$ the constant loop at $y$ for every $t$`],
+       n: [R`That is a path in $Y$; the path here runs in the space of loops.`, R`Without continuity any two loops would be joined.`, R`That path never leaves the constant loop, so it cannot start at $f$.`],
+       a: R`A continuous $\gamma:[0,1]\to\Omega_yY$ with $\gamma(0)=f$, $\gamma(1)=f'$.`, r: 'The hypothesis of (a) and the conclusion of (b).'},
+      loopHom,
+      {p: 'Set-up', mv: 'Plan', h: 'The dictionary between the two', c: R`<p>A film of loops $\gamma$ and a map of the square $F$ determine each other: row $t$ of the square is the loop $\gamma(t)$,</p>$$F(s,t)=\gamma(t)(s).$$<p>The edge conditions match automatically: $\gamma(0)=f$ is the bottom edge, $\gamma(1)=f'$ the top, and each $\gamma(t)$ being a loop at $y$ is the two sides. So only continuity needs proof: in (a), $\gamma$ continuous gives $F$ continuous; in (b), the reverse.</p>`,
+       q: R`Given the path $\gamma$, which formula defines $F$?`, m: 'mc',
+       ch: [R`$F(s,t)=\gamma(t)(s)$`, R`$F(s,t)=\gamma(s)(t)$`, R`$F(s,t)=\gamma(t)(0)$`, R`$F(s,t)=\gamma(s+t)$`],
+       n: [R`That swaps the roles: $t$ is the time along the film, $s$ the place on the loop.`, R`That is always $y$, since every loop starts at $y$.`, R`$\gamma$ takes one time and returns a loop; it is not a function of $s+t$.`],
+       a: R`$$F(s,t)=\gamma(t)(s)$$`, r: 'Used in both parts.'},
+      {p: '(a)', mv: 'Plan', h: 'Write F through evaluation', c: R`<p>Let $e(g,s)=g(s)$, the <b>evaluation map</b> on $\mathcal C([0,1],Y)\times[0,1]$. Then</p>$$F(s,t)=e(\gamma(t),s),\qquad F=e\circ\phi,\quad \phi(s,t)=(\gamma(t),s).$$<p>$\phi$ is continuous by Theorem 19.6, since its coordinates $\gamma\circ\pi_2$ and $\pi_1$ are. So (a) comes down to one fact: $e$ is continuous.</p>`,
+       q: R`Why is it enough to show the evaluation map $e(g,s)=g(s)$ is continuous?`, m: 'mc',
+       ch: [R`$F=e\circ\phi$ with $\phi(s,t)=(\gamma(t),s)$, and $\phi$ is continuous by 19.6`, R`$F=e\circ\phi$ with $\phi(s,t)=(\gamma(s),t)$, and $\phi$ is continuous by 19.6`, R`$F=\gamma\circ e$, with $e$ applied first and $\gamma$ continuous by hypothesis`, R`$F=e$ on the square, because each point of the square is a pair $(g,s)$`],
+       n: [R`The time variable is $t$: the loop at time $t$ is $\gamma(t)$.`, R`$e$ produces a point of $Y$, which $\gamma$ cannot take as input.`, R`Points of the square are pairs of numbers, not a loop and a number.`],
+       a: R`$F=e\circ\phi$ with $\phi(s,t)=(\gamma(t),s)$ continuous, so $F$ is continuous once $e$ is.`, r: 'The plan of (a).'},
+      {p: '(a)', mv: 'Pick', h: 'An open set around (g, s)', c: R`<p>Fix $(g,s)$ and an open $V\ni g(s)$. Since $g$ is continuous, some interval around $s$ is sent into $V$. Take $K$ a closed interval around $s$ inside it (closed and bounded, so compact) and $I$ the open interval with the same centre. If $h\in S(K,V)$ and $u\in I\subseteq K$, then $h(u)\in V$. This is where $[0,1]$ having a compact set around each point is used.</p>`,
+       q: R`Which open set around $(g,s)$ does $e$ send into $V$?`, m: 'mc',
+       ch: [R`$S(K,V)\times I$, with $K$ a closed interval around $s$ and $I$ its open interior`, R`$S(\{s\},V)\times[0,1]$, with the single point $s$ and the whole interval`, R`$S([0,1],V)\times I$, with the whole interval and an open interval around $s$`, R`$S(K,V)\times K$, with $K$ a closed interval around $s$ used twice`],
+       n: [R`A map in $S(\{s\},V)$ controls only the value at $s$, not at nearby points $u$.`, R`$g$ need not send all of $[0,1]$ into $V$, so $g$ may not lie in $S([0,1],V)$.`, R`$K$ is closed, not open, so $S(K,V)\times K$ is not an open set.`],
+       a: R`$S(K,V)\times I$: open, contains $(g,s)$, and $h(u)\in h(K)\subseteq V$ for every $(h,u)$ in it.`, r: 'The heart of (a).'},
+      {p: '(a)', mv: 'Write', h: 'Write (a)', c: R`<p>Put (a) together: define $F$ from $\gamma$, note that the edge conditions hold, prove evaluation is continuous, and conclude that $F=e\circ\phi$ is continuous.</p>`, q: 'On paper: write the proof of (a). Tap to compare.', m: 'paper',
+       a: R`<p>Let $\gamma$ be a path in $\Omega_yY$ from $f$ to $f'$ and set $F(s,t)=\gamma(t)(s)$. The edge conditions hold because $\gamma(0)=f$, $\gamma(1)=f'$ and each $\gamma(t)$ is a loop at $y$. <b>Evaluation is continuous:</b> given $(g,s)$ and open $V\ni g(s)$, choose $\delta>0$ with $g$ sending $[0,1]\cap(s-\delta,s+\delta)$ into $V$; let $K=[0,1]\cap[s-\frac\delta2,s+\frac\delta2]$ (compact) and $I=[0,1]\cap(s-\frac\delta2,s+\frac\delta2)$. Then $S(K,V)\times I$ is open, contains $(g,s)$, and $e$ sends it into $V$. <b>Conclusion:</b> $F=e\circ\phi$ with $\phi(s,t)=(\gamma(t),s)$ continuous by 19.6, so $F$ is continuous.</p>`, r: 'Part (a), complete.'},
+      {p: '(b)', mv: 'Plan', h: 'Each row is a loop; test continuity on subbasis sets', c: R`<p>Set $\gamma(t)=F(\cdot,t)$. Each $\gamma(t)$ is continuous and pinned at $y$, so it is a loop, and $\gamma(0)=f$, $\gamma(1)=f'$. For continuity of $\gamma$, a map into the subspace $\Omega_yY$ is continuous when it is continuous into $\mathcal C([0,1],Y)$ (18.2), and it is enough to check preimages of subbasis sets.</p>`,
+       q: R`To show $\gamma$ is continuous, which sets must have open preimages?`, m: 'mc',
+       ch: [R`the sets $S(K,U)$ with $K\subseteq[0,1]$ compact and $U\subseteq Y$ open`, R`the sets $S(K,U)$ with $K\subseteq[0,1]$ open and $U\subseteq Y$ compact`, R`the one-loop sets $\{g\}$, one for each loop $g$ in $\Omega_yY$`, R`the open sets $U\subseteq Y$, pulled back through each loop $\gamma(t)$`],
+       n: [R`The roles are reversed: compact in the domain, open in the target.`, R`Single loops are not open in the compact-open topology.`, R`That checks each $\gamma(t)$, which is already known; the question is about $\gamma$.`],
+       a: R`The subbasis sets $S(K,U)$: $K$ compact in $[0,1]$, $U$ open in $Y$.`, r: 'The plan of (b).'},
+      {p: '(b)', mv: 'Pick', h: 'The tube lemma gives the open set', d: [], c: R`<p>Suppose $\gamma(t_0)\in S(K,U)$, so $F(K\times\{t_0\})\subseteq U$, that is, $K\times\{t_0\}\subseteq F^{-1}(U)$, an open set of the square. $K$ is compact, so the tube lemma gives an open $W\ni t_0$ with $K\times W\subseteq F^{-1}(U)$. Then every $t\in W$ has $\gamma(t)\in S(K,U)$, so $W\subseteq\gamma^{-1}(S(K,U))$.</p>`,
+       q: R`Why does the tube lemma apply to $K\times\{t_0\}\subseteq F^{-1}(U)$?`, m: 'mc',
+       ch: [R`$K$ is compact and $F^{-1}(U)$ is open in the square`, R`$K$ is closed and $F^{-1}(U)$ is closed in the square`, R`$U$ is compact and $F^{-1}(U)$ is open in the square`, R`$\{t_0\}$ is open and $F^{-1}(U)$ is open in the square`],
+       n: [R`The tube lemma needs a compact slice inside an open set.`, R`$U$ is open in $Y$; compactness is needed in the slice.`, R`A single point is not open in $[0,1]$; the lemma produces the open $W$.`],
+       a: R`$K$ is compact and $F^{-1}(U)$ is open (continuity of $F$), so a tube $K\times W$ fits inside.`, r: 'The heart of (b).'},
+      {p: '(b)', mv: 'Write', h: 'Write (b)', c: R`<p>Put (b) together: define $\gamma$ from $F$, check each $\gamma(t)$ is a loop with the right ends, then show $\gamma^{-1}(S(K,U))$ is open with the tube lemma.</p>`, q: 'On paper: write the proof of (b). Tap to compare.', m: 'paper',
+       a: R`<p>Let $\gamma(t)=F(\cdot,t)$. Each $\gamma(t)$ is continuous (a composite with $s\mapsto(s,t)$) and has $\gamma(t)(0)=\gamma(t)(1)=y$, so $\gamma(t)\in\Omega_yY$; and $\gamma(0)=f$, $\gamma(1)=f'$. By 18.2 and the subbasis criterion, it suffices that $\gamma^{-1}(S(K,U))$ is open. If $\gamma(t_0)\in S(K,U)$ then $K\times\{t_0\}\subseteq F^{-1}(U)$, which is open; by the tube lemma there is an open $W\ni t_0$ with $K\times W\subseteq F^{-1}(U)$, so $W\subseteq\gamma^{-1}(S(K,U))$. Hence $\gamma$ is continuous, and $f$, $f'$ are in the same path component.</p>`, r: 'Part (b), complete.'}
+    ].filter(Boolean).concat(v9)};
+  addWhole('9', {q: 'Put the whole solution in order.', items: [
+    R`Set up $F(s,t)=\gamma(t)(s)$, reading the typo as $F(s,1)=f'(s)$.`,
+    R`(a) Write $F=e\circ\phi$ with $\phi(s,t)=(\gamma(t),s)$ continuous.`,
+    R`(a) Evaluation is continuous: around $(g,s)$ use $S(K,V)\times I$.`,
+    R`(b) Each $\gamma(t)=F(\cdot,t)$ is a loop at $y$, with $\gamma(0)=f$ and $\gamma(1)=f'$.`,
+    R`(b) If $\gamma(t_0)\in S(K,U)$, the tube lemma gives $W\ni t_0$ with $K\times W\subseteq F^{-1}(U)$.`,
+    R`(b) So $W\subseteq\gamma^{-1}(S(K,U))$, and $\gamma$ is continuous.`]});
+  // 10. HW11 Q4 (new)
+  TLSX['10'] = {vb: 'hw11-q4', src: 'Homework 11, Q4', kind: 'ℚ is not locally compact', where: '§29', worked: 'hw11-q4', guess: true,
+    goal: R`Show that no rational has an open set around it sitting inside a compact subset of $\mathbb Q$.`,
+    same: ['locally-compact', 'ex-rationals', 'closure-test'], vary: [],
+    rel: [['hw11-q1', 'An open cover of $\mathbb Q\cap[0,1]$ with no finite subcover.'], ['hw11-q3', 'Open subsets of compact Hausdorff spaces are locally compact.'], ['hw10-q3', 'The one-point compactification.']],
+    steps: [
+      {p: 'Proof', mv: 'Recall', h: 'What locally compact asks', d: ['compact'], c: R`<p>From HW11 Q3: a Hausdorff space is <b>locally compact at $x$</b> when there are an open $U$ and a compact $K$ with $x\in U\subseteq K$: a compact set with room around the point. To show $\mathbb Q$ is not locally compact, one rational where this fails is enough; the proof shows it fails at every rational.</p>`,
+       q: R`What must you show to prove $\mathbb Q$ is not locally compact?`, m: 'mc',
+       ch: [R`some rational $x$ has no open $U$ and compact $K$ with $x\in U\subseteq K$`, R`some rational $x$ has no compact $K$ with $x\in K\subseteq\mathbb Q$ at all`, R`every open $U\subseteq\mathbb Q$ fails to be compact in the subspace topology`, R`every compact $K\subseteq\mathbb Q$ has empty interior as a subset of $\mathbb R$`],
+       n: [R`$\{x\}$ is compact, so such a $K$ always exists; the open $U$ inside it is the issue.`, R`Local compactness asks for $U$ inside a compact $K$, not for $U$ itself to be compact.`, R`That is true of every subset of $\mathbb Q$ and proves nothing about $\mathbb Q$'s own topology.`],
+       a: R`A rational $x$ with no open $U$ and compact $K$ such that $x\in U\subseteq K$.`, r: 'The goal of the whole proof.'},
+      {p: 'Proof', mv: 'Plan', h: 'Argue by contradiction at one point', c: R`<p>Suppose $\mathbb Q$ were locally compact at a rational $x$: an open $U$ and a compact $K$ of $\mathbb Q$ with $x\in U\subseteq K$. The proof finds a point that must lie in $K$ but cannot.</p>`,
+       q: 'How does the proof start?', m: 'mc',
+       ch: [R`suppose $x\in U\subseteq K$ with $U$ open and $K$ compact in $\mathbb Q$`, R`suppose $\mathbb Q$ is compact, and find a cover with no finite subcover`, R`suppose $x\in U\subseteq K$ with $U$ open and $K$ closed in $\mathbb R$`, R`cover $\mathbb Q$ by open intervals and show each interval is not compact`],
+       n: [R`Nobody claims $\mathbb Q$ is compact; the claim is local.`, R`The hypothesis is compactness of $K$; closedness in $\mathbb R$ is what the proof derives.`, R`Showing pieces are not compact does not rule out a compact set around $x$.`],
+       a: R`Suppose $x\in U\subseteq K$, $U$ open and $K$ compact in $\mathbb Q$, and derive a contradiction.`, r: 'The first line of the proof.'},
+      {p: 'Proof', mv: 'Recall', h: 'Open in ℚ: all rationals near x', d: ['subspace'], c: R`<p>Open in the subspace $\mathbb Q$ means $U=\mathbb Q\cap W$ with $W$ open in $\mathbb R$. Since $x\in W$, some interval around $x$ lies in $W$, so</p>$$\mathbb Q\cap(x-\varepsilon,x+\varepsilon)\subseteq U\subseteq K.$$`,
+       q: R`$U$ is open in $\mathbb Q$ and contains $x$. What must it contain?`, m: 'mc',
+       ch: [R`every rational in some interval $(x-\varepsilon,x+\varepsilon)$`, R`every real number in some interval $(x-\varepsilon,x+\varepsilon)$`, R`every rational in the fixed interval $(x-1,x+1)$`, R`only the point $x$, since points of $\mathbb Q$ are open`],
+       n: [R`$U$ is a subset of $\mathbb Q$, so it holds no irrationals.`, R`The radius $\varepsilon$ depends on $U$; it can be small.`, R`Single points are not open in $\mathbb Q$ (MT Q1).`],
+       a: R`$\mathbb Q\cap(x-\varepsilon,x+\varepsilon)\subseteq U$ for some $\varepsilon>0$.`, r: 'The second line of the proof.'},
+      {p: 'Proof', mv: 'Plan', h: 'Move K into ℝ', d: ['compact-in-hausdorff'], c: R`<p>$K$ has the same topology as a subspace of $\mathbb Q$ or of $\mathbb R$, so $K$ is a compact subspace of $\mathbb R$. $\mathbb R$ is Hausdorff, so $K$ is closed in $\mathbb R$. Compactness travels with $K$; closedness in the big space is what can be contradicted.</p>`,
+       q: R`Why is $K$ closed in $\mathbb R$?`, m: 'mc',
+       ch: [R`$K$ is compact in $\mathbb R$, with the same topology, and $\mathbb R$ is Hausdorff`, R`$K$ is closed in $\mathbb Q$, and $\mathbb Q$ is a closed subset of $\mathbb R$`, R`$K$ is compact in $\mathbb Q$, and compact sets are closed in every space`, R`$K$ contains $U$, and $U$ is open in $\mathbb R$ as well as in $\mathbb Q$`],
+       n: [R`$\mathbb Q$ is not closed in $\mathbb R$: its closure is all of $\mathbb R$.`, R`Compact sets are closed in Hausdorff spaces; in general they need not be.`, R`$U$ contains no irrationals, so it is not open in $\mathbb R$.`],
+       a: R`Compact in $\mathbb R$ (same subspace topology), and compact subsets of Hausdorff spaces are closed (26.3).`, r: 'The third line of the proof.'},
+      {p: 'Proof', mv: 'Pick', h: 'An irrational in the closure', d: ['closure-test'], c: R`<p>Choose an irrational $\alpha\in(x,x+\varepsilon)$. Every interval around $\alpha$ meets $(x-\varepsilon,x+\varepsilon)$ in an open interval, which contains a rational, and that rational lies in $K$. So every neighbourhood of $\alpha$ meets $K$, and $\alpha\in\overline K$. But $K$ is closed, so $\alpha\in K\subseteq\mathbb Q$.</p>`,
+       q: 'Which point gives the contradiction?', m: 'mc',
+       ch: [R`an irrational $\alpha$ in $(x,x+\varepsilon)$, which lies in $\overline K=K\subseteq\mathbb Q$`, R`a rational $q$ in $(x,x+\varepsilon)$, which lies in $\overline K$ but outside $K$`, R`the point $x$ itself, which lies in $K$ but outside the open set $U$`, R`the endpoint $x+\varepsilon$, which lies outside every compact subset of $\mathbb Q$`],
+       n: [R`Rationals near $x$ are already in $K$; there is no contradiction there.`, R`$x\in U$ by assumption.`, R`$x+\varepsilon$ may be rational, and $\{x+\varepsilon\}$ is then compact.`],
+       a: R`An irrational $\alpha\in(x,x+\varepsilon)$: $\alpha\in\overline K=K\subseteq\mathbb Q$, but $\alpha\notin\mathbb Q$.`, r: 'The contradiction.'},
+      {p: 'Proof', mv: 'Write', h: 'Write the proof', c: R`<p>Put it together in the order of the steps: suppose a compact set with room around $x$, take the interval of rationals inside it, move $K$ into $\mathbb R$ where it is closed, and find an irrational it must contain.</p>`, q: 'On paper: write the proof that $\\mathbb Q$ is not locally compact. Tap to compare.', m: 'paper',
+       a: R`<p>Suppose $x\in U\subseteq K$ with $U$ open and $K$ compact in $\mathbb Q$. Since $U=\mathbb Q\cap W$ with $W$ open in $\mathbb R$, some $\varepsilon>0$ has $\mathbb Q\cap(x-\varepsilon,x+\varepsilon)\subseteq K$. $K$ is a compact subspace of $\mathbb R$, which is Hausdorff, so $K$ is closed in $\mathbb R$ (26.3). Take an irrational $\alpha\in(x,x+\varepsilon)$. Every interval around $\alpha$ meets $(x-\varepsilon,x+\varepsilon)$ in an open interval, which contains a rational of $K$; so $\alpha\in\overline K=K\subseteq\mathbb Q$ (17.5), a contradiction. So $\mathbb Q$ is not locally compact at any point.</p>`, r: 'The whole proof.'}
+    ]};
+  addWhole('10', {items: [
+    R`Suppose $x\in U\subseteq K$, with $U$ open and $K$ compact in $\mathbb Q$.`,
+    R`$U$ open in $\mathbb Q$ gives $\varepsilon>0$ with $\mathbb Q\cap(x-\varepsilon,x+\varepsilon)\subseteq K$.`,
+    R`$K$ is compact in $\mathbb R$, which is Hausdorff, so $K$ is closed in $\mathbb R$.`,
+    R`Take an irrational $\alpha\in(x,x+\varepsilon)$; every interval around it meets $K$.`,
+    R`So $\alpha\in\overline K=K\subseteq\mathbb Q$, a contradiction.`]});
+  // tiers for the lesson list
+  ['1', '2', '3', '4', '5', '6'].forEach(function(t){ TLSX[t].tier = 'Midterm 2 practice'; });
+  ['7', '10', '8', '9'].forEach(function(t){ TLSX[t].tier = 'After Midterm 2: homework 10–12, likely on the final'; });
+})();
+
+var TLORDER = ['1','2','3','4','5','6','7','10','8','9'];
 (function(){
   var KEY='tg-lsx';
   var root=document.getElementById('lsx'), card=document.getElementById('lsxCard'), tag=document.getElementById('lsxTag'), body=document.getElementById('lsxBody'), aEl=document.getElementById('lsxA'), hint=document.getElementById('lsxHint'), nEl=document.getElementById('lsxN'), btns=document.getElementById('lsxBtns'), L=document.getElementById('lsxL'), R=document.getElementById('lsxR');
@@ -7628,15 +7850,18 @@ var TLORDER = ['1','2','3','4','5','6','7','8'];
   var T=null, seq=[], i=0, answered=false, again=[];
   function nextT(t){ var j=TLORDER.indexOf(t); return TLORDER[(j+1)%TLORDER.length]; }
   function render(el){ if(window.renderMathInElement) renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); }
-  function rf(h){ h=window.quizRefs?window.quizRefs(h):h; return window.wiki?wiki(h):h; }
+  function rf(h){ if(h==null) return ''; h=window.quizRefs?window.quizRefs(h):h; return window.wiki?wiki(h):h; }
   function shuffle(a){ for(var j=a.length-1;j>0;j--){ var r=Math.floor(Math.random()*(j+1)); var t=a[j]; a[j]=a[r]; a[r]=t; } return a; }
   function esc0(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
   function defs(s){ return (s.d||[]).filter(function(x){ return TDEF[x]; }); }
   function stepCards(j,re){ var s=TLSX[T].steps[j], a=[{k:'learn',j:j,re:re}]; defs(s).forEach(function(x,n,all){ a.push({k:'def',j:j,e:x,n:n,of:all.length,re:re}); }); a.push({k:'test',j:j,re:re}); return a; }
-  function build(t){ var q=[{k:'intro'}], T0=T; T=t; TLSX[t].steps.forEach(function(s,j){ q=q.concat(stepCards(j,0)); }); T=T0; q.push({k:'end'}); return q; }
+  function partN(t,p){ return TLSX[t].steps.filter(function(s){ return s.p===p; }).length; }
+  function build(t,vary){ var q=vary?[]:[{k:'intro'}], T0=T, last=null; T=t; TLSX[t].steps.forEach(function(s,j){ if((s.p==='Vary it')!==!!vary) return; if(!vary&&s.p!==last&&partN(t,s.p)>1) q.push({k:'stage',p:s.p,j:j}); last=s.p; q=q.concat(stepCards(j,0)); }); T=T0; q.push({k:'end'}); return q; }
+  function mainN(t){ return TLSX[t].steps.filter(function(s){ return s.p!=='Vary it'; }).length; }
   window.tlTot=function(t){ return build(t).length-1; };
   function pk(t){ return st.ver+t; }
-  function start(t,resume){ var jj=document.getElementById('lsxJump'); if(jj&&!jj.hidden){ jj.hidden=true; card.hidden=false; btns.hidden=false; dr.hidden=false; } T=t; seq=build(t); again=[]; i=(resume&&st.pos[pk(t)]&&st.pos[pk(t)]<seq.length-1)?st.pos[pk(t)]:0; show(); }
+  var varyMode=false;
+  function start(t,resume,vary){ var jj=document.getElementById('lsxJump'); if(jj&&!jj.hidden){ jj.hidden=true; card.hidden=false; btns.hidden=false; dr.hidden=false; } T=t; varyMode=!!vary; seq=build(t,vary); again=[]; if(vary) resume=false; i=(resume&&st.pos[pk(t)]&&st.pos[pk(t)]<seq.length-1)?st.pos[pk(t)]:0; show(); }
   function feedback(ok,note){ var s=S(T,seq[i].j); answered=true;
     if(ok===false && again.indexOf(seq[i].j)<0) again.push(seq[i].j);
     st.lastOk=(ok===null?null:(ok?1:0));
@@ -7669,25 +7894,31 @@ var TLORDER = ['1','2','3','4','5','6','7','8'];
       body.querySelectorAll('.lsx-tile').forEach(function(x){ x.disabled=true; }); if(got.length) ln.classList.add(ok3?'ok':'bad');
       feedback(got.length?ok3:false, ok3?'':'The pieces in order:<div class="lsx-bline ok">'+s.sol.map(function(x){ return '<span class="lsx-tile">'+x+'</span>'; }).join('')+'</div>'); return; }
   }
+  function lessonFor(id){ for(var k in TLSX) if(TLSX[k].vb===id) return k; return null; }
+  function relNext(Ls){ var r=(Ls.rel||[]).map(function(x){ return lessonFor(x[0]); }).filter(Boolean); return r[0]||null; }
+  function relHTML(Ls){ if(!Ls.rel||!Ls.rel.length) return ''; return '<div class="lsx-rel"><b>Related problems next</b>'+Ls.rel.map(function(x){ var k=lessonFor(x[0]), pa=window.A&&A[x[0]], nm=pa?(pa.kind==='problem'?probName(x[0]):pa.title):x[0]; return k?'<button type="button" data-tl="'+k+'"><b>'+nm+'</b> '+rf(x[1])+'<small>Card lesson</small></button>':'<a href="#a/'+x[0]+'"><b>'+nm+'</b> '+rf(x[1])+'<small>Worked page'+(pa&&pa.kind==='problem'?'; card lesson not built yet':'')+'</small></a>'; }).join('')+'</div>'; }
+  function partName(p){ return /^\(/.test(p)?'Part '+p:p; }
+  function routeHTML(){ var Ls=TLSX[T], parts=[], seen={}; Ls.steps.forEach(function(s){ if(s.p==='Vary it') return; if(!seen[s.p]){ seen[s.p]=[]; parts.push(s.p); } seen[s.p].push(s.mv||''); }); return parts.map(function(p){ return '<li><b>'+partName(p)+'</b>: '+seen[p].filter(Boolean).join(' → ')+'</li>'; }).join(''); }
+  function mvHTML(s){ return s.mv?'<div class="lsx-mv"><b>'+s.mv+'</b>'+(TMOVES[s.mv]?' · '+TMOVES[s.mv]:'')+'</div>':''; }
   function where(p){ var nm=window.probName?probName(TLSX[T].vb):TLSX[T].src; return p==='Vary it'?'Vary it: '+nm+', changed':/^\(/.test(p)?nm+' '+p:nm+' · '+String(p).toLowerCase(); }
   function slim(p){ if(!window.probText) return ''; var vb=TLSX[T].vb, html=probText(vb), P=probParts(html), L=partLetter(p), nm=probName(vb);
     if(p==='Vary it') return '<div class="tq"><span class="tql">Vary it</span> a changed version of '+nm+', not one of its parts.</div>';
     var q=L&&P.parts[L]?P.parts[L]:html; return '<div class="tq"><span class="tql">'+nm+(L?' ('+L+')':'')+' asks</span>'+q.replace(/<\/?p>/g,' ').replace(/^\s*\([a-h]\)\s*/,'')+'</div>'; }
   var TM={paper:'on paper: write it',flip:'say it, then tap',mc:'choose one',multi:'pick all that apply',order:'put in order',build:'build it from pieces'};
   function show(){
-    var c=seq[i], Ls=TLSX[T], n=Ls.steps.length; answered=false; aEl.hidden=true; hint.hidden=true; R.hidden=false; card.scrollTop=0;
+    var c=seq[i], Ls=TLSX[T], n=varyMode?Ls.steps.length:mainN(T); answered=false; aEl.hidden=true; hint.hidden=true; R.hidden=false; card.scrollTop=0;
     var P=Ls.src;
     if(c.k==='intro'){
       nEl.textContent='Lesson '+T+' · '+n+' steps';
-      tag.textContent='Exam lesson '+T+' of '+TLORDER.length+' · '+Ls.kind+' · '+Ls.where;
+      tag.textContent=(Ls.tier||'Lesson')+' · '+probName(Ls.vb)+' · '+Ls.where;
       var prob=(typeof VERBATIM==='object'&&VERBATIM[Ls.vb])||'';
-      body.innerHTML='<div class="lsx-h">'+Ls.kind+'</div>'+(Ls.guess?'<p class="lsx-pnote">Built on homework, not a midterm: this material came after Midterm 2, so it is a guess about the final.</p>':'')+'<div class="lsx-src">'+P+', word for word</div><div class="fcx-c lsx-prob">'+prob+'</div><div class="lsx-goal"><b>What the problem asks:</b> '+Ls.goal+'</div><div class="lsx-next">These cards build it in '+n+' steps. Each step is a short card that teaches one thing, a card that reads each definition it uses piece by piece, then a card that tests it. The last steps, marked <b>Vary it</b>, change the problem so the method works on questions you have not seen. At the end, write the whole problem by hand.</div><div class="lsx-ver"><span>Version:</span><button type="button" data-ver="desk"'+(st.ver==='desk'?' class="on"':'')+'>At the desk (paper)</button><button type="button" data-ver="go"'+(st.ver==='go'?' class="on"':'')+'>On the go (no pen)</button></div><p class="lsx-pnote">'+(st.ver==='go'?'On the go: proofs and definitions are built from pieces or put in order, so everything works on a phone.':'At the desk: definitions and proofs are written on paper, then compared with a full write-up and a step-by-step "How to get there".')+'</p>';
+      body.innerHTML='<div class="lsx-h">'+Ls.kind+'</div>'+(Ls.guess?'<p class="lsx-pnote">Built on homework, not a midterm: this material came after Midterm 2, so it is a guess about the final.</p>':'')+'<div class="lsx-src">'+P+', word for word</div><div class="fcx-c lsx-prob">'+prob+'</div><div class="lsx-goal"><b>What the problem asks:</b> '+Ls.goal+'</div><div class="lsx-route"><b>How it goes</b><ol>'+routeHTML()+'</ol></div><div class="lsx-next">Each step names the kind of thinking it does, teaches it on one card, reads any definition it uses, then tests it. At the end you put the whole solution together, then go on to a related problem.</div><div class="lsx-ver"><span>Version:</span><button type="button" data-ver="desk"'+(st.ver==='desk'?' class="on"':'')+'>At the desk (paper)</button><button type="button" data-ver="go"'+(st.ver==='go'?' class="on"':'')+'>On the go (no pen)</button></div><p class="lsx-pnote">'+(st.ver==='go'?'On the go: proofs and definitions are built from pieces or put in order, so everything works on a phone.':'At the desk: definitions and proofs are written on paper, then compared with a full write-up and a step-by-step "How to get there".')+'</p>';
       L.textContent='All lessons'; R.textContent='Start';
     } else if(c.k==='learn'){
       var s=S(T,c.j), nd=defs(s).length;
       nEl.textContent='Step '+(c.j+1)+' of '+n+(c.re?' · again':'');
       tag.textContent='Learn · '+where(s.p);
-      body.innerHTML='<div class="lsx-h">'+s.h+'</div>'+(s.fig?'<div class="lsx-fig">'+s.fig+'</div>':'')+'<div class="lsx-body">'+rf(s.c)+'</div><div class="lsx-next">'+(nd?'Next: '+(nd>1?nd+' cards that read each definition':'a card that reads the definition')+' piece by piece, then a card that tests this.':'Next: a card that tests this.')+'</div>';
+      body.innerHTML=mvHTML(s)+'<div class="lsx-h">'+s.h+'</div>'+(s.fig?'<div class="lsx-fig">'+s.fig+'</div>':'')+'<div class="lsx-body">'+rf(s.c)+'</div><div class="lsx-next">'+(nd?'Next: '+(nd>1?nd+' cards that read each definition':'a card that reads the definition')+' piece by piece, then a card that tests this.':'Next: a card that tests this.')+'</div>';
       L.textContent='Back'; R.textContent='Next';
     } else if(c.k==='def'){
       var s2=S(T,c.j), E=TDEF[c.e];
@@ -7700,9 +7931,25 @@ var TLORDER = ['1','2','3','4','5','6','7','8'];
       nEl.textContent='Step '+(c.j+1)+' of '+n+(c.re?' · again':'');
       tag.textContent='Test · '+where(s3.p)+' · '+TM[s3.m];
       L.textContent='Back'; test(s3);
+    } else if(c.k==='stage'){
+      var sts=Ls.steps.map(function(x,j){ return [x,j]; }).filter(function(x){ return x[0].p===c.p; });
+      nEl.textContent='Step '+(c.j+1)+' of '+n;
+      tag.textContent='Stage · '+where(c.p);
+      body.innerHTML='<div class="lsx-h">'+partName(c.p)+': how it goes</div>'+slim(c.p)+'<ol class="lsx-stage">'+sts.map(function(x){ return '<li><b>'+(x[0].mv||'Step')+'</b> '+x[0].h+(x[0].mv&&TMOVES[x[0].mv]?'<small>'+TMOVES[x[0].mv]+'</small>':'')+'</li>'; }).join('')+'</ol>';
+      L.textContent='Back'; R.textContent='Start '+partName(c.p).toLowerCase();
+    } else if(varyMode){
+      nEl.textContent='Done';
+      tag.textContent='Variations · '+probName(Ls.vb);
+      body.innerHTML='<div class="lsx-h">Variations done</div><div class="lsx-body"><p>These changed '+probName(Ls.vb)+' to show where its method stops working. They were not part of the problem.</p></div>'+relHTML(Ls);
+      L.textContent='Back to the problem'; R.textContent=relNext(Ls)?'Next: '+probName(TLSX[relNext(Ls)].vb):'All lessons';
     } else {
       nEl.textContent='Done';
-      tag.textContent='Exam lesson '+T+' · '+Ls.kind;
+      tag.textContent='Done · '+probName(Ls.vb);
+      var nv=Ls.steps.filter(function(x){ return x.p==='Vary it'; }).length;
+      body.innerHTML='<div class="lsx-h">'+probName(Ls.vb)+' is done</div><div class="lsx-body"><p>The route:</p><ol>'+routeHTML()+'</ol><p><b>Now by hand:</b> write the whole problem on paper without looking, then check it against '+(window.A&&A[Ls.worked]?'<a href="#a/'+Ls.worked+'">the worked page</a>':'the worked page')+'.</p></div>'+relHTML(Ls)+(nv?'<button type="button" class="lsx-varyb" data-vary="1">Variations: '+nv+' cards that change '+probName(Ls.vb)+' (not part of the problem)</button>':'');
+      L.textContent='Restart'; R.textContent=relNext(Ls)?'Next: '+probName(TLSX[relNext(Ls)].vb):'Next: lesson '+nextT(T);
+    }
+    if(false){
       var parts=Ls.steps.filter(function(s){ return s.p!=='Vary it'; }).map(function(s){ return '<li>'+(/^\(/.test(s.p)?'Part '+s.p+': ':s.p+': ')+s.h+'</li>'; }).join('');
       var same=(Ls.same||[]).filter(function(id){ return window.A&&A[id]; }).map(function(id){ return '<a class="lsx-chip" href="#a/'+id+'">'+esc0(A[id].title)+'</a>'; }).join('');
       body.innerHTML='<div class="lsx-h">You have built '+P+'</div><div class="lsx-body"><p>The route:</p><ol>'+parts+'</ol><p><b>Now do it by hand:</b> write the whole problem on paper without looking, then check it against '+(window.A&&A[Ls.worked]?'<a href="#a/'+Ls.worked+'">the worked page</a>':'the worked page')+'.</p><p><b>Vary it.</b> The same method answers these:</p><ul>'+Ls.vary.map(function(v){ return '<li>'+rf(v)+'</li>'; }).join('')+'</ul>'+(same?'<p><b>The same kind elsewhere</b> (each page has the problem, a breakdown and the solution):</p><div class="lsx-chips">'+same+'</div>':'')+'</div>';
@@ -7719,13 +7966,13 @@ var TLORDER = ['1','2','3','4','5','6','7','8'];
       if(s.m==='build'&&!body.querySelector('.lsx-bline .lsx-tile')){ check(); return; }
       if(s.m==='mc'||s.m==='order'){ body.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); if(s.m==='mc') body.querySelector('.lsx-opts button[data-j="0"]').classList.add('ok'); feedback(false,''); return; }
       check(); return; }
-    if(c.k==='end'){ start(nextT(T),false); return; }
+    if(c.k==='end'){ if(varyMode&&!relNext(TLSX[T])){ close(); location.hash='#q/lessons'; return; } start(relNext(TLSX[T])||nextT(T),false); return; }
     fwd(); });
   L.addEventListener('click',function(){ var c=seq[i];
     if(c.k==='intro'){ close(); location.hash='#q/lessons'; return; }
     if(c.k==='end'){ start(T,false); return; }
     if(i>0){ i--; show(); } });
-  card.addEventListener('click',function(e){ var v=e.target.closest('button[data-ver]'); if(v){ st.ver=v.getAttribute('data-ver'); save(); show(); return; } var a=e.target.closest('a'); if(a){ if(/^#/.test(a.getAttribute('href')||'')) close(); return; } var c=seq[i]; if(c&&c.k==='test'&&!answered&&S(T,c.j).m==='flip'&&!e.target.closest('button,input')) R.click(); });
+  card.addEventListener('click',function(e){ var vb=e.target.closest('button[data-vary]'); if(vb){ start(T,false,true); return; } var tb=e.target.closest('button[data-tl]'); if(tb){ start(tb.getAttribute('data-tl'),true); return; } var v=e.target.closest('button[data-ver]'); if(v){ st.ver=v.getAttribute('data-ver'); save(); show(); return; } var a=e.target.closest('a'); if(a){ if(/^#/.test(a.getAttribute('href')||'')) close(); return; } var c=seq[i]; if(c&&c.k==='test'&&!answered&&S(T,c.j).m==='flip'&&!e.target.closest('button,input')) R.click(); });
   aEl.addEventListener('click',function(e){ var a=e.target.closest('a'); if(a&&/^#/.test(a.getAttribute('href')||'')){ close(); return; } var b=e.target.closest('button[data-r]'); if(!b) return; var c=seq[i], s=TLSX[T].steps[c.j], r=+b.getAttribute('data-r'), k=hk(T,s); (st.h[k]=st.h[k]||[]).push([r,st.lastOk,Date.now()]); if(st.h[k].length>30) st.h[k]=st.h[k].slice(-30); if(r<=1&&again.indexOf(c.j)<0) again.push(c.j); save(); fwd(); });
   document.getElementById('lsxSetBtn').addEventListener('click',function(){ close(); location.hash='#q/lessons'; });
   var jEl=document.getElementById('lsxJump');
