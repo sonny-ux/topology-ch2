@@ -6827,7 +6827,9 @@ function showChain(c, orig){
   if (c.term) h += '<div class="qtype">' + c.steps.length + ' parts: the term, then what it means</div>';
   else if (c.two) h += '<div class="qtype">Two parts: the answer, then the reason</div>';
   else if (c.les){ h += '<div class="qtype">Lesson · how to do this kind of problem</div><div class="qpt">' + c.title + '</div>'; c._seen = {}; }
-  else h += '<div class="qtype">' + (SES.kind === 'lesson' ? 'Practice problem · ' + esc(String(c.src || '')) : 'Multi-part problem') + '</div><div class="qpt">' + c.title + '</div><div class="qprob">' + wiki(c.q) + '</div>' + glossHTML(String(c.q || ''), c.link, (c._seen = {}), false);
+  else { var pid = c.link && A[c.link] && A[c.link].kind === 'problem' && window.probText ? c.link : null, pv = pid ? probText(pid) : '', pn = pv ? probParts(pv).order.length : 0;
+    h += '<div class="qtype">' + (pv ? probName(pid) + (probVerbatim(pid) ? ' · the problem, word for word' : ' · the problem') + (pn > 1 ? ' · ' + pn + ' parts, worked in order below' : ' · worked step by step below') : SES.kind === 'lesson' ? 'Practice problem · ' + esc(String(c.src || '')) : 'Multi-part problem') + '</div><div class="qpt">' + c.title + '</div><div class="qprob">' + (pv || wiki(c.q)) + '</div>'; }
+  if (!c.term && !c.two && !c.les) h += '' + glossHTML(String(c.q || ''), c.link, (c._seen = {}), false);
   h += '<div id="qsteps"></div><button class="qidk" id="qidk">I don\'t know this part: teach me</button><div id="qfb"></div><button class="qgo" id="qgo" style="display:none">Next</button></div>';
   if (SES.kind === 'lesson' && LESSONS[+SES.sec]) h = h.replace(/<\/div>$/, sheetHTML(LESSONS[+SES.sec]) + '</div>');
   v.innerHTML = h; math(v); window.scrollTo(0, 0);
@@ -6840,10 +6842,11 @@ function runStep(){
   var box = document.getElementById('qsteps'), c = CHAIN.wrap, s = c.steps[CHAIN.k]; s._m = 0;
   box.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
   var d = document.createElement('div'); d.className = 'qstep';
-  d.innerHTML = '<div class="qtype">Part ' + (CHAIN.k + 1) + ' of ' + c.steps.length + ' · ' + (c.term && CHAIN.k ? 'Follow-up' : c.two && CHAIN.k === 1 ? 'Why?' : TYPE[s.t]) + '</div><div id="qbody"></div><div id="qsfb"></div>';
+  var isProb = c.link && A[c.link] && A[c.link].kind === 'problem' && window.probRecount, pl = function(k){ for (var j = k; j >= 0; j--){ var t = c.steps[j], L = t.pp || partLetter(t.q || t.h || ''); if (L) return L; } return null; }, curL = isProb ? pl(CHAIN.k) : null, prevL = isProb && CHAIN.k ? pl(CHAIN.k - 1) : null;
+  d.innerHTML = '<div class="qtype">' + (isProb ? probName(c.link) + ' · ' : '') + 'Step ' + (CHAIN.k + 1) + ' of ' + c.steps.length + (curL ? ' · part (' + curL + ')' : '') + ' · ' + (c.term && CHAIN.k ? 'Follow-up' : c.two && CHAIN.k === 1 ? 'Why?' : TYPE[s.t]) + '</div>' + (isProb ? probRecount(c.link, curL ? '(' + curL + ')' : '', !!curL && (CHAIN.k === 0 || curL !== prevL)) : '') + '<div id="qbody"></div><div id="qsfb"></div>';
   box.appendChild(d);
   if (s.t === 'mc') s.retry = true;
-  if (s.t === 'lr'){ d.className = 'qstep qlearnstep'; d.querySelector('.qtype').textContent = 'Learn'; var lb = document.getElementById('qbody'); lb.innerHTML = '<h3 class="qlh">' + s.h + '</h3><div class="qlearn">' + wiki(refs(s.b)) + '</div><button class="qgo" id="qlrgo">Got it</button>'; math(d); document.getElementById('qidk').style.display = 'none';
+  if (s.t === 'lr'){ d.className = 'qstep qlearnstep'; d.querySelector('.qtype').textContent = (isProb ? probName(c.link) + ' · ' : '') + 'Learn' + (curL ? ' · for part (' + curL + ')' : ''); var lb = document.getElementById('qbody'); lb.innerHTML = '<h3 class="qlh">' + s.h + '</h3><div class="qlearn">' + wiki(refs(s.b)) + '</div><button class="qgo" id="qlrgo">Got it</button>'; math(d); document.getElementById('qidk').style.display = 'none';
     document.getElementById('qlrgo').onclick = function(){ this.remove(); if (CHAIN.k + 1 < CHAIN.wrap.steps.length){ CHAIN.k++; runStep(); } else finishChain(); };
     if (CHAIN.k) d.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
   ({mc: renderMC, tf: renderTF, cz: renderCZ, od: renderOD, mt: renderMT})[s.t](s, document.getElementById('qbody'));
@@ -7147,6 +7150,33 @@ window.quizRoute = function(hsh, v){
 })();
 window.addEventListener('hashchange', route);
 window.addEventListener('load', route);
+</script>
+<script>
+// "The problem says": every card that works a problem quotes the problem's own words for the part being worked.
+function probText(id){ if (typeof VERBATIM === 'object' && VERBATIM[id]) return VERBATIM[id]; var a = A[id]; if (!a) return ''; var s = (a.sections || []).filter(function(x){ return x[0] === 'The problem'; })[0]; return s ? String(s[1]).replace(/<p class="foot">[\s\S]*?<\/p>/, '') : (a.lede ? '<p>' + a.lede + '</p>' : ''); }
+function probVerbatim(id){ var a = A[id]; return !!((typeof VERBATIM === 'object' && VERBATIM[id]) || (a && (a.sections || []).some(function(x){ return x[0] === 'The problem'; }))); }
+function probName(id){ var a = A[id]; return a ? String(a.title).split(' · ')[0] : id; }
+function probParts(html){ var re = /<(p|li)>\s*(?:<[^>]+>\s*)*\(([a-h])\)/g, m, at = [], out = {setup: html, parts: {}, order: []};
+  while ((m = re.exec(html))) at.push([m.index, m[2]]);
+  if (!at.length) return out;
+  out.setup = html.slice(0, at[0][0]);
+  at.forEach(function(x, k){ var t = html.slice(x[0], k + 1 < at.length ? at[k + 1][0] : html.length); out.parts[x[1]] = t; out.order.push(x[1]); });
+  return out; }
+function partLetter(p){ var m = String(p || '').match(/^\s*(?:<[^>]+>\s*)*(?:Part\s*)?\(([a-h])\)/i); return m ? m[1].toLowerCase() : null; }
+// id: problem page; part: '(b)', 'Vary it', or a label; open: show the quote unfolded
+function probRecount(id, part, open, stepLabel){
+  var html = probText(id); if (!html) return '';
+  var P = probParts(html), L = partLetter(part), nm = probName(id), vary = part === 'Vary it';
+  var head, quote;
+  if (vary){ head = 'Vary it · a changed version of ' + nm + ', not one of its parts'; quote = html; }
+  else if (L && P.parts[L]){ head = nm + ', part (' + L + ') · what the problem says' + (P.order.length > 1 ? ' (part ' + (P.order.indexOf(L) + 1) + ' of ' + P.order.length + ')' : ''); quote = (P.setup.replace(/<[^>]+>/g, '').trim() ? '<div class="prc-set">' + P.setup + '</div>' : '') + '<div class="prc-part">' + P.parts[L] + '</div>'; }
+  else { head = nm + (part && !/^\(/.test(part) ? ' · ' + part.toLowerCase() + ' step' : '') + ' · what the problem says'; quote = html; }
+  var whole = (L && P.parts[L] && P.order.length > 1) ? '<details class="prc-all"><summary>The whole problem, all ' + P.order.length + ' parts</summary>' + P.order.map(function(k){ return '<div class="' + (k === L ? 'prc-on' : 'prc-off') + '">' + P.parts[k] + '</div>'; }).join('') + '</details>' : '';
+  return '<details class="prc"' + (open ? ' open' : '') + '><summary>' + (stepLabel ? '<span class="prc-step">' + stepLabel + '</span>' : '') + '<span class="prc-ar"></span>' + head + '</summary><div class="prc-q">' + quote + whole + '<a class="prc-go" href="#a/' + id + '">Open ' + nm + ' worked in full</a></div></details>';
+}
+(function(){ var css = document.createElement('style'); css.textContent =
+  '.prc{border:1px solid var(--border);border-left:4px solid var(--accent,#6b8fd6);border-radius:0 10px 10px 0;background:var(--card2,var(--card));margin:0 0 12px;padding:0;} .prc>summary{cursor:pointer;list-style:none;padding:8px 12px;font:600 13px -apple-system,system-ui,sans-serif;color:var(--text2);} .prc>summary::-webkit-details-marker{display:none;} .prc-ar:before{content:"▸ ";} .prc[open] .prc-ar:before{content:"▾ ";} .prc-step{display:block;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:2px;} .prc-q{padding:0 12px 10px;font-size:16px;line-height:1.5;} .prc-q p{margin:4px 0;} .prc-set{color:var(--text2);} .prc-part{font-weight:500;} .prc-part p{margin:4px 0;} .prc-all{margin-top:8px;} .prc-all summary{cursor:pointer;font:13px -apple-system,system-ui,sans-serif;color:var(--text2);} .prc-off{opacity:.55;} .prc-on{border-left:3px solid var(--accent,#6b8fd6);padding-left:8px;} .prc-go{display:inline-block;margin-top:8px;font:13px -apple-system,system-ui,sans-serif;}';
+  document.head.appendChild(css); })();
 </script>
 <div class="fcx" id="lsx" hidden role="dialog" aria-label="Exam lessons">
   <div class="fcx-top"><button type="button" class="fcx-x" id="lsxClose" aria-label="Close">×</button><button type="button" class="fcx-n lsx-nbtn" id="lsxN" aria-label="Jump to a card"></button><button type="button" id="lsxSetBtn">All lessons</button></div>
@@ -7662,6 +7692,7 @@ var TLORDER = ['1','2','3','4','5','6','7','8'];
       body.innerHTML='<div class="lsx-h">You have built '+P+'</div><div class="lsx-body"><p>The route:</p><ol>'+parts+'</ol><p><b>Now do it by hand:</b> write the whole problem on paper without looking, then check it against '+(window.A&&A[Ls.worked]?'<a href="#a/'+Ls.worked+'">the worked page</a>':'the worked page')+'.</p><p><b>Vary it.</b> The same method answers these:</p><ul>'+Ls.vary.map(function(v){ return '<li>'+rf(v)+'</li>'; }).join('')+'</ul>'+(same?'<p><b>The same kind elsewhere</b> (each page has the problem, a breakdown and the solution):</p><div class="lsx-chips">'+same+'</div>':'')+'</div>';
       L.textContent='Restart'; R.textContent='Next: lesson '+nextT(T);
     }
+    if((c.k==='learn'||c.k==='def'||c.k==='test')&&window.probRecount){ var sp=S(T,c.j); body.insertAdjacentHTML('afterbegin', probRecount(TLSX[T].vb, sp.p, c.k==='learn', 'Step '+(c.j+1)+' of '+n)); }
     render(body); st.pos[pk(T)]=i; st.last=T; save();
     if(st.fs){ if(dB.hidden) sheetSet(true); else if(dB.getAttribute('data-t')!==T) drawSheet(); else markSheet(); }
   }
