@@ -7171,7 +7171,7 @@ function probRecount(id, part, open, stepLabel){
   var head, quote;
   if (vary){ head = 'Vary it · a changed version of ' + nm + ', not one of its parts'; quote = html; }
   else if (L && P.parts[L]){ head = nm + ', part (' + L + ') · what the problem says' + (P.order.length > 1 ? ' (part ' + (P.order.indexOf(L) + 1) + ' of ' + P.order.length + ')' : ''); quote = (P.setup.replace(/<[^>]+>/g, '').trim() ? '<div class="prc-set">' + P.setup + '</div>' : '') + '<div class="prc-part">' + P.parts[L] + '</div>'; }
-  else { head = nm + (part && !/^\(/.test(part) ? ' · ' + part.toLowerCase() + ' step' : '') + ' · what the problem says'; quote = html; }
+  else { head = nm + ' · the problem, word for word'; quote = html; }
   var whole = (L && P.parts[L] && P.order.length > 1) ? '<details class="prc-all"><summary>The whole problem, all ' + P.order.length + ' parts</summary>' + P.order.map(function(k){ return '<div class="' + (k === L ? 'prc-on' : 'prc-off') + '">' + P.parts[k] + '</div>'; }).join('') + '</details>' : '';
   return '<details class="prc"' + (open ? ' open' : '') + '><summary>' + (stepLabel ? '<span class="prc-step">' + stepLabel + '</span>' : '') + '<span class="prc-ar"></span>' + head + '</summary><div class="prc-q">' + quote + whole + '<a class="prc-go" href="#a/' + id + '">Open ' + nm + ' worked in full</a></div></details>';
 }
@@ -7617,7 +7617,7 @@ var TLORDER = ['1','2','3','4','5','6','7','8'];
   var T=null, seq=[], i=0, answered=false, again=[];
   function nextT(t){ var j=TLORDER.indexOf(t); return TLORDER[(j+1)%TLORDER.length]; }
   function render(el){ if(window.renderMathInElement) renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); }
-  function rf(h){ return window.quizRefs?window.quizRefs(h):h; }
+  function rf(h){ h=window.quizRefs?window.quizRefs(h):h; return window.wiki?wiki(h):h; }
   function shuffle(a){ for(var j=a.length-1;j>0;j--){ var r=Math.floor(Math.random()*(j+1)); var t=a[j]; a[j]=a[r]; a[r]=t; } return a; }
   function esc0(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
   function defs(s){ return (s.d||[]).filter(function(x){ return TDEF[x]; }); }
@@ -7693,7 +7693,7 @@ var TLORDER = ['1','2','3','4','5','6','7','8'];
       body.innerHTML='<div class="lsx-h">You have built '+P+'</div><div class="lsx-body"><p>The route:</p><ol>'+parts+'</ol><p><b>Now do it by hand:</b> write the whole problem on paper without looking, then check it against '+(window.A&&A[Ls.worked]?'<a href="#a/'+Ls.worked+'">the worked page</a>':'the worked page')+'.</p><p><b>Vary it.</b> The same method answers these:</p><ul>'+Ls.vary.map(function(v){ return '<li>'+rf(v)+'</li>'; }).join('')+'</ul>'+(same?'<p><b>The same kind elsewhere</b> (each page has the problem, a breakdown and the solution):</p><div class="lsx-chips">'+same+'</div>':'')+'</div>';
       L.textContent='Restart'; R.textContent='Next: lesson '+nextT(T);
     }
-    if((c.k==='learn'||c.k==='def'||c.k==='test')&&window.probRecount){ var sp=S(T,c.j); body.insertAdjacentHTML('afterbegin', probRecount(TLSX[T].vb, sp.p, c.k==='learn', 'Step '+(c.j+1)+' of '+n)); }
+    if((c.k==='learn'||c.k==='def'||c.k==='test')&&window.probRecount){ var sp=S(T,c.j); body.insertAdjacentHTML('afterbegin', probRecount(TLSX[T].vb, sp.p, c.k!=='def', 'Step '+(c.j+1)+' of '+n)); }
     render(body); st.pos[pk(T)]=i; st.last=T; save();
     if(st.fs){ if(dB.hidden) sheetSet(true); else if(dB.getAttribute('data-t')!==T) drawSheet(); else markSheet(); }
   }
