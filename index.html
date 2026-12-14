@@ -892,7 +892,7 @@ A['gallery'] = {title: 'Gallery of spaces', kind: 'idea', where: 'Reference', pr
   lede: 'The standard and strange spaces of the course in one place, with what each one is good for. Most true-or-false questions are settled by testing them against this list.',
   sections: [
   ['How to use it', R`<p>When a claim says "every space with property $P$ has property $Q$", run through these spaces before trying to prove it; a counterexample usually appears in the first few ([[m-true-false]]). When proving, they show which hypotheses are really needed.</p>`],
-  ['At a glance', R`<table><tr><th>Space</th><th>Connected</th><th>Path conn.</th><th>Hausdorff</th><th>Metrizable</th></tr>
+  ['At a glance', R`<table><tr><th>Space</th><th>[[connected|Connected]]</th><th>[[path-connected|Path conn.]]</th><th>[[hausdorff|Hausdorff]]</th><th>[[metrizable|Metrizable]]</th></tr>
 <tr><td>[[ex-real-line|ℝ]], $[0,1]$, $\mathbb R^n$</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td>[[ex-rationals|ℚ]]</td><td>no</td><td>no</td><td>yes</td><td>yes</td></tr>
 <tr><td>$\mathbb R\setminus\{0\}$</td><td>no</td><td>no</td><td>yes</td><td>yes</td></tr>
@@ -1790,7 +1790,7 @@ A['connected'].sections.push(['Connected versus Hausdorff', R`<p><b>They are not
 <tr><td>Must $U\cup V=X$?</td><td><b>No</b>: points may be left out</td><td><b>Yes</b>: every point must land in one</td></tr>
 <tr><td>Scale</td><td>local: two points</td><td>global: the whole space</td></tr></table>
 <p><b>The one-word difference is "cover".</b> In $\mathbb R$, the sets $U=(-\infty,\tfrac12)$ and $V=(\tfrac12,\infty)$ separate the points $0$ and $1$ (Hausdorff), but they are not a separation of $\mathbb R$, since $U\cup V$ misses $\tfrac12$. Every split of $\mathbb R$ into two disjoint open sets leaves some point out; that is what connected means.</p>
-<table><tr><th></th><th>Hausdorff</th><th>Not Hausdorff</th></tr>
+<table><tr><th></th><th>[[hausdorff|Hausdorff]]</th><th>Not [[hausdorff|Hausdorff]]</th></tr>
 <tr><td><b>Connected</b></td><td>$\mathbb R$, $[0,1]$</td><td>$\{0,1\}$ with open sets $\varnothing,\{0\},X$ ([[hw8-q4]]): the only open set containing $1$ is $X$</td></tr>
 <tr><td><b>Not connected</b></td><td>$\{0,1\}$ discrete ([[hw8-q1]]); $\mathbb R\setminus\{0\}$</td><td>$\{a,b,c\}$ with open sets $\varnothing,\{a,b\},\{c\},X$: $\{a,b\},\{c\}$ split it, but $a,b$ cannot be separated</td></tr></table>
 <p><b>The grain of truth.</b> More open sets make Hausdorff easier and connectedness harder: the [[ex-discrete|discrete]] topology is Hausdorff and as disconnected as possible; the [[ex-indiscrete|indiscrete]] topology is connected and not Hausdorff. They pull in opposite directions along the coarse-to-fine scale ([[finer-coarser]]), but the thresholds differ, so a space such as $\mathbb R$ can have enough open sets to separate points without having enough to split the whole space.</p>`]);
@@ -4132,7 +4132,7 @@ $$f^{-1}(B)=\{0\}.$$
 <p><b>Example: $\mathbb Q$, the contrast.</b> In the rationals ([[ex-rationals|ℚ]]), the set $U=\mathbb Q\cap(-\infty,\sqrt2)$ is open in $\mathbb Q$ (an open interval intersected with $\mathbb Q$). It is also closed in $\mathbb Q$, because its complement $\mathbb Q\cap(\sqrt2,\infty)$ is open too: since $\sqrt2$ is not rational, no rational is left over at the cut. So $U$ is open <em>and</em> closed, it is neither empty nor all of $\mathbb Q$, and $\mathbb Q$ is not connected. The same cut in $\mathbb R$ fails: $(-\infty,\sqrt2)$ and $(\sqrt2,\infty)$ miss the point $\sqrt2$, so they do not cover $\mathbb R$. The difference between the two lines is exactly the missing points of $\mathbb Q$; any irrational number gives such a cut.</p>
 <p><b>Why this is the same as "no separation".</b> If $U$ were open and closed, with $U\ne\varnothing$ and $U\ne X$, then $U$ and its complement $X\setminus U$ would both be open (the complement of a closed set is open), disjoint, nonempty, and would cover $X$: a separation. Conversely, each half of a separation is open, and closed because its complement, the other half, is open. A set that is open and closed is one half of a split.</p>
 <p><b>Indiscrete implies connected, not the other way.</b> In an indiscrete space the only nonempty open set is the whole space, so there is no second set to split with; every indiscrete space is connected. But connected spaces need not be indiscrete.</p>
-<table><tr><th>Space</th><th>Indiscrete</th><th>Connected</th></tr>
+<table><tr><th>Space</th><th>[[ex-indiscrete|Indiscrete]]</th><th>[[connected|Connected]]</th></tr>
 <tr><td>$\mathbb R$</td><td>no</td><td>yes</td></tr>
 <tr><td>$A=\{0,1\}$ in [[mt2-q4]]</td><td>yes</td><td>yes</td></tr>
 <tr><td>[[ex-sierpinski|Sierpiński space]]</td><td>no</td><td>yes</td></tr>
