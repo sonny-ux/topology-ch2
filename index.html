@@ -5542,7 +5542,7 @@ document.addEventListener('click', function(e){
 });
 // search: titles, summaries and text
 var IDX = Object.keys(A).map(function(id){ var a = A[id]; return {id: id, t: a.title.toLowerCase(), l: plain(a.lede).toLowerCase(), b: plain(JSON.stringify(a.sections || []) + JSON.stringify(a.steps || [])).toLowerCase()}; });
-function search(q){ q = q.trim().toLowerCase(); if (!q) return []; return IDX.map(function(e){ var s = e.t.indexOf(q) === 0 ? 0 : e.t.indexOf(q) >= 0 ? 1 : e.l.indexOf(q) >= 0 ? 2 : e.b.indexOf(q) >= 0 ? 3 : 9; return [s, e.id]; }).filter(function(x){ return x[0] < 9; }).sort(function(a, b){ return a[0] - b[0]; }).slice(0, 8).map(function(x){ return x[1]; }); }
+function search(q){ q = q.trim().toLowerCase(); if (!q) return []; return IDX.map(function(e){ var s = e.t.indexOf(q) === 0 ? 0 : e.t.indexOf(q) >= 0 ? 1 : e.l.indexOf(q) >= 0 ? 2 : e.b.indexOf(q) >= 0 ? 3 : 9; return [s, e.id, e.t.length]; }).filter(function(x){ return x[0] < 9; }).sort(function(a, b){ return a[0] - b[0] || a[2] - b[2]; }).slice(0, 8).map(function(x){ return x[1]; }); }
 var q = document.getElementById('q'), sg = document.getElementById('sugg');
 q.addEventListener('input', function(){ var r = search(q.value); sg.innerHTML = r.map(function(id){ return '<a href="#a/' + id + '"><span class="sk">' + KIND[A[id].kind] + '</span>' + A[id].title + '</a>'; }).join('') + (q.value ? '<a href="#" class="sall" data-all="1">All results, filters and sorting ›</a>' : ''); if (q.value && !r.length) sg.innerHTML = '<a href="#"><span class="sk">no match</span>Try another word, or Browse › Symbols</a>' + sg.innerHTML; sg.classList.toggle('on', !!q.value); if (window.innerWidth <= 700) sg.style.top = (q.getBoundingClientRect().bottom + 6) + 'px'; else sg.style.top = ''; });
 q.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ var r = search(q.value); if (r.length){ location.hash = 'a/' + r[0]; q.value = ''; sg.classList.remove('on'); q.blur(); } } if (e.key === 'Escape'){ q.value = ''; sg.classList.remove('on'); } });
@@ -8591,58 +8591,42 @@ document.addEventListener('keydown', function(e){ if (!document.getElementById('
 })();
 </script>
 <script>
-// ===== Search as a floating bubble (12/20/26): bottom right, rises above the keyboard, can be dragged anywhere (position kept).
-// Tap it: a search panel opens at the bottom with results above the box. "/" opens it on a keyboard; Escape closes.
+// ===== Search (12/20/26): a round button at the right of the top bar. Tap it: a search panel opens at the bottom, above the keyboard,
+// best result nearest the box, up to 8 results, and "All results" at the top of the list opens the full search room.
 (function(){ var css = document.createElement('style');
   css.textContent = '.toprow>.search{display:none!important;}'
-  + '#sfab{position:fixed;z-index:80;width:54px;height:54px;border-radius:50%;border:none;background:var(--acc,#8fb8ff);color:#0d1626;box-shadow:0 6px 20px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}'
-  + '#sfab svg{width:24px;height:24px;pointer-events:none;} #sfab::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid var(--acc,#8fb8ff);opacity:0;transform:scale(.8);pointer-events:none;} #sfab.hold::after{opacity:1;transform:scale(1);transition:transform .55s linear,opacity .15s;} #sfab{-webkit-touch-callout:none;} #sfab.drag{opacity:.85;transform:scale(1.08);} body.sopen #sfab{display:none;}'
+  + '#sfab{flex:none;width:36px;height:36px;border-radius:50%;border:none;background:var(--acc,#8fb8ff);color:#0d1626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin-left:auto;-webkit-tap-highlight-color:transparent;}'
+  + '#sfab svg{width:18px;height:18px;pointer-events:none;} body.fpon #sfab{visibility:hidden;}'
   + '#sbox{position:fixed;left:0;right:0;z-index:90;display:none;flex-direction:column-reverse;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border2);box-shadow:0 -10px 30px rgba(0,0,0,.35);max-width:760px;margin:0 auto;}'
   + 'body.sopen #sbox{display:flex;} #sbox .srow{display:flex;gap:8px;align-items:center;} #sbox .search{display:block!important;flex:1;position:static;}'
   + '#sbox #q{font-size:17px;padding:11px 14px;border-radius:24px;background:var(--card);color:var(--text);border:1px solid var(--border2);}'
   + '#sbox .sx{border:none;background:transparent;color:var(--muted);font:15px -apple-system,system-ui,sans-serif;padding:8px;cursor:pointer;}'
-  + 'html body #sbox #sugg{position:static!important;top:auto!important;left:auto;right:auto;min-width:0;max-height:55vh;box-shadow:none;}'
+  + 'html body #sbox #sugg{position:static!important;top:auto!important;left:auto;right:auto;min-width:0;max-height:min(60vh,460px);box-shadow:none;}'
+  + 'html body #sbox #sugg.on{display:flex;flex-direction:column-reverse;} html body #sbox #sugg a{flex:none;padding:11px 12px;border-bottom:none;border-top:1px solid var(--border);} html body #sbox #sugg a:first-child{border-top:none;}'
+  + 'html body #sbox #sugg a.sall{order:-1;text-align:center;color:var(--acc,#8fb8ff);font:600 13px -apple-system,system-ui,sans-serif;}'
   + '#sbg{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.35);display:none;} body.sopen #sbg{display:block;}';
   document.head.appendChild(css);
-  var srch = document.querySelector('.toprow>.search'), q = document.getElementById('q');
+  var row = document.querySelector('.toprow'), srch = row.querySelector('.search'), q = document.getElementById('q');
   var box = document.createElement('div'); box.id = 'sbox'; box.innerHTML = '<div class="srow"></div>'; document.body.appendChild(box);
   var bg = document.createElement('div'); bg.id = 'sbg'; document.body.appendChild(bg);
   box.querySelector('.srow').appendChild(srch); var x = document.createElement('button'); x.type = 'button'; x.className = 'sx'; x.textContent = 'Close'; box.querySelector('.srow').appendChild(x);
-  // the results sit above the box: move the list out of the input's wrapper so column-reverse puts it on top
   var sg = document.getElementById('sugg'); box.appendChild(sg); srch.style.position = 'static';
   var fab = document.createElement('button'); fab.id = 'sfab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Search');
-  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
-  document.body.appendChild(fab);
-  var pos = null; try { pos = JSON.parse(localStorage.getItem('tg-sfab') || 'null'); } catch(e){}
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+  row.appendChild(fab);
+  // the panel sits on the keyboard: only its offset moves, and only while typing
   function kb(){ var v = window.visualViewport, a = document.activeElement; if (!v || !a || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) return 0; var k = window.innerHeight - v.height - v.offsetTop; return k > 120 ? k : 0; }
-  var lastK = -1; function placeIfKb(){ var k = kb(); if (k !== lastK){ lastK = k; place(); } }
-  function place(){ var k = kb(), r = pos ? pos.r : 16, b = pos ? pos.b : 88;
-    r = Math.min(Math.max(6, r), window.innerWidth - 60); b = Math.min(Math.max(6, b), window.innerHeight - 120);
-    fab.style.right = r + 'px'; fab.style.bottom = (b + k) + 'px'; box.style.bottom = k + 'px'; }
-  place(); window.addEventListener('resize', place);
-  if (window.visualViewport){ visualViewport.addEventListener('resize', placeIfKb); }
-  document.addEventListener('focusin', function(){ setTimeout(placeIfKb, 300); }); document.addEventListener('focusout', function(){ setTimeout(placeIfKb, 100); });
+  function place(){ box.style.bottom = kb() + 'px'; }
+  place(); window.addEventListener('resize', place); if (window.visualViewport) visualViewport.addEventListener('resize', place);
+  document.addEventListener('focusin', function(){ setTimeout(place, 300); }); document.addEventListener('focusout', function(){ setTimeout(place, 100); });
   function open(){ window._sOpenAt = Date.now(); document.body.classList.add('sopen'); place(); q.focus(); }
   function close(){ document.body.classList.remove('sopen'); q.value = ''; sg.classList.remove('on'); q.blur(); }
   window.searchOpen = open;
+  fab.addEventListener('click', function(e){ e.stopPropagation(); open(); });
   x.onclick = close; bg.onclick = function(){ if (Date.now() - (window._sOpenAt || 0) > 400) close(); }; window.addEventListener('hashchange', close);
   sg.addEventListener('click', function(){ setTimeout(close, 0); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.body.classList.contains('sopen')) close();
     if (e.key === '/' && !/input|textarea|select/i.test(e.target.tagName) && !e.target.isContentEditable){ e.preventDefault(); open(); } });
-  // drag: hold and move more than a few pixels; a plain tap opens search
-  var st = null;
-  // press and hold (half a second, without moving): full search, the Browse page with filters and sorting
-  var holdT = null;
-  function full(){ fab.dataset.moved = '1'; fab.classList.remove('hold'); st = null; if (window.openFind) openFind('browse', ''); }
-  fab.addEventListener('pointerdown', function(e){ st = {x: e.clientX, y: e.clientY, r: parseFloat(fab.style.right), b: parseFloat(fab.style.bottom) - kb(), moved: false}; fab.setPointerCapture(e.pointerId);
-    fab.classList.add('hold'); clearTimeout(holdT); holdT = setTimeout(full, 550); });
-  fab.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  fab.addEventListener('pointermove', function(e){ if (!st) return; var dx = e.clientX - st.x, dy = e.clientY - st.y;
-    if (!st.moved && Math.abs(dx) + Math.abs(dy) < 8) return; if (!st.moved){ clearTimeout(holdT); fab.classList.remove('hold'); } st.moved = true; fab.classList.add('drag'); pos = {r: st.r - dx, b: st.b - dy}; place(); });
-  fab.addEventListener('pointerup', function(){ clearTimeout(holdT); fab.classList.remove('hold'); if (!st) return; var m = st.moved; st = null; fab.classList.remove('drag');
-    if (m){ fab.dataset.moved = '1'; try { localStorage.setItem('tg-sfab', JSON.stringify(pos)); } catch(e){} } });
-  fab.addEventListener('click', function(e){ e.stopPropagation(); if (fab.dataset.moved){ delete fab.dataset.moved; return; } open(); });
-  fab.addEventListener('pointercancel', function(){ clearTimeout(holdT); fab.classList.remove('hold'); st = null; fab.classList.remove('drag'); });
 })();
 </script>
 <script>
