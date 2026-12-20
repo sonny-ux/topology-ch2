@@ -3764,6 +3764,7 @@ function atlasRoute(hsh, v){
   var fam = function(id){ return G.FAM.filter(function(f){ return f[0] === id; })[0]; };
   if (!p[1]){ // ---- level 0: the four kinds
     h += '<h1 class="atitle">Atlas</h1><p class="alede">Topology has four kinds of thing: <b>spaces</b>, the <b>constructions</b> that make new spaces from old, the <b>maps</b> between them, and the <b>properties</b> spaces have. Start from a kind and zoom in.</p>';
+    h += '<a class="afindbtn" href="#atlas/find"><b>Find a space</b><span>pick properties it has or lacks; see which spaces fit, or why none can</span></a>';
     h += '<div class="akinds">' +
       '<a class="akind" href="#atlas/spaces"><div class="akpics">' + G.pic('S1') + G.pic('cantor') + G.pic('sine') + '</div><b>Spaces</b><span>' + X.S.length + ' spaces in 7 families</span></a>' +
       '<a class="akind" href="#atlas/c"><div class="akpics">' + ['sub', 'prod', 'quot'].map(function(k){ return G.icon(G.CP, k, '0 0 240 100'); }).join('') + '</div><b>Constructions</b><span>cut out, multiply, glue, re-topologize</span></a>' +
@@ -3818,8 +3819,9 @@ function atlasRoute(hsh, v){
     Object.keys(N).forEach(function(s){ var c = N[s]; svg += '<a href="#atlas/s/' + s + '"><rect x="' + (c[0] - W / 2) + '" y="' + (c[1] - H / 2) + '" width="' + W + '" height="' + H + '" rx="8" fill="var(--card)" stroke="var(--border2)"/><svg x="' + (c[0] - W / 2 + 3) + '" y="' + (c[1] - H / 2 + 2) + '" width="' + (W - 6) + '" height="' + (H - 4) + '" viewBox="0 0 120 80" class="vfig">' + G.PI[s] + '</svg><text x="' + c[0] + '" y="' + (c[1] + H / 2 + 11) + '" font-size="10.5" text-anchor="middle" fill="var(--text2)">' + String(X.SP[s][1]).replace(/\$\\mathbb R\$/g, 'ℝ').replace(/\$\\mathbb Q\$/g, 'ℚ').replace(/\$\\mathbb Z\$/g, 'ℤ').replace(/\$\\mathbb R\^2\$/, 'ℝ²').replace(/\$\\mathbb R_\\ell\$/, 'ℝ_ℓ').replace(/\$\\mathbb R\^\\omega\$/, 'ℝ^ω').replace(/\$\[0,1\]\^2\$/, '[0,1]²').replace(/\$\\\{0,1\\\}\^\\omega\$/, '{0,1}^ω').replace(/\$\\\{0,1\\\}\$/, '{0,1}').replace(/\$S\^1\$/, 'S¹').replace(/\$/g, '').replace(/ finite complement/, ' cofinite') + '</text></a>'; });
     svg += '</svg>';
     h += crumb([['Family tree']]) + '<h1 class="atitle">The family tree</h1><p class="alede">Each arrow goes from a space to one made from it. The colour says how: <b style="color:var(--vb)">blue</b> cut out (subspace), <b style="color:var(--vo)">orange</b> multiplied (product), <b style="color:var(--vg)">green dashed</b> glued (quotient), <b style="color:var(--vr)">red</b> same set with a new topology. Tap any picture.</p>' + svg;
+  } else if (p[1] === 'find'){ h += crumb([['Find a space']]) + '<h1 class="atitle">Find a space</h1><p class="alede">Tap a property once for <b>has it</b>, again for <b>lacks it</b>, again to clear. The spaces that fit appear below.</p><div id="afind"></div>';
   } else { location.hash = '#atlas'; return; }
-  v.innerHTML = '<div class="aroot azoom">' + h + '</div>'; document.title = 'Atlas · Topology Reference Guide';
+  v.innerHTML = '<div class="aroot azoom">' + h + '</div>'; document.title = 'Atlas · Topology Reference Guide'; if (document.getElementById('afind')) atlasFind();
   var im = document.getElementById('atlasimp2'); if (im){ im.id = 'atlasimp'; var tmp = document.createElement('div'); tmp.id = 'atlas'; tmp.style.display = 'none'; v.appendChild(tmp); atlasInit(); tmp.remove();
     im.querySelectorAll('[data-p]').forEach(function(g){ g.onclick = function(ev){ ev.stopPropagation(); location.hash = '#atlas/p/' + g.dataset.p; }; }); im.querySelectorAll('.foot').forEach(function(f){ f.textContent = 'Tap a property to open its page.'; }); }
   math(v); window.scrollTo(0, 0);
@@ -8612,12 +8614,14 @@ document.addEventListener('keydown', function(e){ if (!document.getElementById('
   fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
   document.body.appendChild(fab);
   var pos = null; try { pos = JSON.parse(localStorage.getItem('tg-sfab') || 'null'); } catch(e){}
-  function kb(){ var v = window.visualViewport; return v ? Math.max(0, window.innerHeight - v.height - v.offsetTop) : 0; }
+  function kb(){ var v = window.visualViewport, a = document.activeElement; if (!v || !a || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) return 0; var k = window.innerHeight - v.height - v.offsetTop; return k > 120 ? k : 0; }
+  var lastK = -1; function placeIfKb(){ var k = kb(); if (k !== lastK){ lastK = k; place(); } }
   function place(){ var k = kb(), r = pos ? pos.r : 16, b = pos ? pos.b : 88;
     r = Math.min(Math.max(6, r), window.innerWidth - 60); b = Math.min(Math.max(6, b), window.innerHeight - 120);
     fab.style.right = r + 'px'; fab.style.bottom = (b + k) + 'px'; box.style.bottom = k + 'px'; }
   place(); window.addEventListener('resize', place);
-  if (window.visualViewport){ visualViewport.addEventListener('resize', place); visualViewport.addEventListener('scroll', place); }
+  if (window.visualViewport){ visualViewport.addEventListener('resize', placeIfKb); }
+  document.addEventListener('focusin', function(){ setTimeout(placeIfKb, 300); }); document.addEventListener('focusout', function(){ setTimeout(placeIfKb, 100); });
   function open(){ window._sOpenAt = Date.now(); document.body.classList.add('sopen'); place(); q.focus(); }
   function close(){ document.body.classList.remove('sopen'); q.value = ''; sg.classList.remove('on'); q.blur(); }
   window.searchOpen = open;
@@ -8640,6 +8644,37 @@ document.addEventListener('keydown', function(e){ if (!document.getElementById('
   fab.addEventListener('click', function(e){ e.stopPropagation(); if (fab.dataset.moved){ delete fab.dataset.moved; return; } open(); });
   fab.addEventListener('pointercancel', function(){ clearTimeout(holdT); fab.classList.remove('hold'); st = null; fab.classList.remove('drag'); });
 })();
+</script>
+<script>
+// ===== Find a space (12/20/26), in the manner of π-Base: choose properties a space has or lacks; the atlas lists the spaces that fit,
+// the ones that might (a value not settled in the atlas), and, when nothing fits, an implication that makes the request impossible.
+var AFIND = {}; try { AFIND = JSON.parse(localStorage.getItem('tg-afind') || '{}'); } catch(e){}
+function atlasFind(){ var X = ATLAS, G = ATLASV, root = document.getElementById('afind'); if (!root) return;
+  var want = Object.keys(AFIND).filter(function(p){ return X.PN[p]; });
+  var h = '<div class="afchips">' + X.P.map(function(p){ var st = AFIND[p[0]]; return '<button type="button" data-p="' + p[0] + '" class="afc' + (st === 1 ? ' y' : st === 0 ? ' n' : '') + '">' + (st === 1 ? '✓ ' : st === 0 ? '✗ not ' : '') + p[1] + '</button>'; }).join('') + '</div>';
+  if (want.length) h += '<button type="button" class="afclear">Clear all</button>';
+  var fit = [], maybe = [];
+  X.S.forEach(function(s){ var v = X.V[s[0]] || {}, ok = true, unk = [];
+    want.forEach(function(p){ var r = v[p]; if (!r) unk.push(p); else if ((r.v ? 1 : 0) !== AFIND[p]) ok = false; });
+    if (ok && !unk.length) fit.push(s[0]); else if (ok) maybe.push([s[0], unk]); });
+  function tile(id, note){ return '<a class="atile" href="#atlas/s/' + id + '">' + G.pic(id) + '<span>' + X.SP[id][1] + (note ? '<br><small>' + note + '</small>' : '') + '</span></a>'; }
+  if (!want.length) h += '<p class="afnote">All ' + X.S.length + ' spaces. Choose a property to narrow them down.</p><div class="atiles small">' + X.S.map(function(s){ return tile(s[0]); }).join('') + '</div>';
+  else {
+    var bad = X.IMP.filter(function(im){ return AFIND[im[1]] === 0 && im[0].every(function(q){ return AFIND[q] === 1; }); })[0];
+    if (bad) h += '<div class="afimp"><b>Impossible.</b> ' + bad[0].map(function(q){ return X.PN[q][1]; }).join(' + ') + ' ⇒ ' + X.PN[bad[1]][1] + ', so no space can be ' + bad[0].map(function(q){ return X.PN[q][1]; }).join(' and ') + ' without being ' + X.PN[bad[1]][1] + '.</div>';
+    h += '<h3 class="afh">Fits · ' + fit.length + '</h3>' + (fit.length ? '<div class="atiles small">' + fit.map(function(id){ return tile(id); }).join('') + '</div>' : '<p class="afnote">' + (bad ? 'None, as above.' : 'No space in the atlas has all of these. One may exist outside the course: π-Base (topology.pi-base.org) has hundreds of spaces.') + '</p>');
+    if (maybe.length) h += '<h3 class="afh">Might fit · ' + maybe.length + '</h3><p class="afnote">The atlas does not settle every property for these.</p><div class="atiles small">' + maybe.map(function(m){ return tile(m[0], 'unsettled: ' + m[1].map(function(q){ return X.PN[q][1]; }).join(', ')); }).join('') + '</div>'; }
+  root.innerHTML = h; math(root);
+  root.querySelectorAll('.afc').forEach(function(b){ b.onclick = function(){ var p = b.dataset.p, st = AFIND[p]; if (st === undefined) AFIND[p] = 1; else if (st === 1) AFIND[p] = 0; else delete AFIND[p]; try { localStorage.setItem('tg-afind', JSON.stringify(AFIND)); } catch(e){} atlasFind(); }; });
+  var c = root.querySelector('.afclear'); if (c) c.onclick = function(){ AFIND = {}; try { localStorage.removeItem('tg-afind'); } catch(e){} atlasFind(); }; }
+(function(){ var css = document.createElement('style');
+  css.textContent = '.afindbtn{display:block;margin:0 0 14px;padding:14px 16px;border-radius:12px;background:var(--def,#16233a);border:1px solid var(--defb,#5b8fd6);text-decoration:none;color:var(--text);} .afindbtn b{display:block;font:700 17px -apple-system,system-ui,sans-serif;color:var(--acc,#8fb8ff);} .afindbtn span{font:14px -apple-system,system-ui,sans-serif;color:var(--text2);}'
+  + '.afchips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 10px;} .afc{border:1px solid var(--border2);background:var(--card);color:var(--text2);border-radius:16px;padding:6px 12px;font:14px -apple-system,system-ui,sans-serif;cursor:pointer;}'
+  + '.afc.y{background:#1f3b2a;border-color:#5fae7a;color:#9fe0b4;} .afc.n{background:#3a2020;border-color:#d9776b;color:#f0aaa2;}'
+  + ':root[data-theme="light"] .afc.y{background:#e6f4ea;color:#256b3c;} :root[data-theme="light"] .afc.n{background:#fbe9e7;color:#9b3a2e;}'
+  + '.afclear{border:none;background:none;color:var(--muted);font:13px -apple-system,system-ui,sans-serif;cursor:pointer;padding:2px 0 8px;} .afh{font:700 13px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;}'
+  + '.afnote{font:14px -apple-system,system-ui,sans-serif;color:var(--text2);margin:6px 0 10px;} .afimp{margin:10px 0;padding:10px 12px;border-left:4px solid #d9776b;background:var(--card);border-radius:6px;font-size:15px;} .atile small{color:var(--muted);font-size:11px;}';
+  document.head.appendChild(css); })();
 </script>
 </body>
 </html>
