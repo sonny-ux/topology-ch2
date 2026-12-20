@@ -8594,7 +8594,7 @@ document.addEventListener('keydown', function(e){ if (!document.getElementById('
 (function(){ var css = document.createElement('style');
   css.textContent = '.toprow>.search{display:none!important;}'
   + '#sfab{position:fixed;z-index:80;width:54px;height:54px;border-radius:50%;border:none;background:var(--acc,#8fb8ff);color:#0d1626;box-shadow:0 6px 20px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}'
-  + '#sfab svg{width:24px;height:24px;pointer-events:none;} #sfab.drag{opacity:.85;transform:scale(1.08);} body.sopen #sfab{display:none;}'
+  + '#sfab svg{width:24px;height:24px;pointer-events:none;} #sfab::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid var(--acc,#8fb8ff);opacity:0;transform:scale(.8);pointer-events:none;} #sfab.hold::after{opacity:1;transform:scale(1);transition:transform .55s linear,opacity .15s;} #sfab{-webkit-touch-callout:none;} #sfab.drag{opacity:.85;transform:scale(1.08);} body.sopen #sfab{display:none;}'
   + '#sbox{position:fixed;left:0;right:0;z-index:90;display:none;flex-direction:column-reverse;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border2);box-shadow:0 -10px 30px rgba(0,0,0,.35);max-width:760px;margin:0 auto;}'
   + 'body.sopen #sbox{display:flex;} #sbox .srow{display:flex;gap:8px;align-items:center;} #sbox .search{display:block!important;flex:1;position:static;}'
   + '#sbox #q{font-size:17px;padding:11px 14px;border-radius:24px;background:var(--card);color:var(--text);border:1px solid var(--border2);}'
@@ -8627,13 +8627,18 @@ document.addEventListener('keydown', function(e){ if (!document.getElementById('
     if (e.key === '/' && !/input|textarea|select/i.test(e.target.tagName) && !e.target.isContentEditable){ e.preventDefault(); open(); } });
   // drag: hold and move more than a few pixels; a plain tap opens search
   var st = null;
-  fab.addEventListener('pointerdown', function(e){ st = {x: e.clientX, y: e.clientY, r: parseFloat(fab.style.right), b: parseFloat(fab.style.bottom) - kb(), moved: false}; fab.setPointerCapture(e.pointerId); });
+  // press and hold (half a second, without moving): full search, the Browse page with filters and sorting
+  var holdT = null;
+  function full(){ fab.dataset.moved = '1'; fab.classList.remove('hold'); st = null; if (window.openFind) openFind('browse', ''); }
+  fab.addEventListener('pointerdown', function(e){ st = {x: e.clientX, y: e.clientY, r: parseFloat(fab.style.right), b: parseFloat(fab.style.bottom) - kb(), moved: false}; fab.setPointerCapture(e.pointerId);
+    fab.classList.add('hold'); clearTimeout(holdT); holdT = setTimeout(full, 550); });
+  fab.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   fab.addEventListener('pointermove', function(e){ if (!st) return; var dx = e.clientX - st.x, dy = e.clientY - st.y;
-    if (!st.moved && Math.abs(dx) + Math.abs(dy) < 8) return; st.moved = true; fab.classList.add('drag'); pos = {r: st.r - dx, b: st.b - dy}; place(); });
-  fab.addEventListener('pointerup', function(){ if (!st) return; var m = st.moved; st = null; fab.classList.remove('drag');
+    if (!st.moved && Math.abs(dx) + Math.abs(dy) < 8) return; if (!st.moved){ clearTimeout(holdT); fab.classList.remove('hold'); } st.moved = true; fab.classList.add('drag'); pos = {r: st.r - dx, b: st.b - dy}; place(); });
+  fab.addEventListener('pointerup', function(){ clearTimeout(holdT); fab.classList.remove('hold'); if (!st) return; var m = st.moved; st = null; fab.classList.remove('drag');
     if (m){ fab.dataset.moved = '1'; try { localStorage.setItem('tg-sfab', JSON.stringify(pos)); } catch(e){} } });
   fab.addEventListener('click', function(e){ e.stopPropagation(); if (fab.dataset.moved){ delete fab.dataset.moved; return; } open(); });
-  fab.addEventListener('pointercancel', function(){ st = null; fab.classList.remove('drag'); });
+  fab.addEventListener('pointercancel', function(){ clearTimeout(holdT); fab.classList.remove('hold'); st = null; fab.classList.remove('drag'); });
 })();
 </script>
 </body>
