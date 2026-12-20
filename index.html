@@ -8662,5 +8662,52 @@ function atlasFind(){ var X = ATLAS, G = ATLASV, root = document.getElementById(
   + '.afnote{font:14px -apple-system,system-ui,sans-serif;color:var(--text2);margin:6px 0 10px;} .afimp{margin:10px 0;padding:10px 12px;border-left:4px solid #d9776b;background:var(--card);border-radius:6px;font-size:15px;} .atile small{color:var(--muted);font-size:11px;}';
   document.head.appendChild(css); })();
 </script>
+<script>
+// ===== Looks (12/20/26): switchable visual layers over the same build. "Plain" is stripped down: one surface, thin rules,
+// no colour blocks, small-caps section labels. The Aa button in the top bar switches looks; the choice is kept per browser.
+(function(){ var LOOKS = ['plain', 'color'], P = 'html[data-look="plain"]';
+  var css = document.createElement('style'); css.id = 'look-plain';
+  css.textContent = [
+  P + '{--bg:#111213;--surf:#111213;--card:#111213;--card2:#18191b;--border:#26282b;--border2:#34373c;--text:#e4e2dd;--text2:#b9b6af;--muted:#7f7d78;--link:#a9bfe3;--acc:#a9bfe3;--acc2:#a9bfe3;--bar:#111213;--bartext:#e4e2dd;}',
+  P + '[data-theme="light"]{--bg:#fff;--surf:#fff;--card:#fff;--card2:#f6f5f2;--border:#ebe9e4;--border2:#d6d3cc;--text:#161616;--text2:#3d3d3d;--muted:#86837c;--link:#1f4a86;--acc:#1f4a86;--acc2:#1f4a86;--bar:#fff;--bartext:#161616;}',
+  P + ' body{background:var(--bg);}',
+  P + ' body *{box-shadow:none!important;}',
+  /* top bar: flat, text buttons */
+  P + ' body .top{background:var(--bg);border-bottom:1px solid var(--border);}',
+  P + ' body .top .tb{border:none!important;background:transparent!important;color:var(--text2);padding:4px 7px;font-weight:500;}',
+  P + ' body .top .tb:hover{color:var(--text);}',
+  P + ' body #sfab{background:transparent;color:var(--text);border:1px solid var(--border2);}',
+  /* headings */
+  P + ' body .meta{color:var(--muted);font-weight:500;}',
+  P + ' body h1{border-bottom:none;font-weight:400;padding-bottom:0;margin-bottom:18px;}',
+  P + ' body .lede{border-left:none;padding-left:0;color:var(--text2);}',
+  P + ' body details.sec>summary{font:600 12px/1.3 -apple-system,system-ui,sans-serif!important;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)!important;border-bottom:none;padding:6px 0;margin:6px 0 4px;}',
+  P + ' body details.sec>summary::before{content:none!important;}',
+  P + ' body details.sec{margin-top:22px;}',
+  /* typed boxes become a thin rule */
+  P + ' body details.sec.k-def>.secb,' + P + ' body details.sec.k-thm>.secb,' + P + ' body details.sec.k-prob>.secb,' + P + ' body details.sec.k-sol>.secb,' + P + ' body details.sec.k-key>.secb{background:transparent!important;border-left:2px solid var(--border2)!important;border-radius:0;padding:2px 0 2px 14px;}',
+  P + ' body details.sec.k-def>.secb{border-left-color:var(--text2)!important;}',
+  /* lists, steps, folds */
+  P + ' body .secb ul.facts>li{border-bottom:none;padding:5px 0 5px 14px;} ' + P + ' body .secb ul.facts>li::before{background:var(--muted);width:4px;height:4px;top:17px;}',
+  P + ' body .steps>li::before{border:none;color:var(--muted);font-weight:500;}',
+  P + ' body .steps details summary::after,' + P + ' body .facts details.qp>summary{color:var(--muted)!important;}',
+  P + ' body .facts .qpb{border-left:1px solid var(--border2)!important;}',
+  P + ' body .stepex{background:transparent;border-left:1px solid var(--border2);border-radius:0;}',
+  /* cards, chips, tiles */
+  P + ' body .chip{background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:3px;}',
+  P + ' body .akind,' + P + ' body .atile,' + P + ' body .afindbtn,' + P + ' body .card,' + P + ' body .qcard{background:transparent!important;border:1px solid var(--border)!important;border-radius:4px!important;}',
+  P + ' body .afc{background:transparent;border-radius:3px;}',
+  P + ' body #sbox{border-top:1px solid var(--border);} ' + P + ' body #sbox #q{border-radius:4px;} ' + P + ' body #sbox #sugg{border-radius:4px;}',
+  P + ' body a.wl{color:var(--link);}'
+  ].join('\n');
+  document.head.appendChild(css);
+  var look = localStorage.getItem('tg-look') || 'plain'; if (LOOKS.indexOf(look) < 0) look = 'plain';
+  document.documentElement.setAttribute('data-look', look);
+  var b = document.createElement('button'); b.className = 'tb'; b.id = 'lookBtn'; b.type = 'button'; b.textContent = 'Aa'; b.title = 'Switch look';
+  b.setAttribute('aria-label', 'Switch look');
+  var t = document.getElementById('themeBtn'); t.parentNode.insertBefore(b, t);
+  b.onclick = function(){ look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]; document.documentElement.setAttribute('data-look', look); try { localStorage.setItem('tg-look', look); } catch(e){} };
+})();
+</script>
 </body>
 </html>
