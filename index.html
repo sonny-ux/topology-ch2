@@ -5726,6 +5726,36 @@ function satFig(){
   draw();
 }
 
+// ===== Hints before the solution: graded, one at a time. First the concepts and method the problem uses, then its key idea,
+// then each step of the breakdown as a one-line instruction (the step titles only, without their explanations).
+function padHints(id){ var a = A[id]; if (!a) return []; var H = [];
+  var pre = (a.pre || []).filter(function(x){ return A[x]; }), meth = [].concat(a.method || []).filter(function(x){ return A[x]; });
+  if (pre.length || meth.length) H.push(['Tools', (pre.length ? '<p>Concepts it uses: ' + pre.map(function(x){ return '[[' + x + ']]'; }).join(', ') + '.</p>' : '') + (meth.length ? '<p>Method: ' + meth.map(function(x){ return '[[' + x + ']]'; }).join(', ') + '.</p>' : '')]);
+  (a.sections || []).forEach(function(x){ if (x[0] === 'Key idea' && x[1]) H.push(['Key idea', x[1]]); });
+  (a.sections || []).forEach(function(x){ if (!/^Breakdown/.test(x[0])) return; var re = /<summary>([\s\S]*?)<\/summary>/g, m;
+    while ((m = re.exec(x[1]))) H.push(['Step', '<p>' + m[1] + '</p>']); });
+  return H; }
+function padHintHtml(id){ var H = padHints(id); if (!H.length) return '';
+  var n = 0; try { n = +(localStorage.getItem('tg-hint-' + id) || 0); } catch(e){}
+  return '<button type="button" class="padsymt" id="padhintt" data-id="' + id + '" aria-expanded="false">Hints <span>▸</span></button><div class="padref padhint" id="padhint" hidden>' + padHintBody(id, n) + '</div>'; }
+function padHintBody(id, n){ var H = padHints(id), k = 0;
+  var h = '<p class="padnote">Open one at a time; the solution stays folded under "Solution and why".</p>' + H.slice(0, n).map(function(x){ var lab = x[0] === 'Step' ? 'Step ' + (++k) : x[0]; return '<div class="hint1"><b>' + lab + '</b>' + wiki(x[1]) + '</div>'; }).join('');
+  if (n < H.length) h += '<button type="button" class="hintnext" data-id="' + id + '">' + (n ? 'Next hint' : 'First hint') + ' (' + (n + 1) + ' of ' + H.length + ')</button>';
+  else h += '<p class="padnote">That is every hint. The full argument is under "Solution and why".</p>';
+  if (n) h += ' <button type="button" class="hintreset" data-id="' + id + '">Hide hints again</button>';
+  return h; }
+(function(){ var css = document.createElement('style');
+  css.textContent = '.padhint{padding:10px 12px;} .padhint .hint1{border-left:3px solid #d6a94f;padding:2px 0 2px 10px;margin:8px 0;} .padhint .hint1>b{display:block;font:700 12px -apple-system,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#d6a94f;} .padhint .hint1 p{margin:.25em 0;}'
+  + '.padhint .hintnext,.padhint .hintreset{border:1px solid var(--border2);background:var(--card);color:var(--text);border-radius:8px;padding:6px 12px;font:13px -apple-system,system-ui,sans-serif;cursor:pointer;margin-top:6px;} .padhint .hintnext{border-color:#d6a94f;color:#d6a94f;} .padhint .hintreset{color:var(--muted);}';
+  document.head.appendChild(css);
+  document.addEventListener('mousedown', function(e){ if (e.target.closest('#padhintt, .hintnext, .hintreset')) e.preventDefault(); });
+  document.addEventListener('click', function(e){ var t = e.target.closest('#padhintt');
+    if (t){ var p = document.getElementById('padhint'), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', on); t.querySelector('span').textContent = on ? '▾' : '▸'; if (on) math(p); return; }
+    var b = e.target.closest('.hintnext, .hintreset'); if (!b) return; var id = b.dataset.id, n = 0;
+    if (b.classList.contains('hintnext')){ try { n = +(localStorage.getItem('tg-hint-' + id) || 0); } catch(x){} n++; }
+    try { localStorage.setItem('tg-hint-' + id, String(n)); } catch(x){}
+    var p2 = document.getElementById('padhint'); p2.innerHTML = padHintBody(id, n); math(p2); });
+})();
 // ===== Write-up pad on each problem page: type the answer, put math between $ signs, see it rendered; saved on this device
 var PADSYM = [['$\\ldots$', '$ $', 1], ['display', '$$\n\n$$', 3], ['=', ' = ', 0, null, 'plain'], ['\\in', '\\in '], ['\\notin', '\\notin '], ['\\subseteq', '\\subseteq '], ['\\cup', '\\cup '], ['\\cap', '\\cap '], ['\\setminus', '\\setminus '],
   ['\\times', '\\times '], ['\\varnothing', '\\varnothing '], ['\\mathbb R', '\\mathbb R '], ['\\infty', '\\infty '], ['\\pi_1', '\\pi_1'], ['f^{-1}', '^{-1}'], ['\\overline{A}', '\\overline{', 0, '}'], ['x_n', '_{', 0, '}'], ['x^2', '^{', 0, '}'],
@@ -5750,7 +5780,7 @@ function padRefHtml(id){ var a = A[id]; if (!a) return ''; var ss = (a.sections 
     + panes.map(function(pn, i){ return '<div class="rpane"' + (i ? ' hidden' : '') + '>' + pn + '</div>'; }).join('') + '</div>'; }
 function padHtml(id){ return '<details class="sec pad" open><summary>Your write-up</summary><div class="secb">'
   + '<p class="padnote">Type your answer. Put math between dollar signs, like $\\pi_1(W)$, or use the buttons. It renders below as you type and is kept on this device.</p><p class="padnote">Shortcuts, as in Obsidian\'s Latex Suite: <b>mk</b> opens inline math, <b>dm</b> display math, <b>Tab</b> jumps to the next slot or out of the math; inside math, <b>@a</b> gives α (also @b @g @d @e @l @m @p @r @s @t @f @o, capitals @G @D @S @O) and <b>//</b> a fraction. A line starting with <b>#</b>, <b>##</b> or <b>###</b> is a heading; <b>**bold**</b> and <b>*italic*</b> work too.</p>'
-  + padRefHtml(id)
+  + padHintHtml(id) + padRefHtml(id)
   + '<button type="button" class="padsymt" id="padsymt" aria-expanded="true">Symbols <span>▾</span></button>'
   + '<div class="padbar" id="padbar">' + PADSYM.map(function(b, i){ return '<button type="button" data-p="' + i + '">' + (i === 0 ? 'inline math' : b[0] === 'display' ? 'display math' : '$' + b[0] + '$') + '</button>'; }).join('') + '</div>'
   + '<div class="padview" id="padview">View: <button type="button" data-v="below">Below</button><button type="button" data-v="side">Side by side</button><button type="button" data-v="pin">Pinned on top</button><button type="button" class="big" id="padbig" aria-pressed="false">⤢ Expand</button></div>'
