@@ -3914,7 +3914,7 @@ function focusSet(v){ try { localStorage.setItem('tg-focus', JSON.stringify(v));
 function focusHas(id){ return focusGet().indexOf(id) >= 0; }
 function focusToggle(id){ var v = focusGet(), k = v.indexOf(id); if (k >= 0) v.splice(k, 1); else v.unshift(id); focusSet(v); return k < 0; }
 function focusCount(){ var b = document.getElementById('focusBtn'); if (!b) return; var n = focusGet().length; b.innerHTML = '★' + (n ? '<span class="fcount">' + n + '</span>' : ''); }
-function focusList(){ var v = focusGet(); if (!v.length) return '<div class="fnone">Nothing marked yet. Open a page and tap ☆ Focus beside its title.</div>';
+function focusList(){ var v = focusGet(); if (!v.length) return '<div class="fnone">Nothing marked yet. Open a page and tap ☆ beside its title.</div>';
   return '<ul class="focuslist">' + v.map(function(id){ var a = A[id]; return '<li><a href="#a/' + id + '">' + a.title + '<span class="fk">' + KIND[a.kind] + ' · ' + (SECOF[id] || a.where) + '</span></a><button class="fx" data-unfocus="' + id + '" aria-label="Remove from focus">×</button></li>'; }).join('') + '</ul>'; }
 function focusPanel(show){ var p = document.getElementById('focusPanel'); if (!p){ p = document.createElement('div'); p.id = 'focusPanel'; document.body.appendChild(p); }
   if (show === false || (show === undefined && p.classList.contains('on'))){ p.classList.remove('on'); return; }
@@ -3922,7 +3922,7 @@ function focusPanel(show){ var p = document.getElementById('focusPanel'); if (!p
 document.addEventListener('click', function(e){
   var t = e.target;
   if (t.closest('#focusBtn')){ e.stopPropagation(); focusPanel(); return; }
-  var fb = t.closest('.focusbtn'); if (fb){ var on = focusToggle(fb.dataset.id); fb.classList.toggle('on', on); fb.textContent = on ? '★ Focusing' : '☆ Focus'; return; }
+  var fb = t.closest('.focusbtn'); if (fb){ var on = focusToggle(fb.dataset.id); fb.classList.toggle('on', on); fb.textContent = on ? '★' : '☆'; return; }
   var x = t.closest('[data-unfocus]'); if (x){ e.preventDefault(); e.stopPropagation(); var v = focusGet().filter(function(id){ return id !== x.dataset.unfocus; }); focusSet(v);
     if (x.closest('#focusPanel')) focusPanel(true); else if (location.hash === '' || location.hash === '#') route(); return; }
   if (t.closest('[data-clearfocus]')){ e.stopPropagation(); if (confirm('Clear every page from Focus?')){ focusSet([]); focusPanel(true); } return; }
@@ -3949,7 +3949,7 @@ function article(id){
   TRAIL = TRAIL.filter(function(x){ return x !== id; }); TRAIL.push(id); TRAIL = TRAIL.slice(-3); try { sessionStorage.setItem('tg-trail', JSON.stringify(TRAIL)); var r = JSON.parse(localStorage.getItem('tg-recent') || '[]').filter(function(x){ return x !== id; }); r.unshift(id); localStorage.setItem('tg-recent', JSON.stringify(r.slice(0, 12))); } catch(e){}
   var h = '<div class="trail"><a href="#">Home</a>' + TRAIL.slice(0, -1).map(function(t){ return '<span class="sep">›</span><a href="#a/' + t + '">' + A[t].title + '</a>'; }).join('') + '<span class="sep">›</span>' + a.title + '</div>';
   if (a.kind === 'problem') h += qswitch(id);
-  var fon = focusHas(id); h += '<div class="meta">' + KIND[a.kind] + ' · ' + (SECOF[id] || a.where) + '<button class="focusbtn' + (fon ? ' on' : '') + '" data-id="' + id + '" aria-pressed="' + fon + '">' + (fon ? '★ Focusing' : '☆ Focus') + '</button></div><h1>' + a.title + '</h1>' + ((a.sections && a.sections.length) || (a.steps && a.steps.length) ? '' : '<div class="lede">' + wiki(a.lede) + '</div>');
+  var fon = focusHas(id); h += '<div class="meta">' + KIND[a.kind] + ' · ' + (SECOF[id] || a.where) + '<button class="focusbtn' + (fon ? ' on' : '') + '" data-id="' + id + '" aria-pressed="' + fon + '">' + (fon ? '★' : '☆') + '</button></div><h1>' + a.title + '</h1>' + ((a.sections && a.sections.length) || (a.steps && a.steps.length) ? '' : '<div class="lede">' + wiki(a.lede) + '</div>');
   if (typeof ROLE !== 'undefined' && ROLE[id]) h += '<div class="role">In the whole picture: <b>' + ROLE[id][0] + '</b>. ' + ROLE[id][1] + ' ' + wiki('[[whole-picture|See how it fits →]]') + '</div>';
   if (a.steps) h += '<details class="sec" open><summary>Steps</summary><div class="secb"><ol class="steps">' + a.steps.map(function(s){ return '<li>' + (s[1] ? '<details><summary>' + wiki(s[0]) + '</summary><div class="why"><b>Why:</b> ' + wiki(s[1]) + '</div></details>' : wiki(s[0])) + '</li>'; }).join('') + '</ol></div></details>';
   var secs = (a.sections || []).slice();
