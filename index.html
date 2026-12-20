@@ -32,6 +32,9 @@ a{color:var(--link);}
 .tb{border:1px solid var(--border2);background:var(--card);color:var(--text2);border-radius:8px;padding:8px 10px;font:13px -apple-system,system-ui,sans-serif;cursor:pointer;}
 #sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--border2);border-radius:8px;overflow:hidden;display:none;z-index:60;}
 #sugg.on{display:block;}
+#sugg{max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;min-width:300px;}
+@media (max-width:440px){.toprow{gap:4px!important;} .toprow .tb{padding:6px 6px!important;font-size:11.5px!important;} .toprow .search{min-width:54px!important;} .toprow .logo{margin-right:0;}}
+@media (max-width:700px){#sugg{position:fixed;left:8px;right:8px;top:56px;min-width:0;box-shadow:0 10px 30px rgba(0,0,0,.4);} #themeBtn{font-size:0!important;} #themeBtn::before{content:"\25D0";font-size:14px;}}
 #sugg a{display:block;padding:9px 12px;text-decoration:none;border-bottom:1px solid var(--border);}
 #sugg a:last-child{border-bottom:none;}
 #sugg .sk{font:11px -apple-system,system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:8px;}
@@ -456,7 +459,7 @@ span.lsx-tile{display:inline-block;cursor:default}
   <a class="logo" href="#" aria-label="Home">𝒯</a>
   <div class="search"><input id="q" type="search" placeholder="Search the guide" autocomplete="off" aria-label="Search"><div id="sugg"></div></div>
   <button class="tb" id="focusBtn" aria-label="Pages you are focusing on" title="Focus">★</button>
-  <a class="tb" id="atlasBtn" href="#atlas" aria-label="Atlas of spaces" style="text-decoration:none;display:inline-flex;align-items:center">Atlas</a><a class="tb" id="quizBtn" href="#q" aria-label="Practice quiz" style="text-decoration:none;display:inline-flex;align-items:center">Quiz</a><button class="tb" id="findBtn" aria-label="Browse and symbols">Browse</button>
+  <a class="tb" id="atlasBtn" href="#atlas" aria-label="Atlas of spaces" style="text-decoration:none;display:inline-flex;align-items:center">Atlas</a><a class="tb" id="quizBtn" href="#q" aria-label="Practice quiz" style="text-decoration:none;display:inline-flex;align-items:center">Quiz</a><a class="tb" id="writeBtn" href="#w" aria-label="Write-up room" style="text-decoration:none;display:inline-flex;align-items:center">Write</a><button class="tb" id="findBtn" aria-label="Browse and symbols">Browse</button>
   <button class="tb" id="themeBtn" aria-label="Light or dark">Light</button>
 </div></div>
 <div class="wrap" id="view"></div>
@@ -3982,9 +3985,10 @@ function route(){ document.body.classList.remove('padside', 'padbig');
   if (hsh === 'atlas' || hsh.indexOf('atlas/') === 0){ atlasRoute(hsh, v); return; }
   if (hsh === 'q' || hsh.indexOf('q/') === 0){ quizRoute(hsh, v); return; }
   if (hsh.indexOf('a/') === 0){ var id = hsh.slice(2); v.innerHTML = article(id); document.title = (A[id] ? A[id].title + ' · ' : '') + 'Topology Reference Guide'; }
+  else if (hsh === 'w' || hsh.indexOf('w/') === 0){ v.innerHTML = roomPage(hsh.slice(2)); document.title = 'Write-up room · Topology Reference Guide'; }
   else if (hsh.indexOf('doc/') === 0){ v.innerHTML = docPage(+hsh.slice(4)); document.title = 'Document · Topology Reference Guide'; }
   else { v.innerHTML = home(); document.title = 'Topology Reference Guide'; }
-  math(v); window.scrollTo(0, 0); if (window.partLinks) partLinks(v); if (window.thmLinks) thmLinks(v); if (window.autoLink) autoLink(v); if (document.getElementById('qfig')) quotFig(); if (document.getElementById('satfig')) satFig(); if (document.getElementById('drill')) drill(); if (document.getElementById('atlas')) atlasInit(); if (document.getElementById('padin')) padInit(location.hash.slice(3)); if (document.getElementById('docview')) docInit(+location.hash.slice(5));
+  math(v); window.scrollTo(0, 0); if (window.partLinks) partLinks(v); if (window.thmLinks) thmLinks(v); if (window.autoLink) autoLink(v); if (document.getElementById('qfig')) quotFig(); if (document.getElementById('satfig')) satFig(); if (document.getElementById('drill')) drill(); if (document.getElementById('atlas')) atlasInit(); if (document.getElementById('padin')) padInit(location.hash.slice(3)); if (document.getElementById('docview')) docInit(+location.hash.slice(5)); if (document.getElementById('wroom') && window.roomInit) roomInit();
 }
 // ===== Work-throughs: the problem worked in order as connected prose, one idea per paragraph, teaching as it goes.
 (function(){ var css = document.createElement('style');
@@ -5543,7 +5547,7 @@ document.addEventListener('click', function(e){
 var IDX = Object.keys(A).map(function(id){ var a = A[id]; return {id: id, t: a.title.toLowerCase(), l: plain(a.lede).toLowerCase(), b: plain(JSON.stringify(a.sections || []) + JSON.stringify(a.steps || [])).toLowerCase()}; });
 function search(q){ q = q.trim().toLowerCase(); if (!q) return []; return IDX.map(function(e){ var s = e.t.indexOf(q) === 0 ? 0 : e.t.indexOf(q) >= 0 ? 1 : e.l.indexOf(q) >= 0 ? 2 : e.b.indexOf(q) >= 0 ? 3 : 9; return [s, e.id]; }).filter(function(x){ return x[0] < 9; }).sort(function(a, b){ return a[0] - b[0]; }).slice(0, 8).map(function(x){ return x[1]; }); }
 var q = document.getElementById('q'), sg = document.getElementById('sugg');
-q.addEventListener('input', function(){ var r = search(q.value); sg.innerHTML = r.map(function(id){ return '<a href="#a/' + id + '"><span class="sk">' + KIND[A[id].kind] + '</span>' + A[id].title + '</a>'; }).join('') + (q.value ? '<a href="#" class="sall" data-all="1">All results, filters and sorting ›</a>' : ''); if (q.value && !r.length) sg.innerHTML = '<a href="#"><span class="sk">no match</span>Try another word, or Browse › Symbols</a>' + sg.innerHTML; sg.classList.toggle('on', !!q.value); });
+q.addEventListener('input', function(){ var r = search(q.value); sg.innerHTML = r.map(function(id){ return '<a href="#a/' + id + '"><span class="sk">' + KIND[A[id].kind] + '</span>' + A[id].title + '</a>'; }).join('') + (q.value ? '<a href="#" class="sall" data-all="1">All results, filters and sorting ›</a>' : ''); if (q.value && !r.length) sg.innerHTML = '<a href="#"><span class="sk">no match</span>Try another word, or Browse › Symbols</a>' + sg.innerHTML; sg.classList.toggle('on', !!q.value); if (window.innerWidth <= 700) sg.style.top = (q.getBoundingClientRect().bottom + 6) + 'px'; else sg.style.top = ''; });
 q.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ var r = search(q.value); if (r.length){ location.hash = 'a/' + r[0]; q.value = ''; sg.classList.remove('on'); q.blur(); } } if (e.key === 'Escape'){ q.value = ''; sg.classList.remove('on'); } });
 sg.addEventListener('click', function(e){ var al = e.target.closest('[data-all]'); if (al){ e.preventDefault(); var v = q.value; q.value = ''; sg.classList.remove('on'); q.blur(); openFind('browse', v); return; } setTimeout(function(){ q.value = ''; sg.classList.remove('on'); }, 0); });
 document.addEventListener('click', function(e){ if (!e.target.closest('.search')) sg.classList.remove('on'); });
@@ -5751,7 +5755,7 @@ function padHtml(id){ return '<details class="sec pad" open><summary>Your write-
   + '<div class="padbar" id="padbar">' + PADSYM.map(function(b, i){ return '<button type="button" data-p="' + i + '">' + (i === 0 ? 'inline math' : b[0] === 'display' ? 'display math' : '$' + b[0] + '$') + '</button>'; }).join('') + '</div>'
   + '<div class="padview" id="padview">View: <button type="button" data-v="below">Below</button><button type="button" data-v="side">Side by side</button><button type="button" data-v="pin">Pinned on top</button><button type="button" class="big" id="padbig" aria-pressed="false">⤢ Expand</button></div>'
   + '<div class="padwork" id="padwork"><textarea id="padin" spellcheck="false" autocorrect="off" autocomplete="off" writingsuggestions="false" data-gramm="false" autocapitalize="sentences" placeholder="Let $W$ be open in $X \\times Y$. …"></textarea><div class="padprev" id="padprev"></div></div>'
-  + '<div class="padtools"><button type="button" id="padundo" aria-label="Undo">↶ Undo</button><button type="button" id="padredo" aria-label="Redo">↷ Redo</button><button type="button" id="padcopy">Copy text</button><button type="button" id="padpdf">Save as PDF</button><button type="button" id="padltx">LaTeX dictionary</button><button type="button" id="padadd">+ Add to document</button><a id="padopendoc" class="padlink" href="#">Open document</a><span id="padsaved"></span></div>'
+  + '<div class="padtools"><button type="button" id="padundo" aria-label="Undo">↶ Undo</button><button type="button" id="padredo" aria-label="Redo">↷ Redo</button><button type="button" id="padcopy">Copy text</button><button type="button" id="padpdf">Save as PDF</button><button type="button" id="padltx">LaTeX dictionary</button><button type="button" id="padadd">+ Add to document</button><a id="padopendoc" class="padlink" href="#">Open document</a><a class="padlink wr" href="#w/' + id + '">Write-up room</a><span id="padsaved"></span></div>'
   + '</div></details>'; }
 // typed math is recognised outside dollar signs too: LaTeX commands (\pi_1, \times), functions f(x), g(x, y), f^-1(V), single-letter
 // variables (X, W, U_i), "X x Y" as a product, a*b, arrows and relations (->, =>, <=>, !=, <=, >=), and Greek letters by name.
@@ -8225,6 +8229,120 @@ var TLORDER = ['1','2','3','4','5','6','7','10','8','9'];
       save(); return n; }catch(e){ return -1; } };
   window.openTLessons=function(t){ t=String(t||st.last||'1'); if(!TLSX[t]) t='1'; root.hidden=false; document.body.style.overflow='hidden'; start(t,true); };
   window.tlLast=function(){ return st.last||null; };
+})();
+</script>
+<script>
+// ===== Write-up room (#w, #w/<problem id>): one place to write any problem, with a library of every definition, fact with its quick proof,
+// theorem, example space and homework problem, each ready to copy or insert into the write-up. Drafts are the same ones as on the problem pages.
+(function(){ var css = document.createElement('style');
+  css.textContent = '#wroom .wsel{width:100%;font:15px -apple-system,system-ui,sans-serif;padding:9px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--card);color:var(--text);margin:4px 0 12px;}'
+  + '#wroom .wprob{border:1px solid var(--border2);border-radius:10px;padding:4px 14px;margin:0 0 14px;background:var(--card);}'
+  + '#wroom .wprob .foot{display:none;} #wroom .wlinks{font:13px -apple-system,system-ui,sans-serif;color:var(--muted);margin:-6px 0 14px;} #wroom .padlink.wr{display:none;}'
+  + '#wlibbtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;border:1px solid var(--border2);background:var(--card);color:var(--text);border-radius:22px;padding:10px 16px;font:600 14px -apple-system,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;display:none;}'
+  + 'body.inroom #wlibbtn{display:block;} body.wlibon #wlibbtn{display:none;}'
+  + '#wlib{position:fixed;z-index:75;background:var(--bg);border:1px solid var(--border2);display:none;flex-direction:column;font-size:15px;}'
+  + 'body.inroom.wlibon #wlib{display:flex;}'
+  + '@media (min-width:1100px){#wlib{top:56px;right:0;bottom:0;width:420px;border-width:0 0 0 1px;} body.inroom.wlibon .wrap{margin-right:430px;margin-left:max(16px,calc((100vw - 430px - 1040px)/2));}}'
+  + '@media (max-width:1099px){#wlib{left:0;right:0;bottom:0;height:72vh;border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35);}}'
+  + '#wlib .wlh{padding:10px 12px 6px;border-bottom:1px solid var(--border);} #wlib .wlh1{display:flex;gap:8px;align-items:center;}'
+  + '#wlib .wlh1 b{font:700 15px -apple-system,system-ui,sans-serif;flex:1;} #wlib .wlx{border:1px solid var(--border2);background:var(--card);color:var(--text2);border-radius:8px;padding:5px 10px;font:13px -apple-system,system-ui,sans-serif;cursor:pointer;}'
+  + '#wlib input{width:100%;box-sizing:border-box;margin:8px 0 6px;padding:8px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--card);color:var(--text);font:15px -apple-system,system-ui,sans-serif;}'
+  + '#wlib .wtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;} #wlib .wtabs button{flex:none;border:1px solid var(--border2);background:var(--card);color:var(--text2);border-radius:14px;padding:4px 10px;font:12.5px -apple-system,system-ui,sans-serif;cursor:pointer;} #wlib .wtabs button.on{background:var(--text);color:var(--bg);}'
+  + '#wlib .wlist{overflow-y:auto;flex:1;padding:4px 12px 30px;-webkit-overflow-scrolling:touch;}'
+  + '#wlib .wgh{font:700 11.5px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px;}'
+  + '#wlib details.wli{border-bottom:1px solid var(--border);} #wlib details.wli>summary{cursor:pointer;list-style:none;padding:8px 0;line-height:1.35;} #wlib details.wli>summary::-webkit-details-marker{display:none}'
+  + '#wlib .sk{font:10.5px -apple-system,system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:6px;} #wlib .wsub{display:block;font:12px -apple-system,system-ui,sans-serif;color:var(--muted);margin-top:2px;}'
+  + '#wlib .wlb{font-size:.95em;padding:0 0 6px;} #wlib .wlb .qpl{font:600 12px -apple-system,system-ui,sans-serif;color:var(--text2);margin:.6em 0 .1em;} #wlib .wlb .qpbx{border-left:2px solid var(--border2);padding-left:10px;}'
+  + '#wlib .wlt{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 10px;} #wlib .wlt button,#wlib .wlt a{border:1px solid var(--border2);background:var(--card);color:var(--text);border-radius:8px;padding:5px 11px;font:13px -apple-system,system-ui,sans-serif;cursor:pointer;text-decoration:none;}'
+  + '#wlib .wmore{display:block;width:100%;margin:12px 0;padding:8px;border:1px dashed var(--border2);background:transparent;color:var(--text2);border-radius:8px;cursor:pointer;}'
+  + '#wlib .wempty{color:var(--muted);font-size:14px;padding:16px 0;}';
+  document.head.appendChild(css);
+  var lib = document.createElement('div'); lib.id = 'wlib'; lib.setAttribute('aria-label', 'Library');
+  lib.innerHTML = '<div class="wlh"><div class="wlh1"><b>Library</b><button type="button" class="wlx" id="wlclose">Close</button></div><input id="wlq" type="search" placeholder="Search definitions, facts, theorems, problems" autocomplete="off"><div class="wtabs" id="wltabs"></div></div><div class="wlist" id="wlist"></div>';
+  document.body.appendChild(lib);
+  var btn = document.createElement('button'); btn.id = 'wlibbtn'; btn.type = 'button'; btn.textContent = 'Library'; document.body.appendChild(btn);
+})();
+// text to copy: the source with its $...$ math kept, links turned into their words, tags removed
+function roomText(h){ h = String(h || '');
+  h = h.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, function(_, id, l){ return l || (A[id] ? A[id].title : id); });
+  h = h.replace(/<details class="qp">[\s\S]*?<\/details>/g, '');
+  h = h.replace(/<li>/g, '\n- ').replace(/<\/(p|li|div|h\d|ol|ul)>/g, '\n').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '');
+  h = h.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  h = h.replace(/\s*\$\$([\s\S]*?)\$\$\s*/g, function(_, m){ return '\n$$' + m + '$$\n'; });
+  return h.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); }
+var ROOMLIB = null;
+function roomLib(){ if (ROOMLIB) return ROOMLIB; var L = [];
+  function sec(a, re){ var s = (a.sections || []).filter(function(x){ return re.test(x[0]); })[0]; return s ? s[1] : ''; }
+  var inSet = {}; PROBSETS.forEach(function(ps){ ps[1].forEach(function(id){ inSet[id] = ps[0]; }); });
+  var order = Object.keys(A).sort(function(a, b){ return (BOOKPOS[a] || 0) - (BOOKPOS[b] || 0); });
+  // problems, set by set
+  PROBSETS.forEach(function(ps){ ps[1].forEach(function(id){ var a = A[id]; if (!a) return; var t = probText(id);
+    L.push({g: 'p', grp: ps[0].replace(/ \(file header.*\)/, ''), id: id, t: a.title, h: t, txt: roomText(t), prob: 1}); }); });
+  // definitions and example spaces: the definition itself
+  order.forEach(function(id){ var a = A[id]; if (!a || (a.kind !== 'definition' && a.kind !== 'example')) return;
+    var d = sec(a, /^Definition/) || sec(a, /^What it is/) || '<p>' + (a.lede || '') + '</p>';
+    L.push({g: a.kind === 'example' ? 'e' : 'd', id: id, t: a.title, sub: a.where, h: d, txt: a.title + '.\n' + roomText(d)}); });
+  // every fact that has a quick proof, under its page
+  order.forEach(function(id){ var a = A[id]; if (!a || inSet[id] || a.kind === 'problem') return;
+    (a.sections || []).forEach(function(s){ var re = /<li>((?:(?!<li>)[\s\S])*?)<details class="qp"><summary>[^<]*<\/summary><div class="qpb">([\s\S]*?)<\/div><\/details><\/li>/g, m;
+      while ((m = re.exec(String(s[1])))){ L.push({g: 'f', id: id, t: m[1], sub: a.title, h: m[1] + '<div class="qpl">Quick proof</div><div class="qpbx">' + m[2] + '</div>', txt: roomText(m[1]) + '\nProof. ' + roomText(m[2])}); } }); });
+  // theorems by number, with the short proof where the guide has one
+  Object.keys(THM).sort(function(a, b){ var x = a.split('.'), y = b.split('.'); return x[0] - y[0] || x[1] - y[1]; }).forEach(function(n){ var t = THM[n], pr = (typeof THMPROOF === 'object' && THMPROOF[n]) || '';
+    L.push({g: 't', id: t[3] && A[t[3]] ? t[3] : 'theorems', t: t[0] + ' ' + n + ' · ' + t[1], h: '<p>' + t[2] + '</p>' + (pr ? '<div class="qpl">Proof</div><div class="qpbx">' + pr + '</div>' : ''), txt: t[0] + ' ' + n + ' (' + t[1] + '). ' + roomText(t[2]) + (pr ? '\nProof. ' + roomText(pr) : '')}); });
+  L.forEach(function(e){ e.s = (plain(e.t) + ' ' + (e.sub || '') + ' ' + e.txt).toLowerCase(); });
+  return (ROOMLIB = L); }
+var WTABS = [['', 'All'], ['p', 'Problems'], ['d', 'Definitions'], ['f', 'Facts and proofs'], ['t', 'Theorems'], ['e', 'Example spaces']];
+var WLABEL = {p: 'Problem', d: 'Definition', f: 'Fact', t: 'Theorem', e: 'Example'};
+var WS = {tab: 'p', q: '', n: 60};
+try { var _ws = JSON.parse(localStorage.getItem('tg-wlib') || 'null'); if (_ws && typeof _ws.tab === 'string') WS.tab = _ws.tab; } catch(e){}
+function roomPage(id){ var cur = id && A[id] && A[id].kind === 'problem' ? id : '';
+  var opts = '<option value="">Choose a problem…</option>' + PROBSETS.map(function(ps){ return '<optgroup label="' + ps[0].replace(/ \(file header.*\)/, '').replace(/"/g, '&quot;') + '">' + ps[1].filter(function(x){ return A[x]; }).map(function(x){ return '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + plain(A[x].title).replace(/\$/g, '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
+  var h = '<div id="wroom"><div class="trail"><a href="#">Home</a><span class="sep">›</span>Write-up room</div><div class="meta">Workspace</div><h1>Write-up room</h1>'
+    + '<p>Pick a problem and write it here. The Library (button at the corner) holds every definition, fact with its quick proof, theorem, example space and homework problem: open one to read it, then copy it or insert it where your cursor is. Your draft is the same one as on the problem page.</p>'
+    + '<select class="wsel" id="wsel" aria-label="Problem">' + opts + '</select>';
+  if (cur){ h += '<div class="wprob">' + wiki(probText(cur)) + '</div><div class="wlinks"><a href="#a/' + cur + '">Open the problem page</a> (solution, breakdown, concepts)</div>' + padHtml(cur); }
+  return h + '</div>'; }
+function roomInit(){ var sel = document.getElementById('wsel'); document.body.classList.add('inroom');
+  if (sel) sel.onchange = function(){ location.hash = '#w/' + sel.value; };
+  var wide = window.matchMedia('(min-width:1100px)').matches; if (wide) document.body.classList.add('wlibon');
+  roomDraw(); }
+function roomDraw(){ var L = roomLib(), q = WS.q.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  var tabs = document.getElementById('wltabs'); tabs.innerHTML = WTABS.map(function(t){ var n = L.filter(function(e){ return !t[0] || e.g === t[0]; }).length; return '<button type="button" data-t="' + t[0] + '"' + (t[0] === WS.tab ? ' class="on"' : '') + '>' + t[1] + ' <span style="opacity:.6">' + n + '</span></button>'; }).join('');
+  var hits = L.filter(function(e){ return (!WS.tab || e.g === WS.tab) && words.every(function(w){ return e.s.indexOf(w) >= 0; }); });
+  var list = document.getElementById('wlist'), h = '', last = null;
+  hits.slice(0, WS.n).forEach(function(e, i){ var grp = e.g === 'p' ? e.grp : e.g === 'f' ? e.sub : {d: 'Definitions', t: 'Theorems', e: 'Example spaces'}[e.g];
+    if (grp !== last){ h += '<div class="wgh">' + grp + '</div>'; last = grp; }
+    var k = L.indexOf(e);
+    h += '<details class="wli" data-k="' + k + '"><summary>' + (WS.tab ? '' : '<span class="sk">' + WLABEL[e.g] + '</span>') + wiki(e.t).replace(/<a [^>]*>|<\/a>/g, '') + (e.sub && e.g !== 'f' ? '<span class="wsub">' + e.sub + '</span>' : '') + '</summary></details>'; });
+  if (!hits.length) h = '<p class="wempty">Nothing matches. Try fewer words.</p>';
+  if (hits.length > WS.n) h += '<button type="button" class="wmore" id="wmore">Show more (' + (hits.length - WS.n) + ' left)</button>';
+  list.innerHTML = h; math(list); }
+function roomCopy(t, b){ function ok(){ var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1200); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function(){ fb(); }); else fb();
+  function fb(){ var x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0'; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); ok(); } catch(e){} x.remove(); } }
+var WCARET = null;
+document.addEventListener('focusout', function(e){ if (e.target && e.target.id === 'padin') WCARET = [e.target.selectionStart, e.target.selectionEnd]; });
+function roomInsert(t){ var ta = document.getElementById('padin'); if (!ta){ alert('Choose a problem first, then insert into its write-up.'); return; }
+  var s = WCARET ? WCARET[0] : ta.value.length, e = WCARET ? WCARET[1] : ta.value.length, pre = ta.value.slice(0, s);
+  var ins = (pre && !/\n\s*$/.test(pre) ? '\n\n' : '') + t + '\n\n';
+  ta.value = pre + ins + ta.value.slice(e); var c = s + ins.length; WCARET = [c, c];
+  ta.dispatchEvent(new Event('input', {bubbles: true})); try { ta.focus({preventScroll: true}); ta.setSelectionRange(c, c); } catch(err){}
+  if (!window.matchMedia('(min-width:1100px)').matches) document.body.classList.remove('wlibon'); }
+(function(){ var lib = document.getElementById('wlib');
+  document.getElementById('wlibbtn').onclick = function(){ document.body.classList.add('wlibon'); };
+  document.getElementById('wlclose').onclick = function(){ document.body.classList.remove('wlibon'); };
+  var tm = null; document.getElementById('wlq').addEventListener('input', function(e){ WS.q = e.target.value; WS.n = 60; clearTimeout(tm); tm = setTimeout(roomDraw, 120); });
+  lib.addEventListener('click', function(ev){ var t = ev.target.closest('[data-t]');
+    if (t && t.closest('#wltabs')){ WS.tab = t.dataset.t; WS.n = 60; try { localStorage.setItem('tg-wlib', JSON.stringify({tab: WS.tab})); } catch(e){} roomDraw(); return; }
+    if (ev.target.id === 'wmore'){ WS.n += 80; roomDraw(); return; }
+    var b = ev.target.closest('[data-act]'); if (!b) return; var e = roomLib()[+b.closest('.wli').dataset.k];
+    if (b.dataset.act === 'copy') roomCopy(e.txt, b); else if (b.dataset.act === 'ins') roomInsert(e.txt); });
+  lib.addEventListener('toggle', function(ev){ var d = ev.target; if (!d.classList || !d.classList.contains('wli') || !d.open || d.querySelector('.wlb')) return;
+    var e = roomLib()[+d.dataset.k], body = document.createElement('div');
+    body.innerHTML = '<div class="wlb">' + wiki(e.h) + '</div><div class="wlt"><button type="button" data-act="copy">Copy</button><button type="button" data-act="ins">Insert into write-up</button>'
+      + (e.g === 'p' ? '<a href="#w/' + e.id + '">Write this one</a>' : '<a href="#a/' + e.id + '">Open page</a>') + '</div>';
+    d.appendChild(body); math(body); }, true);
+  window.addEventListener('hashchange', function(){ if (!/^#w(\/|$)/.test(location.hash)) document.body.classList.remove('inroom', 'wlibon'); });
 })();
 </script>
 </body>
