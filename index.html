@@ -921,7 +921,7 @@ A['gallery'] = {title: 'Gallery of spaces', kind: 'idea', where: 'Reference', pr
   lede: 'The standard and strange spaces of the course in one place, with what each one is good for. Most true-or-false questions are settled by testing them against this list.',
   sections: [
   ['How to use it', R`<p>When a claim says "every space with property $P$ has property $Q$", run through these spaces before trying to prove it; a counterexample usually appears in the first few ([[m-true-false]]). When proving, they show which hypotheses are really needed.</p>`],
-  ['At a glance', R`<table><tr><th>Space</th><th>[[connected|Connected]]</th><th>[[path-connected|Path conn.]]</th><th>[[hausdorff|Hausdorff]]</th><th>[[metrizable|Metrizable]]</th></tr>
+  ['At a glance', R`<p><a href="#q/flash">Practise this table as flashcards →</a></p><table><tr><th>Space</th><th>[[connected|Connected]]</th><th>[[path-connected|Path conn.]]</th><th>[[hausdorff|Hausdorff]]</th><th>[[metrizable|Metrizable]]</th></tr>
 <tr><td>[[ex-real-line|ℝ]], $[0,1]$, $\mathbb R^n$</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td>[[ex-rationals|ℚ]]</td><td>no</td><td>no</td><td>yes</td><td>yes</td></tr>
 <tr><td>$\mathbb R\setminus\{0\}$</td><td>no</td><td>no</td><td>yes</td><td>yes</td></tr>
@@ -7132,7 +7132,7 @@ function homeHTML(){
   var due = all.filter(function(c){ var r = st[c.id]; return r && r.due <= d; }).length, seen = all.filter(function(c){ return st[c.id]; }).length;
   var weak = all.filter(function(c){ var r = st[c.id]; return r && r.w > 0 && r.b <= 2; }).length;
   var h = '<div class="qz"><h1>Practice</h1><p class="qsub">' + all.length + ' cards for the final. Do the daily review often: cards you know come back less often, cards you miss come back soon. Seen so far: ' + seen + '.</p>';
-  h += '<div class="qmodes"><a class="qmode qles" style="grid-column:1/-1" href="#q/lessons"><b>Problem lessons</b><span>One card lesson per problem, staged part by part: what each part asks, the kind of thinking it needs, then the whole solution and a related problem</span></a><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/s/kinds"><b>Telling spaces apart</b><span>which properties a space has · which fact proves X ≇ Y · what kind of thing each idea is</span></a><a class="qmode" style="grid-column:1/-1" href="#q/hw"><b>Homework</b><span>every homework problem by set · practise it in parts, or open it to solve on paper</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
+  h += '<div class="qmodes"><a class="qmode qles" style="grid-column:1/-1" href="#q/lessons"><b>Problem lessons</b><span>One card lesson per problem, staged part by part: what each part asks, the kind of thinking it needs, then the whole solution and a related problem</span></a><a class="qmode qles" style="grid-column:1/-1" href="#q/flash"><b>Flashcards: spaces at a glance</b><span>The Gallery table as flip cards: connected, path connected, Hausdorff, metrizable for 13 spaces, each answer with its reason</span></a><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/s/kinds"><b>Telling spaces apart</b><span>which properties a space has · which fact proves X ≇ Y · what kind of thing each idea is</span></a><a class="qmode" style="grid-column:1/-1" href="#q/hw"><b>Homework</b><span>every homework problem by set · practise it in parts, or open it to solve on paper</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
   var lastQ = ''; try { lastQ = localStorage.getItem('tg-quiz-find') || ''; } catch(e){}
   h += '<h2>Find cards by concept</h2><input id="qfind" class="qfind" type="search" placeholder="e.g. compact, quotient map, comb space" value="' + esc(lastQ).replace(/"/g, '&quot;') + '" autocomplete="off"><div id="qfindr">' + qFindHTML(lastQ) + '</div>';
   h += '<h2>By section</h2>';
@@ -7347,6 +7347,7 @@ window.quizRoute = function(hsh, v){
   if (p[1] === 'hw' && !p[2]){ v.innerHTML = hwHTML(); math(v); window.scrollTo(0, 0); return; }
   if (p[1] === 'hwp' && p[2]){ var hc = chainFor(p[2]); if (!hc){ location.hash = '#a/' + p[2]; return; } start('one', hc.id); SES.hash = hsh; return showCard(); }
   if (p[1] === 'hwset' && p[2]){ var ps = PROBSETS[+p[2]]; if (!ps){ location.hash = '#q/hw'; return; } start('one', ''); SES.list = ps[1].map(chainFor).filter(Boolean); SES.kind = 'hwset'; SES.sec = ''; SES.hash = hsh; return showCard(); }
+  if (p[1] === 'flash' && window.flDraw){ document.title = 'Flashcards · Topology Reference Guide'; flDraw(); window.scrollTo(0, 0); return; }
   if (p[1] === 'lessons'){ v.innerHTML = lessonsHTML(); math(v); window.scrollTo(0, 0); return; }
   if (p[1] === 'lesson' && p[2] && window.openTLessons){ v.innerHTML = lessonsHTML(); math(v); openTLessons(p[2]); return; }
   if (p[1] === 'words'){ v.innerHTML = wordsHTML(p[2] || null); math(v); window.scrollTo(0, 0); return; }
@@ -8344,6 +8345,147 @@ function roomInsert(t){ var ta = document.getElementById('padin'); if (!ta){ ale
     d.appendChild(body); math(body); }, true);
   window.addEventListener('hashchange', function(){ if (!/^#w(\/|$)/.test(location.hash)) document.body.classList.remove('inroom', 'wlibon'); });
 })();
+</script>
+<script>
+// ===== Flashcards (#q/flash): Quizlet-style cards for the Gallery's "At a glance" table. Tap to flip; sort into Know it / Still learning;
+// rounds repeat the cards still being learned. Two decks: one property at a time, or a whole row. Progress kept in this browser.
+var FLP = ['Connected', 'Path connected', 'Hausdorff', 'Metrizable'], FLPID = ['connected', 'path-connected', 'hausdorff', 'metrizable'];
+var FLG = [
+ [R`$\mathbb R$, $[0,1]$, $\mathbb R^n$`, 'ex-real-line', [
+  ['Yes', R`Intervals of $\mathbb R$ are connected (24.1); $\mathbb R^n$ is path connected, hence connected.`],
+  ['Yes', R`Join $x$ to $y$ by the segment $\gamma(t)=(1-t)x+ty$, which stays inside (convex).`],
+  ['Yes', R`Every metric space is Hausdorff: balls of radius $\tfrac12d(x,y)$ are disjoint.`],
+  ['Yes', R`The usual distance $|x-y|$, or the Euclidean metric on $\mathbb R^n$.`]]],
+ [R`$\mathbb Q$`, 'ex-rationals', [
+  ['No', R`$\mathbb Q\cap(-\infty,\sqrt2)$ and $\mathbb Q\cap(\sqrt2,\infty)$ are open, disjoint, nonempty and cover $\mathbb Q$.`],
+  ['No', R`Path connected implies connected, and $\mathbb Q$ is not connected.`],
+  ['Yes', R`A subspace of the Hausdorff space $\mathbb R$.`],
+  ['Yes', R`Restrict the metric $|x-y|$ to $\mathbb Q$.`]]],
+ [R`$\mathbb R\setminus\{0\}$`, null, [
+  ['No', R`$(-\infty,0)$ and $(0,\infty)$ form a separation.`],
+  ['No', R`Not connected; also a path from $-1$ to $1$ would take the value $0$ (intermediate value theorem).`],
+  ['Yes', R`A subspace of $\mathbb R$.`],
+  ['Yes', R`Restrict $|x-y|$.`]]],
+ [R`Discrete space (2+ points)`, 'ex-discrete', [
+  ['No', R`$\{x\}$ and $X\setminus\{x\}$ are both open: a separation.`],
+  ['No', R`Not connected, so not path connected.`],
+  ['Yes', R`Separate $x\ne y$ by the open sets $\{x\}$ and $\{y\}$.`],
+  ['Yes', R`The discrete metric: $d(x,y)=1$ for $x\ne y$; each ball $B(x,\tfrac12)$ is $\{x\}$.`]]],
+ [R`Indiscrete space (2+ points)`, 'ex-indiscrete', [
+  ['Yes', R`The only nonempty open set is $X$, so there are no two disjoint nonempty open sets.`],
+  ['Yes', R`Every function into an indiscrete space is continuous, so any $\gamma$ with $\gamma(0)=x$, $\gamma(1)=y$ is a path.`],
+  ['No', R`The only open set containing either point is $X$, so two points never get disjoint neighbourhoods.`],
+  ['No', R`Metrizable spaces are Hausdorff, and this one is not.`]]],
+ [R`Sierpiński space $\{0,1\}$, open sets $\varnothing,\{1\},\{0,1\}$`, 'ex-sierpinski', [
+  ['Yes', R`The only proper nonempty open set is $\{1\}$, and it is not closed; so nothing proper is open and closed.`],
+  ['Yes', R`$\gamma(t)=1$ for $t\lt1$, $\gamma(1)=0$: $\gamma^{-1}(\{1\})=[0,1)$ is open, so $\gamma$ is a path ([[hw8-q4]]).`],
+  ['No', R`The only open set containing $0$ is the whole space, which contains $1$.`],
+  ['No', R`Not Hausdorff, and metrizable spaces are Hausdorff.`]]],
+ [R`Finite complement topology on an infinite set`, 'ex-finite-complement', [
+  ['Yes', R`Two nonempty open sets have finite complements, so they meet; no separation exists.`],
+  ['Depends on size', R`On $\mathbb R$: yes, any injective $\gamma:[0,1]\to X$ is continuous (preimages of finite sets are finite, so closed). On a countable set: no (a path would split $[0,1]$ into countably many disjoint closed sets, which a theorem of Sierpiński forbids).`],
+  ['No', R`Any two nonempty open sets meet, so no two points can be separated.`],
+  ['No', R`Not Hausdorff, and metrizable spaces are Hausdorff.`]]],
+ [R`$\mathbb R_\ell$, the lower limit line`, 'ex-lower-limit', [
+  ['No', R`$[a,b)$ is open, and also closed: its complement $(-\infty,a)\cup[b,\infty)$ is a union of basis sets.`],
+  ['No', R`Not connected, so not path connected.`],
+  ['Yes', R`It is finer than the usual topology on $\mathbb R$, which is Hausdorff.`],
+  ['No', R`It is separable but not second countable (Munkres §30), and for metric spaces those two agree.`]]],
+ [R`Line with two origins`, 'ex-two-origins', [
+  ['Yes', R`It is the union of two copies of $\mathbb R$, each connected, sharing all the nonzero points.`],
+  ['Yes', R`Each copy of $\mathbb R$ is path connected, and the copies share a point, such as $1$.`],
+  ['No', R`Every neighbourhood of either origin contains some $(-\varepsilon,0)\cup(0,\varepsilon)$, so neighbourhoods of the two origins always meet.`],
+  ['No', R`Not Hausdorff, and metrizable spaces are Hausdorff.`]]],
+ [R`$\mathbb R/(0,1)$: the interval $(0,1)$ crushed to a point`, 'ex-crush-open', [
+  ['Yes', R`A quotient is a continuous image of $\mathbb R$, and continuous images of connected spaces are connected (23.5).`],
+  ['Yes', R`A continuous image of the path connected space $\mathbb R$.`],
+  ['No', R`An open set around $0$ has an open saturated preimage containing $0$, so it contains some $(0,\varepsilon)$, hence all of $(0,1)$, hence the crushed point.`],
+  ['No', R`Not Hausdorff, and metrizable spaces are Hausdorff.`]]],
+ [R`Circle $[0,1]/(0\sim1)$`, 'ex-circle', [
+  ['Yes', R`A continuous image of the connected $[0,1]$.`],
+  ['Yes', R`A continuous image of the path connected $[0,1]$.`],
+  ['Yes', R`$t\mapsto(\cos2\pi t,\sin2\pi t)$ induces a continuous bijection from this compact space onto $S^1\subseteq\mathbb R^2$, which is Hausdorff, so it is a homeomorphism (26.6).`],
+  ['Yes', R`It is homeomorphic to $S^1$, a subspace of the metric space $\mathbb R^2$.`]]],
+ [R`Topologist's sine curve $\overline S$`, 'ex-sine-curve', [
+  ['Yes', R`The graph $S$ is a continuous image of $(0,1]$, so connected; a closure of a connected set is connected (23.4).`],
+  ['No', R`No path joins a point of the segment $\{0\}\times[-1,1]$ to a point of the graph: near $x=0$ the path would have to follow the curve's wild oscillation.`],
+  ['Yes', R`A subspace of $\mathbb R^2$.`],
+  ['Yes', R`A subspace of the metric space $\mathbb R^2$.`]]],
+ [R`$\mathbb R^\omega$ with the box topology`, 'ex-box-rw', [
+  ['No', R`The bounded sequences and the unbounded sequences are both open (a box of radius $1$ around a sequence keeps it bounded or unbounded), disjoint and cover it.`],
+  ['No', R`Not connected, so not path connected.`],
+  ['Yes', R`Finer than the product topology, which is Hausdorff (a product of Hausdorff spaces).`],
+  ['No', R`It is not even first countable at $0$: from countably many boxes $\prod(-a^k_n,a^k_n)$ build $\prod(-\tfrac12a^n_n,\tfrac12a^n_n)$, which contains none of them (Munkres §21).`]]]
+];
+function flCards(mode){ var out = [];
+  if (mode === 'row') FLG.forEach(function(g, i){ out.push({id: 'r' + i, i: i}); });
+  else FLG.forEach(function(g, i){ g[2].forEach(function(c, j){ out.push({id: i + '-' + j, i: i, j: j}); }); });
+  return out; }
+var FL = null;
+function flLoad(){ try { return JSON.parse(localStorage.getItem('tg-flash') || '{}'); } catch(e){ return {}; } }
+function flSave(){ try { localStorage.setItem('tg-flash', JSON.stringify({mode: FL.mode, prop: FL.prop, known: FL.known, order: FL.order, pos: FL.pos, round: FL.round, back: FL.back})); } catch(e){} }
+function flStart(keep){ var s = flLoad(); FL = {mode: s.mode || 'prop', prop: s.prop == null ? -1 : s.prop, known: s.known || {}, back: !!s.back, order: null, pos: 0, round: 1, flipped: false, hist: []};
+  if (keep && s.order && s.order.length){ FL.order = s.order; FL.pos = s.pos || 0; FL.round = s.round || 1; } else flRound(false); }
+function flPool(){ return flCards(FL.mode).filter(function(c){ return FL.mode === 'row' || FL.prop < 0 || c.j === FL.prop; }); }
+function flRound(onlyLearning, shuffle){ var p = flPool(); if (onlyLearning) p = p.filter(function(c){ return !FL.known[c.id]; });
+  FL.order = p.map(function(c){ return c.id; }); if (shuffle !== false) for (var k = FL.order.length - 1; k > 0; k--){ var r = Math.floor(Math.random() * (k + 1)), t = FL.order[k]; FL.order[k] = FL.order[r]; FL.order[r] = t; }
+  FL.pos = 0; FL.flipped = false; FL.hist = []; }
+function flFace(id){ var row = id.charAt(0) === 'r', i = +(row ? id.slice(1) : id.split('-')[0]), j = row ? -1 : +id.split('-')[1], g = FLG[i];
+  var sp = '<div class="flsp">' + g[0] + '</div>';
+  if (row){ return {q: '<div class="flk">Which of the four properties does it have?</div>' + sp + '<div class="flhint">Connected · Path connected · Hausdorff · Metrizable</div>',
+    a: sp + '<ul class="flrow">' + g[2].map(function(c, k){ return '<li><b>' + FLP[k] + ':</b> <span class="fl' + (c[0] === 'Yes' ? 'y' : c[0] === 'No' ? 'n' : 'd') + '">' + c[0] + '</span><div class="flwhy">' + c[1] + '</div></li>'; }).join('') + '</ul>'}; }
+  var c = g[2][j];
+  return {q: '<div class="flk">' + FLP[j] + '?</div>' + sp, a: '<div class="flk">' + FLP[j] + '?</div><div class="flans fl' + (c[0] === 'Yes' ? 'y' : c[0] === 'No' ? 'n' : 'd') + '">' + c[0] + '</div><div class="flwhy">' + c[1] + '</div><div class="flsp2">' + g[0] + (g[1] ? ' · [[' + g[1] + '|page]]' : '') + ' · [[' + FLPID[j] + '|' + FLP[j].toLowerCase() + ']]</div>'}; }
+function flashHTML(){ if (!FL) flStart(true);
+  var pool = flPool(), nKnown = pool.filter(function(c){ return FL.known[c.id]; }).length;
+  var h = '<div class="qz fl"><div class="qtop"><a href="#q">← Practice</a><span class="qprog"></span></div><h1>Flashcards: spaces at a glance</h1>'
+    + '<p class="qsub">The [[gallery|Gallery]] table as cards. Tap the card to flip it, then sort it: <b>Still learning</b> or <b>Know it</b>. The next round brings back only the cards you are still learning. Keys: space flips, ← still learning, → know it.</p>'
+    + '<div class="flopts"><div class="flseg" id="flmode"><button data-m="prop"' + (FL.mode === 'prop' ? ' class="on"' : '') + '>One property</button><button data-m="row"' + (FL.mode === 'row' ? ' class="on"' : '') + '>Whole row</button></div>'
+    + (FL.mode === 'prop' ? '<div class="flseg" id="flprop"><button data-p="-1"' + (FL.prop < 0 ? ' class="on"' : '') + '>All</button>' + FLP.map(function(n, k){ return '<button data-p="' + k + '"' + (FL.prop === k ? ' class="on"' : '') + '>' + n + '</button>'; }).join('') + '</div>' : '')
+    + '<label class="flback"><input type="checkbox" id="flbackc"' + (FL.back ? ' checked' : '') + '> Answer side first</label></div>'
+    + '<div class="flbar"><div style="width:' + Math.round(100 * nKnown / Math.max(1, pool.length)) + '%"></div></div><div class="flstat">' + nKnown + ' of ' + pool.length + ' known · round ' + FL.round + '</div>';
+  if (FL.pos >= FL.order.length){ var left = pool.length - nKnown;
+    h += '<div class="flend"><h2>' + (left ? 'Round done' : 'All known') + '</h2><p>' + (left ? left + ' still learning. Keep going with just those, or start over with all of them.' : 'You know every card in this deck.') + '</p>'
+      + (left ? '<button class="flbig" id="flnext">Keep going: ' + left + ' cards</button>' : '') + '<button class="flsm" id="flall">Start over with all ' + pool.length + '</button><button class="flsm" id="flreset">Reset progress</button></div></div>';
+    return h; }
+  var f = flFace(FL.order[FL.pos]), showA = FL.flipped !== FL.back;
+  h += '<div class="flcnt">' + (FL.pos + 1) + ' / ' + FL.order.length + '</div><div class="flcard' + (showA ? ' flipped' : '') + '" id="flcard" tabindex="0"><div class="flin"><div class="flf">' + f.q + '<div class="fltap">Tap to flip</div></div><div class="flb">' + f.a + '</div></div></div>'
+    + '<div class="flbtns"><button class="flno" id="flno">✗ Still learning</button><button class="flundo" id="flundo"' + (FL.hist.length ? '' : ' disabled') + ' aria-label="Undo">↶</button><button class="flyes" id="flyes">✓ Know it</button></div>'
+    + '<div class="flfoot"><button class="flsm" id="flshuf">Shuffle</button></div></div>';
+  return h; }
+function flDraw(){ var v = document.getElementById('view'); v.innerHTML = flashHTML().replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, function(m){ return wiki(m); }); math(v); flSave(); flBind(); }
+function flSort(know){ var id = FL.order[FL.pos]; FL.hist.push([id, !!FL.known[id]]); FL.known[id] = know; FL.pos++; FL.flipped = false; if (FL.pos >= FL.order.length) FL.round++; flDraw(); }
+function flBind(){ var c = document.getElementById('flcard'), on = function(id, fn){ var e = document.getElementById(id); if (e) e.onclick = fn; };
+  if (c){ var sx = null, sy = null;
+    c.addEventListener('click', function(e){ if (e.target.closest('a')) return; FL.flipped = !FL.flipped; c.classList.toggle('flipped'); });
+    c.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+    c.addEventListener('touchend', function(e){ if (sx == null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)){ e.preventDefault(); flSort(dx > 0); } }); }
+  on('flyes', function(){ flSort(true); }); on('flno', function(){ flSort(false); });
+  on('flundo', function(){ var h = FL.hist.pop(); if (!h) return; if (FL.pos >= FL.order.length) FL.round--; FL.pos--; FL.known[h[0]] = h[1]; FL.flipped = false; flDraw(); });
+  on('flshuf', function(){ flRound(false); flDraw(); });
+  on('flnext', function(){ flRound(true); flDraw(); }); on('flall', function(){ FL.round = 1; flRound(false); flDraw(); });
+  on('flreset', function(){ if (!confirm('Mark every card in this deck as still learning?')) return; flPool().forEach(function(c){ delete FL.known[c.id]; }); FL.round = 1; flRound(false); flDraw(); });
+  var bc = document.getElementById('flbackc'); if (bc) bc.onchange = function(){ FL.back = bc.checked; FL.flipped = false; flDraw(); };
+  document.querySelectorAll('#flmode [data-m]').forEach(function(b){ b.onclick = function(){ if (FL.mode === b.dataset.m) return; FL.mode = b.dataset.m; FL.round = 1; flRound(false); flDraw(); }; });
+  document.querySelectorAll('#flprop [data-p]').forEach(function(b){ b.onclick = function(){ FL.prop = +b.dataset.p; FL.round = 1; flRound(false); flDraw(); }; }); }
+document.addEventListener('keydown', function(e){ if (!document.getElementById('flcard') || /input|textarea|select/i.test(e.target.tagName)) return;
+  if (e.key === ' '){ e.preventDefault(); document.getElementById('flcard').click(); } else if (e.key === 'ArrowRight') flSort(true); else if (e.key === 'ArrowLeft') flSort(false); });
+(function(){ var css = document.createElement('style');
+  css.textContent = '.fl .flopts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;} .fl .flseg{display:flex;flex-wrap:wrap;gap:4px;} .fl .flseg button{border:1px solid var(--border2);background:var(--card);color:var(--text2);border-radius:14px;padding:5px 11px;font:13px -apple-system,system-ui,sans-serif;cursor:pointer;} .fl .flseg button.on{background:var(--text);color:var(--bg);}'
+  + '.fl .flback{font:13px -apple-system,system-ui,sans-serif;color:var(--text2);display:flex;gap:6px;align-items:center;}'
+  + '.fl .flbar{height:6px;border-radius:3px;background:var(--border);overflow:hidden;} .fl .flbar div{height:100%;background:#5fae7a;} .fl .flstat{font:12.5px -apple-system,system-ui,sans-serif;color:var(--muted);margin:5px 0 12px;}'
+  + '.fl .flcnt{text-align:center;font:600 13px -apple-system,system-ui,sans-serif;color:var(--text2);margin-bottom:6px;}'
+  + '.fl .flcard{perspective:1400px;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;} .fl .flin{position:relative;min-height:300px;transition:transform .45s ease;transform-style:preserve-3d;display:grid;}'
+  + '.fl .flcard.flipped .flin{transform:rotateY(180deg);} .fl .flf,.fl .flb{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--border2);border-radius:16px;background:var(--card);padding:26px 22px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.25);}'
+  + '.fl .flb{transform:rotateY(180deg);} .fl .flf{align-items:center;text-align:center;}'
+  + '.fl .flk{font:700 13px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;} .fl .flf .flk{font-size:15px;color:var(--text2);}'
+  + '.fl .flsp{font-size:1.45em;line-height:1.35;} .fl .flb .flsp{font-size:1.15em;margin-bottom:8px;} .fl .flhint{font:13px -apple-system,system-ui,sans-serif;color:var(--muted);margin-top:14px;} .fl .fltap{font:12px -apple-system,system-ui,sans-serif;color:var(--muted);margin-top:22px;}'
+  + '.fl .flans{font:700 30px -apple-system,system-ui,sans-serif;margin-bottom:10px;} .fl .fly{color:#5fae7a;} .fl .fln{color:#d9776b;} .fl .fld{color:#d6a94f;} .fl .flans.fld{font-size:24px;}'
+  + '.fl .flwhy{line-height:1.5;} .fl .flsp2{font:13px -apple-system,system-ui,sans-serif;color:var(--muted);margin-top:14px;} .fl .flrow{list-style:none;padding:0;margin:0;} .fl .flrow li{margin:.5em 0;} .fl .flrow .flwhy{font-size:.92em;color:var(--text2);}'
+  + '.fl .flbtns{display:flex;gap:10px;margin:16px 0 8px;} .fl .flbtns button{flex:1;padding:13px 10px;border-radius:12px;font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer;border:1px solid var(--border2);background:var(--card);} .fl .flno{color:#d9776b;border-color:#d9776b!important;} .fl .flyes{color:#5fae7a;border-color:#5fae7a!important;} .fl .flbtns .flundo{flex:0 0 52px;color:var(--text2);} .fl .flbtns .flundo:disabled{opacity:.35;}'
+  + '.fl .flfoot{text-align:center;} .fl .flsm{border:1px solid var(--border2);background:transparent;color:var(--text2);border-radius:10px;padding:7px 14px;font:13px -apple-system,system-ui,sans-serif;cursor:pointer;margin:4px;}'
+  + '.fl .flend{text-align:center;border:1px solid var(--border2);border-radius:16px;padding:24px 18px;background:var(--card);} .fl .flbig{display:block;width:100%;padding:13px;border-radius:12px;border:none;background:#5fae7a;color:#08140c;font:700 15px -apple-system,system-ui,sans-serif;margin:8px 0;cursor:pointer;}';
+  document.head.appendChild(css); })();
 </script>
 </body>
 </html>
