@@ -3765,7 +3765,7 @@ function atlasRoute(hsh, v){
   var SRC = {direct: 'proved', inherit: 'inherited', imply: 'follows'};
   var fam = function(id){ return G.FAM.filter(function(f){ return f[0] === id; })[0]; };
   if (!p[1]){ // ---- level 0: the four kinds
-    h += '<h1 class="atitle">Atlas</h1><p class="alede">Topology has four kinds of thing: <b>spaces</b>, the <b>constructions</b> that make new spaces from old, the <b>maps</b> between them, and the <b>properties</b> spaces have. Start from a kind and zoom in.</p>';
+    h += '<h1 class="atitle">Atlas</h1><p class="alede">Spaces, constructions, maps, properties.</p>';
     h += '<a class="afindbtn" href="#atlas/find"><b>Find a space</b><span>by properties</span></a>';
     h += '<div class="akinds">' +
       '<a class="akind" href="#atlas/spaces"><div class="akpics">' + G.pic('S1') + G.pic('cantor') + G.pic('sine') + '</div><b>Spaces</b><span>' + X.S.length + ' spaces in 7 families</span></a>' +
@@ -7164,14 +7164,14 @@ function homeHTML(){
   buildAuto(); var st = load(), d = today(), all = cardsOf(null);
   var due = all.filter(function(c){ var r = st[c.id]; return r && r.due <= d; }).length, seen = all.filter(function(c){ return st[c.id]; }).length;
   var weak = all.filter(function(c){ var r = st[c.id]; return r && r.w > 0 && r.b <= 2; }).length;
-  var h = '<div class="qz"><h1>Practice</h1><p class="qsub">' + all.length + ' cards for the final. Do the daily review often: cards you know come back less often, cards you miss come back soon. Seen so far: ' + seen + '.</p>';
-  h += '<div class="qmodes"><a class="qmode qles" style="grid-column:1/-1" href="#q/lessons"><b>Problem lessons</b><span>One card lesson per problem, staged part by part: what each part asks, the kind of thinking it needs, then the whole solution and a related problem</span></a><a class="qmode qles" style="grid-column:1/-1" href="#q/flash"><b>Flashcards: spaces at a glance</b><span>The Gallery table as flip cards: connected, path connected, Hausdorff, metrizable for 13 spaces, each answer with its reason</span></a><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/s/kinds"><b>Telling spaces apart</b><span>which properties a space has · which fact proves X ≇ Y · what kind of thing each idea is</span></a><a class="qmode" style="grid-column:1/-1" href="#q/hw"><b>Homework</b><span>every homework problem by set · practise it in parts, or open it to solve on paper</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
+  var h = '<div class="qz"><h1>Practice</h1><p class="qsub">' + all.length + ' cards · ' + seen + ' seen</p>';
+  h += '<div class="qmodes"><a class="qmode qles" style="grid-column:1/-1" href="#q/lessons"><b>Problem lessons</b><span>part by part</span></a><a class="qmode qles" style="grid-column:1/-1" href="#q/flash"><b>Flashcards</b><span>13 spaces × 4 properties</span></a><a class="qmode" href="#q/daily"><b>Daily review</b><span>' + (due ? due + ' due' : 'new cards') + ' · about 15</span></a><a class="qmode" href="#q/mixed"><b>Mixed test</b><span>25 from every section</span></a><a class="qmode" href="#q/weak"><b>Weak spots</b><span>' + (weak ? weak + ' cards you missed' : 'nothing yet') + '</span></a><a class="qmode" href="#q/words"><b>Words</b><span>every term, with its meaning</span></a><a class="qmode" style="grid-column:1/-1" href="#q/s/kinds"><b>Telling spaces apart</b><span>which properties a space has · which fact proves X ≇ Y · what kind of thing each idea is</span></a><a class="qmode" style="grid-column:1/-1" href="#q/hw"><b>Homework</b><span>every homework problem by set · practise it in parts, or open it to solve on paper</span></a><a class="qmode" style="grid-column:1/-1" href="#q/problems"><b>Problems</b><span>' + all.filter(function(c){ return c.t === 'chain'; }).length + ' homework and Munkres proofs, cut into bite-size parts · 6 per round</span></a></div>';
   var lastQ = ''; try { lastQ = localStorage.getItem('tg-quiz-find') || ''; } catch(e){}
   h += '<h2>Find cards by concept</h2><input id="qfind" class="qfind" type="search" placeholder="e.g. compact, quotient map, comb space" value="' + esc(lastQ).replace(/"/g, '&quot;') + '" autocomplete="off"><div id="qfindr">' + qFindHTML(lastQ) + '</div>';
   h += '<h2>By section</h2>';
   QS.forEach(function(s){ var cs = cardsOf(s[0]), known = cs.filter(function(c){ var r = st[c.id]; return r && r.b >= 3; }).length;
     h += '<a class="qsec" href="#q/s/' + s[0] + '"><span class="qn"><b>' + s[1] + '</b><i>' + s[2] + ' · ' + cs.length + ' cards · ' + known + ' known</i></span><span class="qbar"><div style="width:' + Math.round(100 * known / Math.max(1, cs.length)) + '%"></div></span></a>'; });
-  h += '<p class="foot" style="margin-top:18px">Progress is kept in this browser, so the iPad and the Mac each keep their own. "Known" means answered right three times in a row with growing gaps. <a href="#" id="qreset">Reset progress</a></p></div>';
+  h += '<p class="foot" style="margin-top:18px">Progress is kept per browser. <a href="#" id="qreset">Reset</a></p></div>';
   return h;
 }
 function wordsHTML(sec){
@@ -8665,7 +8665,7 @@ function atlasFind(){ var X = ATLAS, G = ATLASV, root = document.getElementById(
 <script>
 // ===== Looks (12/20/26): switchable visual layers over the same build. "Plain" is stripped down: one surface, thin rules,
 // no colour blocks, small-caps section labels. The Aa button in the top bar switches looks; the choice is kept per browser.
-(function(){ var LOOKS = ['plain', 'color'], P = 'html[data-look="plain"]';
+(function(){ var LOOKS = ['plain text', 'plain', 'color'], P = 'html[data-look~="plain"]', T = 'html[data-look~="text"]';
   var css = document.createElement('style'); css.id = 'look-plain';
   css.textContent = [
   P + '{--bg:#111213;--surf:#111213;--card:#111213;--card2:#18191b;--border:#26282b;--border2:#34373c;--text:#e4e2dd;--text2:#b9b6af;--muted:#7f7d78;--link:#a9bfe3;--acc:#a9bfe3;--acc2:#a9bfe3;--bar:#111213;--bartext:#e4e2dd;}',
@@ -8698,10 +8698,30 @@ function atlasFind(){ var X = ATLAS, G = ATLASV, root = document.getElementById(
   P + ' body .akind,' + P + ' body .atile,' + P + ' body .afindbtn,' + P + ' body .card,' + P + ' body .qcard{background:transparent!important;border:1px solid var(--border)!important;border-radius:4px!important;}',
   P + ' body .afc{background:transparent;border-radius:3px;}',
   P + ' body #sbox{border-top:1px solid var(--border);} ' + P + ' body #sbox #q{border-radius:4px;} ' + P + ' body #sbox #sugg{border-radius:4px;}',
-  P + ' body a.wl{color:var(--link);}'
+  P + ' body a.wl{color:var(--link);}',
+  /* "text": only text and spacing. Every control reads as a text link; no boxes, rules or fills. */
+  T + ' body{line-height:1.7;}',
+  T + ' body button:not(#sfab),' + T + ' body .chip,' + T + ' body a.tb,' + T + ' body .qmode,' + T + ' body select{background:transparent!important;border:none!important;border-radius:0!important;color:var(--link)!important;padding:6px 2px!important;font-family:-apple-system,system-ui,sans-serif;}',
+  T + ' body .top .tb{color:var(--text2)!important;}',
+  T + ' body button.on,' + T + ' body button.sel,' + T + ' body .chip.on,' + T + ' body .tb.on{color:var(--text)!important;text-decoration:underline;text-underline-offset:5px;}',
+  T + ' body .afc.y{color:#6cc28a!important;} ' + T + ' body .afc.n{color:#e08a80!important;}',
+  T + ' body .akind,' + T + ' body .atile,' + T + ' body .afindbtn,' + T + ' body .acard,' + T + ' body .apcard,' + T + ' body .scard,' + T + ' body .card,' + T + ' body .qcard,' + T + ' body .stepex,' + T + ' body .wprob,' + T + ' body .phg{background:transparent!important;border:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important;}',
+  T + ' body details.sec.k-def>.secb,' + T + ' body details.sec.k-thm>.secb,' + T + ' body details.sec.k-prob>.secb,' + T + ' body details.sec.k-sol>.secb,' + T + ' body details.sec.k-key>.secb,' + T + ' body .facts .qpb,' + T + ' body .stepex{border-left:none!important;padding-left:0!important;}',
+  T + ' body details.sec{margin-top:40px;} ' + T + ' body details.sec>summary{margin-bottom:10px;}',
+  T + ' body .secb p{margin:0 0 1.1em;}',
+  T + ' body .secb ul.facts>li{padding:9px 0;} ' + T + ' body .secb ul.facts>li::before{content:none;}',
+  T + ' body .steps>li{margin:16px 0;}',
+  T + ' body .top{border-bottom:none;} ' + T + ' body #sfab{border:none;}',
+  T + ' body #sbox{border-top:none;} ' + T + ' body #sbox #sugg a{border-top:none!important;}',
+  T + ' body h1{margin-bottom:28px;}',
+  T + ' body .top button.tb:not(#sfab){color:var(--text2)!important;}',
+  T + ' body .akpics{display:none;} ' + T + ' body .akind{padding:10px 0!important;}',
+  T + ' body svg.apic,' + T + ' body .atree,' + T + ' body nav.qsw,' + T + ' body nav.qsw a,' + T + ' body .qsa,' + T + ' body .parth,' + T + ' body .padref,' + T + ' body a.nx{border:none!important;background:transparent!important;border-radius:0!important;}',
+  T + ' body nav.qsw a{color:var(--link);} ' + T + ' body nav.qsw a.on{color:var(--text)!important;text-decoration:underline;text-underline-offset:5px;}',
+  T + ' body .qsub,' + T + ' body .alede{margin-bottom:28px;}'
   ].join('\n');
   document.head.appendChild(css);
-  var look = localStorage.getItem('tg-look') || 'plain'; if (LOOKS.indexOf(look) < 0) look = 'plain';
+  var look = localStorage.getItem('tg-look') || LOOKS[0]; if (LOOKS.indexOf(look) < 0) look = LOOKS[0];
   document.documentElement.setAttribute('data-look', look);
   var b = document.createElement('button'); b.className = 'tb'; b.id = 'lookBtn'; b.type = 'button'; b.textContent = 'Aa'; b.title = 'Switch look';
   b.setAttribute('aria-label', 'Switch look');
