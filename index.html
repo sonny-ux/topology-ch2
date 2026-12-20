@@ -8331,9 +8331,7 @@ var WS = {tab: 'p', q: '', n: 60};
 try { var _ws = JSON.parse(localStorage.getItem('tg-wlib') || 'null'); if (_ws && typeof _ws.tab === 'string') WS.tab = _ws.tab; } catch(e){}
 function roomPage(id){ var cur = id && A[id] && A[id].kind === 'problem' ? id : '';
   var opts = '<option value="">Free page (no problem)</option>' + PROBSETS.map(function(ps){ return '<optgroup label="' + ps[0].replace(/ \(file header.*\)/, '').replace(/"/g, '&quot;') + '">' + ps[1].filter(function(x){ return A[x]; }).map(function(x){ return '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + plain(A[x].title).replace(/\$/g, '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
-  var h = '<div id="wroom"><div class="trail"><a href="#">Home</a><span class="sep">›</span>Write-up room</div><div class="meta">Workspace</div><h1>Write-up room</h1>'
-    + '<p>Write freely, or pick a problem to write it up. <b>Library</b> (corner button): anything in the guide, to copy or insert.</p>'
-    + '<select class="wsel" id="wsel" aria-label="Problem">' + opts + '</select>';
+  var h = '<div id="wroom"><select class="wsel" id="wsel" aria-label="Problem">' + opts + '</select>';
   if (cur){ h += '<div class="wprob">' + wiki(probText(cur)) + '</div><div class="wlinks"><a href="#a/' + cur + '">Open the problem page</a> (solution, breakdown, concepts)</div>' + padHtml(cur); }
   else h += padHtml('free').replace('<summary>Your write-up</summary>', '<summary>Free page</summary>');
   return h + '</div>'; }
