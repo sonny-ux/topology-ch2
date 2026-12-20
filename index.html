@@ -1579,7 +1579,7 @@ S.splice(at('Where this sits in mathematics'), 0,
 })();
 
 // ===== Problem pages as hubs: the problem word for word, what it builds on, the terms, the breakdown, then the conclusion (folded).
-function steps(list){ return '<ol class="steps">' + list.map(function(s){ return '<li>' + (s[1] ? '<details><summary>' + s[0] + '</summary><div class="why"><b>Why:</b> ' + s[1] + '</div></details>' : s[0]) + '</li>'; }).join('') + '</ol>'; }
+function steps(list){ return '<ol class="steps">' + list.map(function(s){ return '<li>' + (s[1] ? '<details><summary>' + s[0] + '</summary><div class="why">' + s[1] + '</div></details>' : s[0]) + '</li>'; }).join('') + '</ol>'; }
 var VERBATIM = {
 'hw7-q1': R`<p>Let $X$ be a set and $A\subset X$ a non-empty subset. Define an equivalence relation $\sim_A$ on $X$ by declaring $x\sim_A y$ if and only if the following condition holds: either $x=y$, or $x$ and $y$ are both elements of $A$.</p><p>(a) It may be used without proof that $\sim_A$ is an equivalence relation. What are the equivalence classes for $\sim_A$?</p><p>(b) Assume $X$ has the metric topology induced by $d:X\times X\to\mathbb R$ and that $A\subset X$ is closed. Prove that $X/{\sim_A}$ is Hausdorff.</p>`,
 'hw7-q2': R`<p>Let $p:\mathbb R\to\{-1,0,1\}$ be the quotient map from the previous homework. Determine whether $p$ is an open map, and whether it is a closed map. Justify your answer.</p>`,
@@ -2468,7 +2468,7 @@ A['equivalence-class'].sections.splice(1, 0,
 </svg>`]); })();
 // ===== HW7 Q4: the breakdown split by part, each with its goal, short steps, and the reason folded under each
 (function(){
-  function st(rows){ return '<ol class="steps">' + rows.map(function(r){ return '<li><details><summary>' + r[0] + '</summary><div class="why"><b>Why:</b> ' + r[1] + '</div></details></li>'; }).join('') + '</ol>'; }
+  function st(rows){ return '<ol class="steps">' + rows.map(function(r){ return '<li><details><summary>' + r[0] + '</summary><div class="why">' + r[1] + '</div></details></li>'; }).join('') + '</ol>'; }
   function goal(g){ return '<p class="goal"><b>Goal.</b> ' + g + '</p>'; }
   var parts = [
    ['Breakdown of (a): the sketch', goal(R`Draw $A$.`) + st([
@@ -3948,7 +3948,7 @@ function article(id){
   if (a.kind === 'problem') h += qswitch(id);
   var fon = focusHas(id); h += '<div class="meta">' + KIND[a.kind] + ' · ' + (SECOF[id] || a.where) + '<button class="focusbtn' + (fon ? ' on' : '') + '" data-id="' + id + '" aria-pressed="' + fon + '">' + (fon ? '★' : '☆') + '</button></div><h1>' + a.title + '</h1>' + ((a.sections && a.sections.length) || (a.steps && a.steps.length) ? '' : '<div class="lede">' + wiki(a.lede) + '</div>');
   if (typeof ROLE !== 'undefined' && ROLE[id]) h += '<div class="role">In the whole picture: <b>' + ROLE[id][0] + '</b>. ' + ROLE[id][1] + ' ' + wiki('[[whole-picture|See how it fits →]]') + '</div>';
-  if (a.steps) h += '<details class="sec" open><summary>Steps</summary><div class="secb"><ol class="steps">' + a.steps.map(function(s){ return '<li>' + (s[1] ? '<details><summary>' + wiki(s[0]) + '</summary><div class="why"><b>Why:</b> ' + wiki(s[1]) + '</div></details>' : wiki(s[0])) + '</li>'; }).join('') + '</ol></div></details>';
+  if (a.steps) h += '<details class="sec" open><summary>Steps</summary><div class="secb"><ol class="steps">' + a.steps.map(function(s){ return '<li>' + (s[1] ? '<details><summary>' + wiki(s[0]) + '</summary><div class="why">' + wiki(s[1]) + '</div></details>' : wiki(s[0])) + '</li>'; }).join('') + '</ol></div></details>';
   var secs = (a.sections || []).slice();
   if (a.kind === 'problem'){ var rank = function(n){ return n === 'The problem' ? 0 : n === 'What it is about' ? 1 : n.indexOf('Breakdown') === 0 ? 2 : n === 'Concepts and method' ? 9 : 5; };
     secs = secs.map(function(x, j){ return [x, j]; }).sort(function(p, q){ return rank(p[0][0]) - rank(q[0][0]) || p[1] - q[1]; }).map(function(p){ return p[0]; }); }
@@ -4299,7 +4299,7 @@ setBreakdown({
  [R`<b>Glue all the L-shapes at the hub.</b>`, R`<p>$Z$ is the union of all the $C_{(x,y)}$: each lies in $Z$, and each point of $Z$ lies in its own. They all contain $(a,b)$. By Theorem 23.3, $Z$ is connected.</p>`]]
 });
 // HW8 Q1: give the last step of (a) its fold
-(function(){ var s = A['hw8-q1'].sections.filter(function(x){ return x[0] === 'Breakdown'; })[0]; if (s) s[1] = s[1].replace('<li><b>(a) Conclude:</b> if $V=\\varnothing$ then $f(x)=0$ for all $x$; if $U=\\varnothing$ then $f(x)=1$ for all $x$. Either way $f$ is constant.</li>', '<li><details><summary><b>(a) Conclude:</b> if $V=\\varnothing$ then $f(x)=0$ for all $x$; if $U=\\varnothing$ then $f(x)=1$ for all $x$. Either way $f$ is constant.</summary><div class="why"><b>Why:</b> <p>$U$ and $V$ cover $X$, so if one is empty the other is all of $X$. If $V=\\varnothing$, then $U=X$, which says $f(x)=0$ at every point. If $U=\\varnothing$, then $V=X$ and $f(x)=1$ everywhere. (Both cannot be empty unless $X$ is empty, in which case $f$ is constant vacuously.)</p></div></details></li>'); })();
+(function(){ var s = A['hw8-q1'].sections.filter(function(x){ return x[0] === 'Breakdown'; })[0]; if (s) s[1] = s[1].replace('<li><b>(a) Conclude:</b> if $V=\\varnothing$ then $f(x)=0$ for all $x$; if $U=\\varnothing$ then $f(x)=1$ for all $x$. Either way $f$ is constant.</li>', '<li><details><summary><b>(a) Conclude:</b> if $V=\\varnothing$ then $f(x)=0$ for all $x$; if $U=\\varnothing$ then $f(x)=1$ for all $x$. Either way $f$ is constant.</summary><div class="why"><p>$U$ and $V$ cover $X$, so if one is empty the other is all of $X$. If $V=\\varnothing$, then $U=X$, which says $f(x)=0$ at every point. If $U=\\varnothing$, then $V=X$ and $f(x)=1$ everywhere. (Both cannot be empty unless $X$ is empty, in which case $f$ is constant vacuously.)</p></div></details></li>'); })();
 
 // ---------- Homework 7
 addAbout({
@@ -5364,7 +5364,7 @@ A['theorems'].sections.unshift(['Since Midterm 1 (§19–24): the Midterm 2 rang
     sh.querySelector('.pt').textContent = t[1];
     sh.querySelector('.pl').innerHTML = wiki(t[2]);
     sh.querySelector('.pa').innerHTML = THMMEAN[num] ? wiki(THMMEAN[num]) : '';
-    sh.querySelector('.pw').innerHTML = t[4] && !THMPROOF[num] ? '<b>Why:</b> ' + wiki(t[4]) : (t[4] ? '<b>Note:</b> ' + wiki(t[4]) : '');
+    sh.querySelector('.pw').innerHTML = t[4] && !THMPROOF[num] ? wiki(t[4]) : (t[4] ? '<b>Note:</b> ' + wiki(t[4]) : '');
     var pp = sh.querySelector('.pp'); pp.style.display = THMPROOF[num] ? '' : 'none'; pp.open = false; sh.querySelector('.ppb').innerHTML = THMPROOF[num] ? wiki(THMPROOF[num]) : '';
     var go = sh.querySelector('.pgo'); if (t[3] && A[t[3]]){ go.style.display = ''; go.setAttribute('href', '#a/' + t[3]); } else go.style.display = 'none';
     math(sh); sh.scrollTop = 0; sh.classList.add('on'); }
