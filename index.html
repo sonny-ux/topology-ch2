@@ -850,7 +850,7 @@ Object.assign(A, {
     ['Why the product one', R`<p>A map into $\prod X_j$ is continuous iff each coordinate is (Theorem 19.6), and a sequence converges iff each coordinate converges. Both fail for the box topology.</p>`],
     ['Where it appears', R`<p>HW3 Q5 (convergence in $\prod\{0,1\}$), HW3 Q6 (the max function), MT Q5 (products of closed sets).</p>`]]},
 // ---------- methods the homework needs
-'m-set-equality': {title: 'Prove two sets (or topologies) are equal', kind: 'method', where: 'Ch. 1', pre: ['set-equality'],
+'m-set-equality': {title: 'Prove two sets are equal', kind: 'method', where: 'Ch. 1', pre: ['set-equality'],
   lede: 'Two inclusions, each from an arbitrary element.',
   steps: [[R`Write "Let $x\in S$." and unwind what membership in $S$ means.`, 'Arbitrary element: the argument must work for every $x$.'], [R`Use the definitions until you can conclude $x\in T$.`, 'This proves $S\subseteq T$.'], [R`Repeat starting from $x\in T$.`, R`This proves $T\subseteq S$; together, $S=T$.`]],
   sections: [['For topologies', R`<p>Elements are open sets: "Let $U$ be open in $\mathcal T$; show $U$ is open in $\mathcal T'$", and conversely.</p>`]]},
@@ -858,7 +858,7 @@ Object.assign(A, {
   lede: 'List the open sets, then read off closures, interiors and subspace topologies directly.',
   steps: [['List every open set.', 'On a finite set everything can be checked by hand.'], [R`Subspace topology on $A$: intersect each open set with $A$ and list the distinct results.`, R`[[subspace-topology]].`], [R`Closure of $B$: the complement of the largest open set missing $B$; or the points every open neighbourhood of which meets $B$.`, R`[[closure-test]].`], [R`Interior of $B$: the union of the open sets inside $B$.`, R`[[interior]].`]],
   sections: [['Where it appears', R`<p>HW1 Q1, Q2, Q6; HW2 Q4; MT Q2; HW6 Q1.</p>`]]},
-'m-open-map': {title: 'Decide whether a map is open or closed', kind: 'method', where: '§18, §22', pre: ['open-map'],
+'m-open-map': {title: 'Decide if a map is open or closed', kind: 'method', where: '§18, §22', pre: ['open-map'],
   lede: 'To prove open: image of an open set, point by point. To disprove: one open (closed) set with a non-open (non-closed) image.',
   steps: [[R`To prove $f$ is open, take open $U$ and $y=f(x)\in f(U)$; find an open set around $y$ inside $f(U)$.`, R`Often a basis element, as for [[projections]].`], [R`To prove $f$ is closed, take closed $C$ and show $Y\setminus f(C)$ is open, or that $f(C)$ contains its limit points.`, R`[[closed-set]].`], ['To disprove, find one set whose image fails.', R`Candidates: the hyperbola for $\pi_1$; a single point or an interval mapping onto a non-open set; finite spaces where you can list everything.`]],
   sections: [['For bijections', R`<p>Open iff closed: $f(X\setminus U)=Y\setminus f(U)$ (HW7 Q6a).</p>`]]},
@@ -870,7 +870,7 @@ Object.assign(A, {
   lede: 'Find an open saturated set upstairs whose image is not open downstairs.',
   steps: [['Understand the fibres $p^{-1}(\{y\})$.', 'You need to know which sets are saturated.'], ['Decide which claim fails; usually the reverse direction.', ''], ['Find where the domain has more room than the target: a point alone upstairs but crowded downstairs.', R`E.g. a point cut off from a square upstairs, attached downstairs.`], [R`Build open saturated $W$ upstairs, set $U=p(W)$, check $p^{-1}(U)=W$, $W$ open, $U$ not open.`, R`Then $p^{-1}(U)$ is open but $U$ is not.`]],
   sections: [['Where it appears', R`<p>HW6 Q3, HW7 Q5(c).</p>`]]},
-'m-true-false': {title: 'Answer true / false quickly', kind: 'method', where: 'tests', pre: [],
+'m-true-false': {title: 'True or false', kind: 'method', where: 'tests', pre: [],
   lede: 'Test the claim on a short list of standard examples before trying to prove it.',
   steps: [[R`Try $\mathbb Z$, $\{1/n\}$, $\mathbb Q$, intervals, and finite sets in $\mathbb R$.`, 'Most claims about subspaces of $\mathbb R$ break on one of these.'], [R`Try the [[ex-finite-complement|cofinite]], [[ex-indiscrete|indiscrete]], [[ex-discrete|discrete]] topologies.`, 'They break separation and continuity claims.'], ['If nothing breaks it, look for the one-line reason it is true.', '']],
   sections: [['Where it appears', R`<p>MT Q3.</p>`]]}
@@ -2332,7 +2332,7 @@ var DRILL = [
 // where a concept sits among the four kinds of thing
 // build a quotient by gluing; show two spaces are (not) homeomorphic  (11/10/26)
 Object.assign(A, {
-'m-build-quotient': {title: 'Build a quotient space by gluing', kind: 'method', where: '§22', pre: ['relation-equivalence', 'equivalence-class', 'quotient-topology'],
+'m-build-quotient': {title: 'Build a quotient by gluing', kind: 'method', where: '§22', pre: ['relation-equivalence', 'equivalence-class', 'quotient-topology'],
   lede: R`Six steps from a space and a gluing rule to a new space: start, choose the relation, sort into classes, merge each class into a point, map down, give it the quotient topology.`,
   steps: [
     [R`<b>Start</b> with a space $X$.`, R`Gluing never invents points; everything in the quotient comes from $X$.`],
@@ -2357,7 +2357,7 @@ $$p(t)=\begin{cases}\{0,1\} & t=0 \text{ or } t=1,\\ \{t\} & 0\lt t\lt1.\end{cas
     ['A set that is not open', R`<p>$W=p([0,\varepsilon))$ contains $q$ but reaches in from one side only. Lifting it drags in the other endpoint: $p^{-1}(W)=[0,\varepsilon)\cup\{1\}$, which is not open in $[0,1]$ because every interval around $1$ contains points below $1$. So $W$ is not open. The set $[0,\varepsilon)$ was open upstairs but not [[saturated]]: it held $0$ without $1$.</p>`],
     ['The same steps in MT2 Q3', R`<p>Start with any space $X$; choose $x\sim y$ iff $f(x)=f(y)$ for every continuous $f:X\to[0,1]$; steps 3 to 6 are as above. The quotient merges exactly the points no such map can tell apart, and [[mt2-q3]] (b) shows it is Hausdorff.</p>`],
     ['Next', R`<p>Once the quotient is built, [[m-quotient]] shows how to work in it: test openness by lifting, build open sets from saturated ones, define maps out of it.</p>`]]},
-'m-homeomorphic': {title: 'Show two spaces are homeomorphic, or not', kind: 'method', where: '§18', pre: ['homeomorphism', 'continuous'],
+'m-homeomorphic': {title: 'Decide if two spaces are homeomorphic', kind: 'method', where: '§18', pre: ['homeomorphism', 'continuous'],
   lede: R`To show they are the same space, write down a bijection and check continuity both ways. To show they are different, find a topological property one has and the other lacks.`,
   example: R`Is the unit circle $S^1$ homeomorphic to the oval $E=\{(x,y): x^2/a^2+y^2/b^2=1\}$, with $a,b\gt0$? And is $S^1$ homeomorphic to a figure eight?`,
   steps: [
@@ -3766,7 +3766,7 @@ function atlasRoute(hsh, v){
   var fam = function(id){ return G.FAM.filter(function(f){ return f[0] === id; })[0]; };
   if (!p[1]){ // ---- level 0: the four kinds
     h += '<h1 class="atitle">Atlas</h1><p class="alede">Topology has four kinds of thing: <b>spaces</b>, the <b>constructions</b> that make new spaces from old, the <b>maps</b> between them, and the <b>properties</b> spaces have. Start from a kind and zoom in.</p>';
-    h += '<a class="afindbtn" href="#atlas/find"><b>Find a space</b><span>pick properties it has or lacks; see which spaces fit, or why none can</span></a>';
+    h += '<a class="afindbtn" href="#atlas/find"><b>Find a space</b><span>by properties</span></a>';
     h += '<div class="akinds">' +
       '<a class="akind" href="#atlas/spaces"><div class="akpics">' + G.pic('S1') + G.pic('cantor') + G.pic('sine') + '</div><b>Spaces</b><span>' + X.S.length + ' spaces in 7 families</span></a>' +
       '<a class="akind" href="#atlas/c"><div class="akpics">' + ['sub', 'prod', 'quot'].map(function(k){ return G.icon(G.CP, k, '0 0 240 100'); }).join('') + '</div><b>Constructions</b><span>cut out, multiply, glue, re-topologize</span></a>' +
@@ -3821,7 +3821,7 @@ function atlasRoute(hsh, v){
     Object.keys(N).forEach(function(s){ var c = N[s]; svg += '<a href="#atlas/s/' + s + '"><rect x="' + (c[0] - W / 2) + '" y="' + (c[1] - H / 2) + '" width="' + W + '" height="' + H + '" rx="8" fill="var(--card)" stroke="var(--border2)"/><svg x="' + (c[0] - W / 2 + 3) + '" y="' + (c[1] - H / 2 + 2) + '" width="' + (W - 6) + '" height="' + (H - 4) + '" viewBox="0 0 120 80" class="vfig">' + G.PI[s] + '</svg><text x="' + c[0] + '" y="' + (c[1] + H / 2 + 11) + '" font-size="10.5" text-anchor="middle" fill="var(--text2)">' + String(X.SP[s][1]).replace(/\$\\mathbb R\$/g, 'ℝ').replace(/\$\\mathbb Q\$/g, 'ℚ').replace(/\$\\mathbb Z\$/g, 'ℤ').replace(/\$\\mathbb R\^2\$/, 'ℝ²').replace(/\$\\mathbb R_\\ell\$/, 'ℝ_ℓ').replace(/\$\\mathbb R\^\\omega\$/, 'ℝ^ω').replace(/\$\[0,1\]\^2\$/, '[0,1]²').replace(/\$\\\{0,1\\\}\^\\omega\$/, '{0,1}^ω').replace(/\$\\\{0,1\\\}\$/, '{0,1}').replace(/\$S\^1\$/, 'S¹').replace(/\$/g, '').replace(/ finite complement/, ' cofinite') + '</text></a>'; });
     svg += '</svg>';
     h += crumb([['Family tree']]) + '<h1 class="atitle">The family tree</h1><p class="alede">Each arrow goes from a space to one made from it. The colour says how: <b style="color:var(--vb)">blue</b> cut out (subspace), <b style="color:var(--vo)">orange</b> multiplied (product), <b style="color:var(--vg)">green dashed</b> glued (quotient), <b style="color:var(--vr)">red</b> same set with a new topology. Tap any picture.</p>' + svg;
-  } else if (p[1] === 'find'){ h += crumb([['Find a space']]) + '<h1 class="atitle">Find a space</h1><p class="alede">Tap a property once for <b>has it</b>, again for <b>lacks it</b>, again to clear. The spaces that fit appear below.</p><div id="afind"></div>';
+  } else if (p[1] === 'find'){ h += crumb([['Find a space']]) + '<h1 class="atitle">Find a space</h1><p class="alede">Tap: has · tap again: lacks.</p><div id="afind"></div>';
   } else { location.hash = '#atlas'; return; }
   v.innerHTML = '<div class="aroot azoom">' + h + '</div>'; document.title = 'Atlas · Topology Reference Guide'; if (document.getElementById('afind')) atlasFind();
   var im = document.getElementById('atlasimp2'); if (im){ im.id = 'atlasimp'; var tmp = document.createElement('div'); tmp.id = 'atlas'; tmp.style.display = 'none'; v.appendChild(tmp); atlasInit(); tmp.remove();
@@ -3952,7 +3952,7 @@ function article(id){
   if (a.kind === 'problem') h += qswitch(id);
   var fon = focusHas(id); h += '<div class="meta">' + KIND[a.kind] + ' · ' + (SECOF[id] || a.where) + '<button class="focusbtn' + (fon ? ' on' : '') + '" data-id="' + id + '" aria-pressed="' + fon + '">' + (fon ? '★' : '☆') + '</button></div><h1>' + a.title + '</h1>' + ((a.sections && a.sections.length) || (a.steps && a.steps.length) ? '' : '<div class="lede">' + wiki(a.lede) + '</div>');
   if (typeof ROLE !== 'undefined' && ROLE[id]) h += '<div class="role">In the whole picture: <b>' + ROLE[id][0] + '</b>. ' + ROLE[id][1] + ' ' + wiki('[[whole-picture|See how it fits →]]') + '</div>';
-  if (a.steps) h += '<details class="sec" open><summary>Steps</summary><div class="secb"><ol class="steps">' + (a.example ? '<p class="runex"><b>Example used in the steps:</b> ' + wiki(a.example) + '</p>' : '') + a.steps.map(function(s){ return '<li>' + (s[1] || s[2] ? '<details' + (s[2] ? ' class="hasex"' : '') + '><summary>' + wiki(s[0]) + '</summary>' + (s[1] ? '<div class="why">' + wiki(s[1]) + '</div>' : '') + (s[2] ? '<div class="stepex"><span class="exl">In the example</span>' + wiki(s[2]) + '</div>' : '') + '</details>' : wiki(s[0])) + '</li>'; }).join('') + '</ol></div></details>';
+  if (a.steps) h += '<details class="sec" open><summary>Steps</summary><div class="secb"><ol class="steps">' + (a.example ? '<p class="runex"><b>Example.</b> ' + wiki(a.example) + '</p>' : '') + a.steps.map(function(s){ return '<li>' + (s[1] || s[2] ? '<details' + (s[2] ? ' class="hasex"' : '') + '><summary>' + wiki(s[0]) + '</summary>' + (s[1] ? '<div class="why">' + wiki(s[1]) + '</div>' : '') + (s[2] ? '<div class="stepex"><span class="exl">Example</span>' + wiki(s[2]) + '</div>' : '') + '</details>' : wiki(s[0])) + '</li>'; }).join('') + '</ol></div></details>';
   var secs = (a.sections || []).slice();
   if (a.kind === 'problem'){ var rank = function(n){ return n === 'The problem' ? 0 : n === 'What it is about' ? 1 : n.indexOf('Breakdown') === 0 ? 2 : n === 'Concepts and method' ? 9 : 5; };
     secs = secs.map(function(x, j){ return [x, j]; }).sort(function(p, q){ return rank(p[0][0]) - rank(q[0][0]) || p[1] - q[1]; }).map(function(p){ return p[0]; }); }
@@ -5548,7 +5548,7 @@ document.addEventListener('click', function(e){
 var IDX = Object.keys(A).map(function(id){ var a = A[id]; return {id: id, t: a.title.toLowerCase(), l: plain(a.lede).toLowerCase(), b: plain(JSON.stringify(a.sections || []) + JSON.stringify(a.steps || [])).toLowerCase()}; });
 function search(q){ q = q.trim().toLowerCase(); if (!q) return []; return IDX.map(function(e){ var s = e.t.indexOf(q) === 0 ? 0 : e.t.indexOf(q) >= 0 ? 1 : e.l.indexOf(q) >= 0 ? 2 : e.b.indexOf(q) >= 0 ? 3 : 9; return [s, e.id, e.t.length]; }).filter(function(x){ return x[0] < 9; }).sort(function(a, b){ return a[0] - b[0] || a[2] - b[2]; }).slice(0, 8).map(function(x){ return x[1]; }); }
 var q = document.getElementById('q'), sg = document.getElementById('sugg');
-q.addEventListener('input', function(){ var r = search(q.value); sg.innerHTML = r.map(function(id){ return '<a href="#a/' + id + '"><span class="sk">' + KIND[A[id].kind] + '</span><span class="st">' + A[id].title + '</span></a>'; }).join('') + (q.value ? '<a href="#" class="sall" data-all="1">All results, filters and sorting ›</a>' : ''); if (q.value && !r.length) sg.innerHTML = '<a href="#"><span class="sk">no match</span>Try another word, or Browse › Symbols</a>' + sg.innerHTML; sg.classList.toggle('on', !!q.value); if (window.innerWidth <= 700) sg.style.top = (q.getBoundingClientRect().bottom + 6) + 'px'; else sg.style.top = ''; });
+q.addEventListener('input', function(){ var r = search(q.value); sg.innerHTML = r.map(function(id){ return '<a href="#a/' + id + '"><span class="sk">' + KIND[A[id].kind] + '</span><span class="st">' + A[id].title + '</span></a>'; }).join('') + (q.value ? '<a href="#" class="sall" data-all="1">All results ›</a>' : ''); if (q.value && !r.length) sg.innerHTML = '<a href="#"><span class="sk">no match</span>Try another word, or Browse › Symbols</a>' + sg.innerHTML; sg.classList.toggle('on', !!q.value); if (window.innerWidth <= 700) sg.style.top = (q.getBoundingClientRect().bottom + 6) + 'px'; else sg.style.top = ''; });
 q.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ var r = search(q.value); if (r.length){ location.hash = 'a/' + r[0]; q.value = ''; sg.classList.remove('on'); q.blur(); } } if (e.key === 'Escape'){ q.value = ''; sg.classList.remove('on'); } });
 sg.addEventListener('click', function(e){ var al = e.target.closest('[data-all]'); if (al){ e.preventDefault(); var v = q.value; q.value = ''; sg.classList.remove('on'); q.blur(); openFind('browse', v); return; } setTimeout(function(){ q.value = ''; sg.classList.remove('on'); }, 0); });
 document.addEventListener('click', function(e){ if (!e.target.closest('.search')) sg.classList.remove('on'); });
@@ -8644,12 +8644,12 @@ function atlasFind(){ var X = ATLAS, G = ATLASV, root = document.getElementById(
     want.forEach(function(p){ var r = v[p]; if (!r) unk.push(p); else if ((r.v ? 1 : 0) !== AFIND[p]) ok = false; });
     if (ok && !unk.length) fit.push(s[0]); else if (ok) maybe.push([s[0], unk]); });
   function tile(id, note){ return '<a class="atile" href="#atlas/s/' + id + '">' + G.pic(id) + '<span>' + X.SP[id][1] + (note ? '<br><small>' + note + '</small>' : '') + '</span></a>'; }
-  if (!want.length) h += '<p class="afnote">All ' + X.S.length + ' spaces. Choose a property to narrow them down.</p><div class="atiles small">' + X.S.map(function(s){ return tile(s[0]); }).join('') + '</div>';
+  if (!want.length) h += '<p class="afnote">' + X.S.length + ' spaces</p><div class="atiles small">' + X.S.map(function(s){ return tile(s[0]); }).join('') + '</div>';
   else {
     var bad = X.IMP.filter(function(im){ return AFIND[im[1]] === 0 && im[0].every(function(q){ return AFIND[q] === 1; }); })[0];
     if (bad) h += '<div class="afimp"><b>Impossible.</b> ' + bad[0].map(function(q){ return X.PN[q][1]; }).join(' + ') + ' ⇒ ' + X.PN[bad[1]][1] + ', so no space can be ' + bad[0].map(function(q){ return X.PN[q][1]; }).join(' and ') + ' without being ' + X.PN[bad[1]][1] + '.</div>';
-    h += '<h3 class="afh">Fits · ' + fit.length + '</h3>' + (fit.length ? '<div class="atiles small">' + fit.map(function(id){ return tile(id); }).join('') + '</div>' : '<p class="afnote">' + (bad ? 'None, as above.' : 'No space in the atlas has all of these. One may exist outside the course: π-Base (topology.pi-base.org) has hundreds of spaces.') + '</p>');
-    if (maybe.length) h += '<h3 class="afh">Might fit · ' + maybe.length + '</h3><p class="afnote">The atlas does not settle every property for these.</p><div class="atiles small">' + maybe.map(function(m){ return tile(m[0], 'unsettled: ' + m[1].map(function(q){ return X.PN[q][1]; }).join(', ')); }).join('') + '</div>'; }
+    h += '<h3 class="afh">Fits · ' + fit.length + '</h3>' + (fit.length ? '<div class="atiles small">' + fit.map(function(id){ return tile(id); }).join('') + '</div>' : '<p class="afnote">' + (bad ? 'None, as above.' : 'None in the atlas. Try π-Base (topology.pi-base.org).') + '</p>');
+    if (maybe.length) h += '<h3 class="afh">Might fit · ' + maybe.length + '</h3><div class="atiles small">' + maybe.map(function(m){ return tile(m[0], 'unsettled: ' + m[1].map(function(q){ return X.PN[q][1]; }).join(', ')); }).join('') + '</div>'; }
   root.innerHTML = h; math(root);
   root.querySelectorAll('.afc').forEach(function(b){ b.onclick = function(){ var p = b.dataset.p, st = AFIND[p]; if (st === undefined) AFIND[p] = 1; else if (st === 1) AFIND[p] = 0; else delete AFIND[p]; try { localStorage.setItem('tg-afind', JSON.stringify(AFIND)); } catch(e){} atlasFind(); }; });
   var c = root.querySelector('.afclear'); if (c) c.onclick = function(){ AFIND = {}; try { localStorage.removeItem('tg-afind'); } catch(e){} atlasFind(); }; }
