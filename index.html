@@ -5779,7 +5779,9 @@ function padRefHtml(id){ var a = A[id]; if (!a) return ''; var ss = (a.sections 
   return '<button type="button" class="padsymt" id="padreft" aria-expanded="false">Solution and why <span>▸</span></button><div class="padref" id="padref" hidden><div class="rtabs">' + tabs.map(function(tb, i){ return '<button type="button" data-t="' + i + '"' + (i ? '' : ' class="on"') + '>' + tb + '</button>'; }).join('') + '</div>'
     + panes.map(function(pn, i){ return '<div class="rpane"' + (i ? ' hidden' : '') + '>' + pn + '</div>'; }).join('') + '</div>'; }
 function padHtml(id){ return '<details class="sec pad" open><summary>Your write-up</summary><div class="secb">'
-  + '<p class="padnote">Type your answer. Put math between dollar signs, like $\\pi_1(W)$, or use the buttons. It renders below as you type and is kept on this device.</p><p class="padnote">Shortcuts, as in Obsidian\'s Latex Suite: <b>mk</b> opens inline math, <b>dm</b> display math, <b>Tab</b> jumps to the next slot or out of the math; inside math, <b>@a</b> gives α (also @b @g @d @e @l @m @p @r @s @t @f @o, capitals @G @D @S @O) and <b>//</b> a fraction. A line starting with <b>#</b>, <b>##</b> or <b>###</b> is a heading; <b>**bold**</b> and <b>*italic*</b> work too.</p>'
+  + '<details class="padhelp"><summary>How to type math</summary><div class="phg">'
+  + [['$x$', 'inline math'], ['$$x$$', 'display math'], ['mk', 'opens inline math'], ['dm', 'opens display math'], ['Tab', 'next slot, or out of the math'], ['@a @b @g @d @e', 'α β γ δ ε (also @l @m @p @r @s @t @f @o)'], ['@G @D @S @O', 'Γ Δ Σ Ω'], ['//', 'a fraction'], ['# ## ###', 'heading'], ['**b**  *i*', 'bold, italic']].map(function(r){ return '<code>' + r[0] + '</code><span>' + r[1] + '</span>'; }).join('')
+  + '</div><p>Saved on this device as you type.</p></details>'
   + padHintHtml(id) + padRefHtml(id)
   + '<button type="button" class="padsymt" id="padsymt" aria-expanded="true">Symbols <span>▾</span></button>'
   + '<div class="padbar" id="padbar">' + PADSYM.map(function(b, i){ return '<button type="button" data-p="' + i + '">' + (i === 0 ? 'inline math' : b[0] === 'display' ? 'display math' : '$' + b[0] + '$') + '</button>'; }).join('') + '</div>'
@@ -8329,7 +8331,7 @@ try { var _ws = JSON.parse(localStorage.getItem('tg-wlib') || 'null'); if (_ws &
 function roomPage(id){ var cur = id && A[id] && A[id].kind === 'problem' ? id : '';
   var opts = '<option value="">Free page (no problem)</option>' + PROBSETS.map(function(ps){ return '<optgroup label="' + ps[0].replace(/ \(file header.*\)/, '').replace(/"/g, '&quot;') + '">' + ps[1].filter(function(x){ return A[x]; }).map(function(x){ return '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + plain(A[x].title).replace(/\$/g, '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
   var h = '<div id="wroom"><div class="trail"><a href="#">Home</a><span class="sep">›</span>Write-up room</div><div class="meta">Workspace</div><h1>Write-up room</h1>'
-    + '<p>Write anything here: the free page is always open. To work a homework problem, pick it from the menu and its text appears above the box. The Library (button at the corner) holds every definition, fact with its quick proof, theorem, example space and homework problem: open one to read it, then copy it or insert it where your cursor is. Your draft is the same one as on the problem page.</p>'
+    + '<p>Write freely, or pick a problem to write it up. <b>Library</b> (corner button): anything in the guide, to copy or insert.</p>'
     + '<select class="wsel" id="wsel" aria-label="Problem">' + opts + '</select>';
   if (cur){ h += '<div class="wprob">' + wiki(probText(cur)) + '</div><div class="wlinks"><a href="#a/' + cur + '">Open the problem page</a> (solution, breakdown, concepts)</div>' + padHtml(cur); }
   else h += padHtml('free').replace('<summary>Your write-up</summary>', '<summary>Free page</summary>');
@@ -8579,6 +8581,8 @@ document.addEventListener('keydown', function(e){ if (!document.getElementById('
   /* run-in headings: a paragraph that opens in bold reads as a labelled block */
   'html body .secb p{margin-bottom:.85em;} html body .secb>p>b:first-child,html body .secb>p>strong:first-child{font-family:-apple-system,system-ui,sans-serif;font-size:.9em;font-weight:700;color:var(--acc2);letter-spacing:.01em;}',
   ':root:not([data-theme="light"]) .secb>p>b:first-child{color:var(--acc)!important;}',
+  'html body details.padhelp{margin:0 0 10px;font:13px/1.4 -apple-system,system-ui,sans-serif;} html body details.padhelp>summary{cursor:pointer;color:var(--muted);list-style:none;display:inline-block;padding:2px 0;} html body details.padhelp>summary::-webkit-details-marker{display:none} html body details.padhelp>summary::before{content:"?";display:inline-block;width:17px;height:17px;line-height:17px;text-align:center;border:1px solid var(--border2);border-radius:50%;margin-right:6px;font-size:11px;}',
+  'html body .phg{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:8px 0 4px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:8px;} html body .phg code{font:12.5px ui-monospace,Menlo,monospace;color:var(--acc);white-space:nowrap;} html body .phg span{color:var(--text2);} html body details.padhelp p{color:var(--muted);margin:4px 0 0;}',
   '@media (max-width:600px){body{font-size:16.5px;} html body h1{font-size:1.7rem;}}'
   ].join('\n');
   document.head.appendChild(css);
