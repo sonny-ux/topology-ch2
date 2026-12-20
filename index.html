@@ -8518,5 +8518,76 @@ document.addEventListener('keydown', function(e){ if (!document.getElementById('
   + '.fl .flend{text-align:center;border:1px solid var(--border2);border-radius:16px;padding:24px 18px;background:var(--card);} .fl .flbig{display:block;width:100%;padding:13px;border-radius:12px;border:none;background:#5fae7a;color:#08140c;font:700 15px -apple-system,system-ui,sans-serif;margin:8px 0;cursor:pointer;}';
   document.head.appendChild(css); })();
 </script>
+<script>
+// ===== Design (12/20/26): a reference-work look after MathWorld and nLab. A navy title bar, one accent colour for links and headings,
+// section titles that read as headings, and typed boxes so a definition, a theorem, a problem and a solution look different at a glance.
+// It is a layer over the older styles: colours come from the variables, so the rest of the app follows.
+(function(){ var css = document.createElement('style'); css.id = 'design2';
+  css.textContent = [
+  ':root{--bg:#14161a;--surf:#14161a;--card:#1b1e23;--card2:#22262c;--border:#2b3038;--border2:#3b424d;--text:#ecebe6;--text2:#c9c6be;--muted:#8d919a;--link:#8fb8ff;--acc:#8fb8ff;--acc2:#c8dbff;--bar:#0f1c33;--bartext:#e9eef8;--def:#16233a;--defb:#5b8fd6;--thm:#2a2214;--thmb:#d6a94f;--prob:#1d2026;--probb:#6c7480;--sol:#15261c;--solb:#5fae7a;}',
+  ':root[data-theme="light"]{--bg:#fbfaf7;--surf:#fbfaf7;--card:#ffffff;--card2:#f3f1ec;--border:#e3e0d8;--border2:#cdc9bf;--text:#1b1b1b;--text2:#3a3a3a;--muted:#7a776f;--link:#1f4e8c;--acc:#1f4e8c;--acc2:#163a69;--bar:#1d3557;--bartext:#ffffff;--def:#eef3fb;--defb:#3c6fb5;--thm:#fbf4e4;--thmb:#c48a1a;--prob:#f4f3ef;--probb:#9a958a;--sol:#eef7f0;--solb:#3f8f5a;}',
+  'body{font-size:17px;line-height:1.6;}',
+  /* title bar */
+  'html body .top{background:var(--bar);border-bottom:3px solid var(--acc);}',
+  'html body .top .logo{color:var(--bartext);}',
+  'html body .top .tb{background:transparent;border-color:rgba(255,255,255,.28);color:var(--bartext);}',
+  'html body .top .tb:hover{background:rgba(255,255,255,.1);}',
+  'html body #q{background:#fff;color:#111;border-color:transparent;} html body #q::placeholder{color:#777;}',
+  /* page heading */
+  'html body .trail{font-size:12.5px;margin-bottom:10px;} html body .trail a{color:var(--acc);}',
+  'html body .meta{color:var(--acc);font-weight:600;letter-spacing:.1em;}',
+  'html body h1{font-size:2rem;line-height:1.2;color:var(--text);padding-bottom:8px;border-bottom:2px solid var(--acc);margin-bottom:14px;}',
+  'html body .lede{border-left-color:var(--acc);color:var(--text);font-size:1.05rem;}',
+  /* links */
+  'html body a.wl{color:var(--acc);border-bottom:none;text-decoration:none;} html body a.wl:hover{text-decoration:underline;}',
+  'html body .secb a:not(.chip):not(.qmode):not(.tb){color:var(--acc);}',
+  /* sections read as headings */
+  'html body details.sec{border-top:none;margin-top:18px;} html body details.sec:last-of-type{border-bottom:none;}',
+  'html body details.sec>summary{font:700 17px/1.3 -apple-system,system-ui,sans-serif;color:var(--acc2);letter-spacing:0;padding:8px 2px 7px;border-bottom:1px solid var(--border2);margin-bottom:10px;}',
+  ':root:not([data-theme="light"]) details.sec>summary{color:var(--acc);}',
+  'html body details.sec>summary::after{font-weight:400;color:var(--muted);}',
+  'html body .secb{color:var(--text);padding:0 2px 6px;}',
+  /* typed boxes */
+  'html body details.sec.k-def>.secb,html body details.sec.k-thm>.secb,html body details.sec.k-prob>.secb,html body details.sec.k-sol>.secb,html body details.sec.k-key>.secb{border-radius:6px;padding:12px 14px 6px;border-left:4px solid;}',
+  'html body details.sec.k-def>.secb{background:var(--def);border-color:var(--defb);}',
+  'html body details.sec.k-thm>.secb,html body details.sec.k-key>.secb{background:var(--thm);border-color:var(--thmb);}',
+  'html body details.sec.k-prob>.secb{background:var(--prob);border-color:var(--probb);}',
+  'html body details.sec.k-sol>.secb{background:var(--sol);border-color:var(--solb);}',
+  'html body details.sec.k-def>summary::before{content:"\\25A0  ";color:var(--defb);font-size:.8em;} html body details.sec.k-thm>summary::before,html body details.sec.k-key>summary::before{content:"\\25A0  ";color:var(--thmb);font-size:.8em;} html body details.sec.k-prob>summary::before{content:"\\25A0  ";color:var(--probb);font-size:.8em;} html body details.sec.k-sol>summary::before{content:"\\25A0  ";color:var(--solb);font-size:.8em;}',
+  /* lists of facts: separated items */
+  'html body .secb ul.facts{list-style:none;padding-left:0;} html body .secb ul.facts>li{padding:8px 0 8px 16px;margin:0;border-bottom:1px solid var(--border);position:relative;} html body .secb ul.facts>li:last-child{border-bottom:none;} html body .secb ul.facts>li::before{content:"";position:absolute;left:2px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--acc);}',
+  'html body .facts details.qp>summary{color:var(--acc);} html body .facts .qpb{border-left-color:var(--acc);}',
+  /* steps */
+  'html body .steps>li::before{border-color:var(--acc);color:var(--acc);font-weight:700;}',
+  'html body .steps details summary::after{color:var(--acc);}',
+  /* chips */
+  'html body .chip{background:var(--card);border-color:var(--border2);color:var(--acc);font-family:-apple-system,system-ui,sans-serif;font-size:13px;border-radius:6px;padding:4px 10px;}',
+  /* write-up: problem box, quieter notes */
+  'html body #wroom .wprob{background:var(--prob);border:none;border-left:4px solid var(--probb);border-radius:6px;padding:10px 14px;} html body #wroom .wprob::before{content:"Problem";display:block;font:700 11.5px -apple-system,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}',
+  'html body #wroom>p{font:14.5px/1.5 -apple-system,system-ui,sans-serif;color:var(--text2);}',
+  'html body .padnote{font:13px/1.45 -apple-system,system-ui,sans-serif!important;color:var(--muted)!important;}',
+  'html body .padsymt{color:var(--acc);}',
+  'html body #padin{background:var(--card);border-color:var(--border2);}',
+  'html body .padprev{background:var(--card);}',
+  /* tables */
+  'html body .secb table{border-collapse:collapse;font-size:15px;} html body .secb th{color:var(--acc);font:700 11.5px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid var(--acc);} html body .secb td{border-bottom:1px solid var(--border);}',
+  /* home and quiz headings */
+  'html body .chap{color:var(--acc2);border-bottom:2px solid var(--acc);font-weight:600;} :root:not([data-theme="light"]) .chap{color:var(--acc);}',
+  'html body .qz h1{border-bottom:2px solid var(--acc);} html body .qz .qmode b{color:var(--acc);}',
+  'html body details.sec.k-def>summary,html body details.sec.k-thm>summary,html body details.sec.k-key>summary,html body details.sec.k-prob>summary,html body details.sec.k-sol>summary{position:relative;padding-left:18px;}',
+  'html body details.sec>summary::before{position:absolute;left:1px;top:9px;}',
+  /* run-in headings: a paragraph that opens in bold reads as a labelled block */
+  'html body .secb p{margin-bottom:.85em;} html body .secb>p>b:first-child,html body .secb>p>strong:first-child{font-family:-apple-system,system-ui,sans-serif;font-size:.9em;font-weight:700;color:var(--acc2);letter-spacing:.01em;}',
+  ':root:not([data-theme="light"]) .secb>p>b:first-child{color:var(--acc)!important;}',
+  '@media (max-width:600px){body{font-size:16.5px;} html body h1{font-size:1.7rem;}}'
+  ].join('\n');
+  document.head.appendChild(css);
+  var K = [[/^Definition/, 'k-def'], [/^(Statement|Theorem)/, 'k-thm'], [/^(Key idea)/, 'k-key'], [/^The problem/, 'k-prob'], [/^Clean solution/, 'k-sol']];
+  function decorate(){ document.querySelectorAll('#view details.sec').forEach(function(d){ var s = d.querySelector('summary'); if (!s) return; var t = s.textContent.trim();
+    K.forEach(function(k){ if (k[0].test(t)) d.classList.add(k[1]); }); }); }
+  window.addEventListener('hashchange', function(){ setTimeout(decorate, 0); }); window.addEventListener('load', decorate); decorate();
+  new MutationObserver(function(){ decorate(); }).observe(document.getElementById('view'), {childList: true});
+})();
+</script>
 </body>
 </html>
