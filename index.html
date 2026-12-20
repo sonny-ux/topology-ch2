@@ -3988,7 +3988,7 @@ function route(){ document.body.classList.remove('padside', 'padbig');
   else if (hsh === 'w' || hsh.indexOf('w/') === 0){ v.innerHTML = roomPage(hsh.slice(2)); document.title = 'Write-up room · Topology Reference Guide'; }
   else if (hsh.indexOf('doc/') === 0){ v.innerHTML = docPage(+hsh.slice(4)); document.title = 'Document · Topology Reference Guide'; }
   else { v.innerHTML = home(); document.title = 'Topology Reference Guide'; }
-  math(v); window.scrollTo(0, 0); if (window.partLinks) partLinks(v); if (window.thmLinks) thmLinks(v); if (window.autoLink) autoLink(v); if (document.getElementById('qfig')) quotFig(); if (document.getElementById('satfig')) satFig(); if (document.getElementById('drill')) drill(); if (document.getElementById('atlas')) atlasInit(); if (document.getElementById('padin')) padInit(location.hash.slice(3)); if (document.getElementById('docview')) docInit(+location.hash.slice(5)); if (document.getElementById('wroom') && window.roomInit) roomInit();
+  math(v); window.scrollTo(0, 0); if (window.partLinks) partLinks(v); if (window.thmLinks) thmLinks(v); if (window.autoLink) autoLink(v); if (document.getElementById('qfig')) quotFig(); if (document.getElementById('satfig')) satFig(); if (document.getElementById('drill')) drill(); if (document.getElementById('atlas')) atlasInit(); if (document.getElementById('padin')) padInit(document.getElementById('padin').dataset.id || location.hash.slice(3)); if (document.getElementById('docview')) docInit(+location.hash.slice(5)); if (document.getElementById('wroom') && window.roomInit) roomInit();
 }
 // ===== Work-throughs: the problem worked in order as connected prose, one idea per paragraph, teaching as it goes.
 (function(){ var css = document.createElement('style');
@@ -5732,7 +5732,7 @@ var PADSYM = [['$\\ldots$', '$ $', 1], ['display', '$$\n\n$$', 3], ['=', ' = ', 
   ['\\{\\,\\}', '\\{', 0, '\\}'], ['\\to', '\\to '], ['\\Rightarrow', '\\Rightarrow '], ['\\iff', '\\iff '], ['\\forall', '\\forall '], ['\\exists', '\\exists '], ['\\neq', '\\neq '], ['\\le', '\\le '],
   ['\\varepsilon', '\\varepsilon '], ['\\delta', '\\delta '], ['\\sim', '\\sim '], ['\\circ', '\\circ '], ['\\bigcup_i', '\\bigcup_{i} '], ['[x]', '[', 0, ']']];
 // the clean solution and its "why" sit right above the write-up box, folded or open, scrolling on their own
-function padRefHtml(id){ var a = A[id], ss = (a.sections || []).filter(function(x){ return /^Clean solution/.test(x[0]) || /^Why/.test(x[0]); });
+function padRefHtml(id){ var a = A[id]; if (!a) return ''; var ss = (a.sections || []).filter(function(x){ return /^Clean solution/.test(x[0]) || /^Why/.test(x[0]); });
   if (!ss.length) ss = (a.sections || []).filter(function(x){ return x[0] === 'Key idea'; });
   if (!ss.length) return '';
   // split each paragraph into sentences (only at full stops outside math), one per line, so a long proof reads as steps
@@ -5754,7 +5754,7 @@ function padHtml(id){ return '<details class="sec pad" open><summary>Your write-
   + '<button type="button" class="padsymt" id="padsymt" aria-expanded="true">Symbols <span>▾</span></button>'
   + '<div class="padbar" id="padbar">' + PADSYM.map(function(b, i){ return '<button type="button" data-p="' + i + '">' + (i === 0 ? 'inline math' : b[0] === 'display' ? 'display math' : '$' + b[0] + '$') + '</button>'; }).join('') + '</div>'
   + '<div class="padview" id="padview">View: <button type="button" data-v="below">Below</button><button type="button" data-v="side">Side by side</button><button type="button" data-v="pin">Pinned on top</button><button type="button" class="big" id="padbig" aria-pressed="false">⤢ Expand</button></div>'
-  + '<div class="padwork" id="padwork"><textarea id="padin" spellcheck="false" autocorrect="off" autocomplete="off" writingsuggestions="false" data-gramm="false" autocapitalize="sentences" placeholder="Let $W$ be open in $X \\times Y$. …"></textarea><div class="padprev" id="padprev"></div></div>'
+  + '<div class="padwork" id="padwork"><textarea id="padin" data-id="' + id + '" spellcheck="false" autocorrect="off" autocomplete="off" writingsuggestions="false" data-gramm="false" autocapitalize="sentences" placeholder="Let $W$ be open in $X \\times Y$. …"></textarea><div class="padprev" id="padprev"></div></div>'
   + '<div class="padtools"><button type="button" id="padundo" aria-label="Undo">↶ Undo</button><button type="button" id="padredo" aria-label="Redo">↷ Redo</button><button type="button" id="padcopy">Copy text</button><button type="button" id="padpdf">Save as PDF</button><button type="button" id="padltx">LaTeX dictionary</button><button type="button" id="padadd">+ Add to document</button><a id="padopendoc" class="padlink" href="#">Open document</a><a class="padlink wr" href="#w/' + id + '">Write-up room</a><span id="padsaved"></span></div>'
   + '</div></details>'; }
 // typed math is recognised outside dollar signs too: LaTeX commands (\pi_1, \times), functions f(x), g(x, y), f^-1(V), single-letter
@@ -5897,7 +5897,7 @@ function padInit(id){
     var ins, caret; if (d[2]){ ins = d[1].slice(0, d[2]) + sel + d[1].slice(d[2]); caret = a0 + d[2] + sel.length; } else if (d[3]){ ins = d[1] + sel + d[3]; caret = a0 + d[1].length + sel.length; } else { ins = d[1]; caret = a0 + ins.length; }
     ta.value = ta.value.slice(0, a0) + ins + ta.value.slice(a1); ta.focus(); ta.setSelectionRange(caret, caret); ta.dispatchEvent(new Event('input')); });
   document.getElementById('padcopy').onclick = function(){ var done = function(){ sv.textContent = 'Copied'; }; if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, function(){ ta.select(); document.execCommand('copy'); done(); }); else { ta.select(); document.execCommand('copy'); done(); } };
-  document.getElementById('padpdf').onclick = function(){ var a = A[id], pr = (a.sections || []).filter(function(x){ return x[0] === 'The problem'; })[0], box = document.createElement('div'); box.id = 'padprint';
+  document.getElementById('padpdf').onclick = function(){ var a = A[id] || {title: 'Write-up', sections: []}, pr = (a.sections || []).filter(function(x){ return x[0] === 'The problem'; })[0], box = document.createElement('div'); box.id = 'padprint';
     box.innerHTML = '<h1>' + a.title + '</h1>' + (pr ? '<div class="pq">' + wiki(pr[1]).replace(/<a [^>]*>|<\/a>/g, '').replace(/<p class="foot">[\s\S]*?<\/p>/g, '') + '</div>' : '') + '<h2>Solution</h2>' + padRender(ta.value);
     document.body.appendChild(box); math(box); document.body.classList.add('printing');
     window.print(); var done_ = function(){ document.body.classList.remove('printing'); box.remove(); }; if ('onafterprint' in window) window.addEventListener('afterprint', done_, {once: true}); else setTimeout(done_, 1000); /* print straight from the tap: Safari blocks a delayed print */ };
@@ -8297,11 +8297,12 @@ var WLABEL = {p: 'Problem', d: 'Definition', f: 'Fact', t: 'Theorem', e: 'Exampl
 var WS = {tab: 'p', q: '', n: 60};
 try { var _ws = JSON.parse(localStorage.getItem('tg-wlib') || 'null'); if (_ws && typeof _ws.tab === 'string') WS.tab = _ws.tab; } catch(e){}
 function roomPage(id){ var cur = id && A[id] && A[id].kind === 'problem' ? id : '';
-  var opts = '<option value="">Choose a problem…</option>' + PROBSETS.map(function(ps){ return '<optgroup label="' + ps[0].replace(/ \(file header.*\)/, '').replace(/"/g, '&quot;') + '">' + ps[1].filter(function(x){ return A[x]; }).map(function(x){ return '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + plain(A[x].title).replace(/\$/g, '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
+  var opts = '<option value="">Free page (no problem)</option>' + PROBSETS.map(function(ps){ return '<optgroup label="' + ps[0].replace(/ \(file header.*\)/, '').replace(/"/g, '&quot;') + '">' + ps[1].filter(function(x){ return A[x]; }).map(function(x){ return '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + plain(A[x].title).replace(/\$/g, '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
   var h = '<div id="wroom"><div class="trail"><a href="#">Home</a><span class="sep">›</span>Write-up room</div><div class="meta">Workspace</div><h1>Write-up room</h1>'
-    + '<p>Pick a problem and write it here. The Library (button at the corner) holds every definition, fact with its quick proof, theorem, example space and homework problem: open one to read it, then copy it or insert it where your cursor is. Your draft is the same one as on the problem page.</p>'
+    + '<p>Write anything here: the free page is always open. To work a homework problem, pick it from the menu and its text appears above the box. The Library (button at the corner) holds every definition, fact with its quick proof, theorem, example space and homework problem: open one to read it, then copy it or insert it where your cursor is. Your draft is the same one as on the problem page.</p>'
     + '<select class="wsel" id="wsel" aria-label="Problem">' + opts + '</select>';
   if (cur){ h += '<div class="wprob">' + wiki(probText(cur)) + '</div><div class="wlinks"><a href="#a/' + cur + '">Open the problem page</a> (solution, breakdown, concepts)</div>' + padHtml(cur); }
+  else h += padHtml('free').replace('<summary>Your write-up</summary>', '<summary>Free page</summary>');
   return h + '</div>'; }
 function roomInit(){ var sel = document.getElementById('wsel'); document.body.classList.add('inroom');
   if (sel) sel.onchange = function(){ location.hash = '#w/' + sel.value; };
@@ -8323,7 +8324,7 @@ function roomCopy(t, b){ function ok(){ var o = b.textContent; b.textContent = '
   function fb(){ var x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0'; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); ok(); } catch(e){} x.remove(); } }
 var WCARET = null;
 document.addEventListener('focusout', function(e){ if (e.target && e.target.id === 'padin') WCARET = [e.target.selectionStart, e.target.selectionEnd]; });
-function roomInsert(t){ var ta = document.getElementById('padin'); if (!ta){ alert('Choose a problem first, then insert into its write-up.'); return; }
+function roomInsert(t){ var ta = document.getElementById('padin'); if (!ta) return;
   var s = WCARET ? WCARET[0] : ta.value.length, e = WCARET ? WCARET[1] : ta.value.length, pre = ta.value.slice(0, s);
   var ins = (pre && !/\n\s*$/.test(pre) ? '\n\n' : '') + t + '\n\n';
   ta.value = pre + ins + ta.value.slice(e); var c = s + ins.length; WCARET = [c, c];
