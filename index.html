@@ -60,7 +60,8 @@ details.sec[open]>summary::after{content:'−';}
 .steps details summary{cursor:pointer;color:var(--text);list-style:none;}
 .steps details summary::-webkit-details-marker{display:none;}
 .steps details summary::after{content:' why ›';font:12px -apple-system,system-ui,sans-serif;color:var(--muted);white-space:nowrap;}
-.steps details[open] summary::after{content:' why ⌄';}
+.steps details[open] summary::after{content:' why ⌄';} .steps details.hasex summary::after{content:' why · example ›';} .steps details.hasex[open] summary::after{content:' why · example ⌄';}
+.stepex{margin:8px 0 4px;padding:8px 12px;border-left:3px solid var(--acc,#8fb8ff);background:var(--card);border-radius:0 6px 6px 0;} .stepex .exl{display:block;font:600 11px -apple-system,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:3px;} .runex{margin:0 0 6px;}
 .steps .why{font-size:1em;color:var(--text);padding:6px 0 2px;}
 a.wl{text-decoration:none;border-bottom:1px dotted var(--text2);color:var(--text);}
 a.wl:hover{border-bottom-style:solid;}
@@ -2358,12 +2359,13 @@ $$p(t)=\begin{cases}\{0,1\} & t=0 \text{ or } t=1,\\ \{t\} & 0\lt t\lt1.\end{cas
     ['Next', R`<p>Once the quotient is built, [[m-quotient]] shows how to work in it: test openness by lifting, build open sets from saturated ones, define maps out of it.</p>`]]},
 'm-homeomorphic': {title: 'Show two spaces are homeomorphic, or not', kind: 'method', where: '§18', pre: ['homeomorphism', 'continuous'],
   lede: R`To show they are the same space, write down a bijection and check continuity both ways. To show they are different, find a topological property one has and the other lacks.`,
+  example: R`Is the unit circle $S^1$ homeomorphic to the oval $E=\{(x,y): x^2/a^2+y^2/b^2=1\}$, with $a,b\gt0$? And is $S^1$ homeomorphic to a figure eight?`,
   steps: [
-    [R`<b>Guess the map.</b> Picture how to deform one space into the other (stretch, bend, glue) and write the deformation as a formula $h:X\to Y$.`, R`Stretching a circle into an oval: $h(\cos\theta,\sin\theta)=(a\cos\theta,b\sin\theta)$.`],
-    [R`<b>Check it is a bijection.</b> Each point of $Y$ is hit by exactly one point of $X$; usually by writing down the inverse $h^{-1}$.`, R`A [[homeomorphism]] matches points one to one.`],
-    [R`<b>Check $h$ is continuous.</b>`, R`Formulas built from continuous pieces are continuous; or use [[m-continuous]].`],
-    [R`<b>Check $h^{-1}$ is continuous.</b> Do not skip this.`, R`A continuous bijection can still tear: $[0,1)\to S^1$, $t\mapsto(\cos2\pi t,\sin2\pi t)$ has a discontinuous inverse at $(1,0)$.`],
-    [R`<b>To show two spaces are not homeomorphic,</b> find a property preserved by homeomorphisms that one space has and the other does not.`, R`Connectedness ([[connected]]), Hausdorff ([[hausdorff]]), and counts such as "how many pieces are left after removing one point".`]],
+    [R`<b>Guess the map.</b> Picture how to deform one space into the other (stretch, bend, glue) and write the deformation as a formula $h:X\to Y$.`, R`Every later step checks a specific map, so there must be one to check. A picture of the deformation tells you the formula.`, R`An oval is a circle stretched by $a$ sideways and $b$ upward, so take $$h(x,y)=(ax,by).$$`],
+    [R`<b>Check it is a bijection.</b> Each point of $Y$ is hit by exactly one point of $X$; usually by writing down the inverse $h^{-1}$.`, R`A [[homeomorphism|homeomorphism]] matches points one to one. A formula for the inverse proves one-to-one and onto at once.`, R`$h$ lands in $E$: if $x^2+y^2=1$ then $$\frac{(ax)^2}{a^2}+\frac{(by)^2}{b^2}=x^2+y^2=1.$$ Undo the stretch: $$h^{-1}(u,v)=(u/a,\ v/b),$$ which lands on $S^1$ by the same computation. Composing either way gives back the point you started with.`],
+    [R`<b>Check $h$ is continuous.</b>`, R`Formulas built from continuous pieces are continuous; or use [[m-continuous]].`, R`Each coordinate, $ax$ and $by$, is a constant times a coordinate, so continuous; a map into a product is continuous when its coordinates are ([[maps-into-products]]).`],
+    [R`<b>Check $h^{-1}$ is continuous.</b> Do not skip this.`, R`A continuous bijection can still tear: $[0,1)\to S^1$, $t\mapsto(\cos2\pi t,\sin2\pi t)$ is a continuous bijection whose inverse jumps at $(1,0)$.`, R`The coordinates $u/a$ and $v/b$ are continuous for the same reason. So $S^1\cong E$: size and shape are not topological.`],
+    [R`<b>To show two spaces are not homeomorphic,</b> find a property preserved by homeomorphisms that one space has and the other does not.`, R`A homeomorphism carries every topological property across, so a property only one of them has rules every homeomorphism out. Candidates: connectedness ([[connected]]), Hausdorff ([[hausdorff]]), and counts such as "how many pieces are left after removing one point".`, R`Figure eight: removing its crossing point leaves $4$ pieces, but removing any point of $S^1$ leaves $1$. A homeomorphism would match the crossing with some point of $S^1$ and the pieces left over one to one, so $1=4$. Not homeomorphic.`]],
   sections: [
     ['Worked: circle and oval', R`<p>Let $S^1$ be the unit circle and $E=\{(x,y): x^2/a^2+y^2/b^2=1\}$ an oval, $a,b\gt0$. Define $h(x,y)=(ax,by)$.</p>
 <p><b>Into $E$:</b> if $x^2+y^2=1$ then $(ax)^2/a^2+(by)^2/b^2=x^2+y^2=1$. <b>Inverse:</b> $h^{-1}(u,v)=(u/a,v/b)$, which lands back on $S^1$ by the same computation. So $h$ is a bijection. <b>Continuity both ways:</b> each coordinate of $h$ and of $h^{-1}$ is a constant times a coordinate, which is continuous ([[maps-into-products]]). So $S^1\cong E$. Size and shape are not topological: topology keeps only nearness.</p>`],
@@ -3887,7 +3889,9 @@ Object.keys(A).forEach(function(id){ (A[id].pre || []).forEach(function(p){ (BAC
 function wiki(h){ h = h.replace(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g, function(m){ return m.replace(/</g, '&lt;').replace(/>/g, '&gt;'); });   // a < inside math (0<r<1) must not be read as an HTML tag
   return h.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, function(_, id, label){ var a = A[id]; return '<a class="wl" href="#a/' + id + '" data-id="' + id + '">' + (label || (a ? a.title : id)) + '</a>'; }); }
 function plain(h){ return h.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, function(_, id, l){ return l || (A[id] ? A[id].title : id); }).replace(/<[^>]+>/g, ''); }
-function math(el){ if (window.renderMathInElement) renderMathInElement(el, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false}); }
+function math(el){ if (window.renderMathInElement){ renderMathInElement(el, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false}); gluePunct(el); } }
+function gluePunct(el){ el.querySelectorAll('.katex').forEach(function(k){ if (k.closest('.katex-display') || k.closest('.kglue')) return; while (k.parentNode && k.parentNode.childNodes.length === 1 && k.parentNode !== el && k.parentNode.tagName === 'SPAN') k = k.parentNode; var n = k.nextSibling; if (!n || n.nodeType !== 3) return; var m = /^[.,;:!?)\]]+/.exec(n.nodeValue); if (!m) return;
+  var w = document.createElement('span'); w.className = 'kglue'; w.style.whiteSpace = 'nowrap'; k.parentNode.insertBefore(w, k); w.appendChild(k); w.appendChild(document.createTextNode(m[0])); n.nodeValue = n.nodeValue.slice(m[0].length); }); }
 function chip(id){ var a = A[id]; return a ? '<a class="chip" href="#a/' + id + '">' + a.title + '</a>' : ''; }
 var TRAIL = []; try { TRAIL = JSON.parse(sessionStorage.getItem('tg-trail') || '[]'); } catch(e){}
 function home(){
@@ -3948,7 +3952,7 @@ function article(id){
   if (a.kind === 'problem') h += qswitch(id);
   var fon = focusHas(id); h += '<div class="meta">' + KIND[a.kind] + ' · ' + (SECOF[id] || a.where) + '<button class="focusbtn' + (fon ? ' on' : '') + '" data-id="' + id + '" aria-pressed="' + fon + '">' + (fon ? '★' : '☆') + '</button></div><h1>' + a.title + '</h1>' + ((a.sections && a.sections.length) || (a.steps && a.steps.length) ? '' : '<div class="lede">' + wiki(a.lede) + '</div>');
   if (typeof ROLE !== 'undefined' && ROLE[id]) h += '<div class="role">In the whole picture: <b>' + ROLE[id][0] + '</b>. ' + ROLE[id][1] + ' ' + wiki('[[whole-picture|See how it fits →]]') + '</div>';
-  if (a.steps) h += '<details class="sec" open><summary>Steps</summary><div class="secb"><ol class="steps">' + a.steps.map(function(s){ return '<li>' + (s[1] ? '<details><summary>' + wiki(s[0]) + '</summary><div class="why">' + wiki(s[1]) + '</div></details>' : wiki(s[0])) + '</li>'; }).join('') + '</ol></div></details>';
+  if (a.steps) h += '<details class="sec" open><summary>Steps</summary><div class="secb"><ol class="steps">' + (a.example ? '<p class="runex"><b>Example used in the steps:</b> ' + wiki(a.example) + '</p>' : '') + a.steps.map(function(s){ return '<li>' + (s[1] || s[2] ? '<details' + (s[2] ? ' class="hasex"' : '') + '><summary>' + wiki(s[0]) + '</summary>' + (s[1] ? '<div class="why">' + wiki(s[1]) + '</div>' : '') + (s[2] ? '<div class="stepex"><span class="exl">In the example</span>' + wiki(s[2]) + '</div>' : '') + '</details>' : wiki(s[0])) + '</li>'; }).join('') + '</ol></div></details>';
   var secs = (a.sections || []).slice();
   if (a.kind === 'problem'){ var rank = function(n){ return n === 'The problem' ? 0 : n === 'What it is about' ? 1 : n.indexOf('Breakdown') === 0 ? 2 : n === 'Concepts and method' ? 9 : 5; };
     secs = secs.map(function(x, j){ return [x, j]; }).sort(function(p, q){ return rank(p[0][0]) - rank(q[0][0]) || p[1] - q[1]; }).map(function(p){ return p[0]; }); }
