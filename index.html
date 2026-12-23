@@ -4731,6 +4731,7 @@ Object.assign(VERBATIM, {
 'pf2-q6': R`<p>Let $X$ be a Hausdorff topological space and let $A\subset X$ have the subspace topology. Assume $A$ is compact. Prove that $A$ is closed in $X$.</p><p><em>It is not sufficient to state “this is a theorem in class” or similar. For full credit, explain the proof using the definition of compactness.</em></p>`
 });
 PROBSETS.push([PF1, ['pf1-q1', 'pf1-q2', 'pf1-q3', 'pf1-q4', 'pf1-q5', 'pf1-q6']], [PF2, ['pf2-q1', 'pf2-q2', 'pf2-q3', 'pf2-q4', 'pf2-q5', 'pf2-q6']]);
+PROBSETS.forEach(function(ps){ ps[1].forEach(function(id){ SETOF[id] = ps[1]; SETNAME[id] = ps[0]; }); }); // previous / next links for the practice finals
 var PDFF = '<p class="foot">Word for word from the practice final (in class Wed 12/23/26, two parts, each six problems in 75 minutes, closed book). The exam says that pointing to an identical homework or practice problem is not enough: write the argument out.</p>';
 function hubF(id, parts){ A[id].sections = [['The problem', VERBATIM[id] + PDFF], ['Concepts and method', '']].concat(parts); }
 
